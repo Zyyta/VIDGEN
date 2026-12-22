@@ -3,7 +3,7 @@
     blender -b --factory-startup --disable-autoexec DECOR.blend -P gpu_guard.py -P film.py -- --timeline t.json --out frames --set foret_jour
 Ne rend que les plans tournés dans --set (un lancement par décor). Reprise : les images présentes sont sautées.
 """
-import argparse, json, math, random, sys, time, wave
+import argparse, json, math, os, random, sys, time, wave
 from pathlib import Path
 import bpy, numpy as np
 from bpy_extras import anim_utils
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser()
 ap.add_argument("--timeline", required=True); ap.add_argument("--out", required=True); ap.add_argument("--set", required=True)
 ap.add_argument("--only", help="images à rendre, ex. 10,50,90"); ap.add_argument("--samples", type=int, default=3)
-ap.add_argument("--percent", type=int, default=125); ap.add_argument("--save")
+ap.add_argument("--percent", type=int, default=125); ap.add_argument("--save"); ap.add_argument("--live", action="store_true")
 A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:]); A.out = str(Path(A.out).resolve())
 TL = json.loads(Path(A.timeline).read_text(encoding="utf-8")); FPS = TL["fps"]; N = TL["total_frames"]; sc = bpy.context.scene
 log = lambda *a: print("[film]", *a, flush=True)
@@ -302,7 +302,7 @@ class Spring:
 
 def place(shot, c):
     marks = shot["set_spec"]["marks"]; m = (shot.get("place") or {}).get(c["id"], c["mark"]); x, y, z, r = marks[m]
-    if shot["camera"]["shot_type"] == "two_shot" and c["id"] not in (shot.get("place") or {}) and c["eye"] > .5: x *= .58; y += .22 if c["width"] > .6 else -.05
+    if shot["camera"]["shot_type"] == "two_shot" and c["id"] not in (shot.get("place") or {}) and c["eye"] > .5: x *= .52; y += .22 if c["width"] > .6 else -.05
     if shot["camera"]["shot_type"] == "wide" and c["eye"] > .5: x *= .84
     return Vector((x, y, z)), math.radians(r)
 
@@ -407,7 +407,7 @@ def frame_of(shot):
         top = max(h.z + c["head"] * .55 for h, c in zip(H, cs)); low = min(h.z - c["eye"] * (1 if st == "wide" else .35) for h, c in zip(H, cs))
         V = max(W * 1920 / 1080, (top - low) * (1.28 if st == "wide" else 1.1)); at = Vector(((max(b for _, b in xs) + min(a for a, _ in xs)) / 2, sum(h.y for h in H) / len(H), top - V * .20 if st != "wide" else top - V * .24))
         at.z = min(at.z, top)
-    if st == "two_shot" and min(c["eye"] for c in cs) > .5: V = min(V, 2.1)          # coupé à la taille : visages lisibles
+    if st == "two_shot" and min(c["eye"] for c in cs) > .5: V = min(V, 2.3)          # coupé à la taille : visages lisibles
     tiny = [h for h, c in zip(H, cs) if c["eye"] < .5]
     if st == "wide" and tiny and len(cs) > 1:
         shot["lens"] = 25.0; t = tiny[0]; D = 1.32; return Vector((t.x * .6, t.y, t.z + .02)), D, math.radians(6 if shot["index"] % 2 else -6), .03, -.24, 1.0
@@ -419,6 +419,11 @@ def frame_of(shot):
         a, el = AUTO[shot["index"] % len(AUTO)]; az += math.radians(a)
         if cs[0]["eye"] < .5: el = max(el, .0)                    # sous un lutin il n'y a que la souche
     off = dict(extreme_closeup=.07, closeup=.14 if cs[0]["eye"] > .5 else .11, medium=.18 if cs[0]["eye"] > .5 else .13).get(st, .12) if len(cs) == 1 else (.09 if st != "wide" else -.02)                      # yeux au tiers haut, sous-titres sur le buste
+    if st == "two_shot":                                        # centre sur la place réelle à l'image : le plus proche paraît plus écarté
+        right, fwd = Vector((math.cos(az), math.sin(az), 0)), Vector((-math.sin(az), math.cos(az), 0))
+        for _ in range(3):
+            e = [(((h - at).dot(right) + sg * c["width"] * .5) * D / (D + (h - at).dot(fwd))) for h, c in zip(H, cs) for sg in (-1, 1)]
+            at = at + right * (min(e) + max(e)) / 2
     return at, D, az, el, V * off, V
 
 
@@ -565,11 +570,40 @@ def stage(shot, props=()):
 todo = [int(x) for x in A.only.split(",")] if A.only else [f for s in TL["shots"] if s["set"] == A.set for f in range(s["start_frame"], s["end_frame"] + 1)]
 todo = [f for f in todo if A.only or not (Path(A.out) / f"{f:05d}.jpg").exists()]; t0 = time.time()
 cur = None
-for i, f in enumerate(todo):
-    sh = [s for s in TL["shots"] if s["start_frame"] <= f][-1]
-    act = [p for p, _ in prop_at(f)]; key = (sh["id"], [(p["id"], p["mode"]) for p in act])
-    if key != cur: here = stage(sh, act); cur = key
-    pose_props(f, CAM)
-    A.only and f > 1 and sc.frame_set(f - 1); sc.frame_set(f); comb(here); tmp = Path(A.out) / f"_{f:05d}.jpg"; sc.render.filepath = str(tmp); bpy.ops.render.render(write_still=True); tmp.replace(Path(A.out) / f"{f:05d}.jpg")
-    if i in (2, 10) or i % 100 == 99: log(f"{i + 1}/{len(todo)} images, {(time.time() - t0) / (i + 1):.2f} s/image")
-log(f"fini : {len(todo)} images en {time.time() - t0:.0f} s")
+def images():
+    """Calcule les images une à une ; rend la main après chacune (la fenêtre de --live se rafraîchit alors)."""
+    global cur
+    for i, f in enumerate(todo):
+        sh = [s for s in TL["shots"] if s["start_frame"] <= f][-1]
+        act = [p for p, _ in prop_at(f)]; key = (sh["id"], [(p["id"], p["mode"]) for p in act])
+        if key != cur: here = stage(sh, act); cur = key
+        pose_props(f, CAM)
+        A.only and f > 1 and sc.frame_set(f - 1); sc.frame_set(f); comb(here); tmp = Path(A.out) / f"_{f:05d}.jpg"; sc.render.filepath = str(tmp); bpy.ops.render.render(write_still=True); tmp.replace(Path(A.out) / f"{f:05d}.jpg")
+        if i in (2, 10) or i % 100 == 99: log(f"{i + 1}/{len(todo)} images, {(time.time() - t0) / (i + 1):.2f} s/image")
+        yield i, f
+    log(f"fini : {len(todo)} images en {time.time() - t0:.0f} s")
+
+
+def show_live():
+    """Fenêtre Blender : la vue 3D devient un visualiseur de la dernière image. Fermer la fenêtre interrompt (reprise possible)."""
+    bpy.context.preferences.view.show_splash = False; it = images(); shown = {}
+    def step():
+        try:
+            i, f = next(it); win = bpy.context.window_manager.windows[0]; path = str(Path(A.out) / f"{f:05d}.jpg")
+            if "img" not in shown:
+                area = max(win.screen.areas, key=lambda a: a.width * a.height); area.type = "IMAGE_EDITOR"
+                shown.update(img=bpy.data.images.load(path), area=area); area.spaces.active.image = shown["img"]
+            shown["img"].filepath = path; shown["img"].reload(); area = shown["area"]
+            if i < 3:
+                with bpy.context.temp_override(window=win, area=area, region=next(r for r in area.regions if r.type == "WINDOW")): bpy.ops.image.view_all(fit_view=True)
+            area.header_text_set(f"Image {f} - {i + 1} sur {len(todo)}"); area.tag_redraw(); return .05
+        except StopIteration: code = 0
+        except Exception:
+            import traceback; traceback.print_exc(); code = 1
+        sys.stdout.flush(); sys.stderr.flush(); os._exit(code)                    # sinon la fenêtre resterait ouverte et la file bloquée
+    bpy.app.timers.register(step, first_interval=1.0)
+
+
+if A.live: show_live()
+else:
+    for _ in images(): pass

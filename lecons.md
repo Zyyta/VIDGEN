@@ -29,3 +29,4 @@
 - Sourire méchant du lutin : mâchoire plus mobile, sinon il semble ne pas parler.
 - Regarder la bouche en gros plan avant le rendu complet : ces défauts ne se voient pas sur une petite planche.
 - Un seul Blender à la fois : des images de contrôle pendant un rendu ont saturé la mémoire et arrêté la file.
+- Rendre sur secteur : sur batterie, la carte NVIDIA est bridée à 30 W au lieu de 80 W.

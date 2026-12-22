@@ -129,7 +129,7 @@ def film_credits(tl: dict, catalog: dict) -> str:
 
 
 def blender(set_id: str, catalog: dict, tl: Path, out: Path, extra: list[str]) -> None:
-    cmd = [str(BLENDER), "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
+    cmd = [str(BLENDER), *(["--window-geometry", "80", "60", "1100", "900"] if "--live" in extra else ["-b"]), "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
            str(ROOT / catalog["sets"][set_id]["file"]), "-P", str(GPU_GUARD), "-P", str(RENDERER), "--",
            "--timeline", str(tl.resolve()), "--out", str(out.resolve()), "--set", set_id, *extra]
     tail: list[str] = []
@@ -181,6 +181,7 @@ def _main() -> int:
     ap.add_argument("--audio", action="store_true")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--refaire", action="store_true", help="nouveau rendu complet ; l'ancien dossier d'images est renommé")
+    ap.add_argument("--live", action="store_true", help="montre chaque image dans une fenêtre Blender dès qu'elle est prête")
     ap.add_argument("--clean", action="store_true", help="efface les images après le montage")
     ap.add_argument("--samples", default="3")
     ap.add_argument("--percent", default="125")
@@ -210,6 +211,8 @@ def _main() -> int:
         raise Decision(f"objets absents du disque : {', '.join(missing)}")
     q = ["--samples", a.samples, "--percent", a.percent]
     sets = list(dict.fromkeys(s["set"] for s in tl["shots"]))
+    if a.live:
+        q.append("--live")
     if a.stills:
         st = d / "controle"
         shutil.rmtree(st, ignore_errors=True)
