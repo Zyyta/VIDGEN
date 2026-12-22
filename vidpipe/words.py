@@ -256,7 +256,7 @@ def match_quality(recognized: list[dict], say: str) -> float:
     La transcription doit avoir été faite SANS prompt : si l'on souffle ``say`` à Whisper, il
     « reconnaît » la phrase attendue même dans du charabia et le score ne veut plus rien dire.
     Comparer des caractères (et non des mots) tolère les homophones (« deux cœurs » / « de cœur »)."""
-    rec_text = to_spoken(" ".join(str(w.get("word", "")).strip() for w in recognized))
+    rec_text = to_spoken(re.sub(r"\b(\d{1,2}) ?h ?(\d{2})?\b", r"\1 heures \2 ", " ".join(str(w.get("word", "")).strip() for w in recognized)))     # « 2h47 »
     rec, ref = "".join(norm_subtokens(rec_text)), "".join(norm_subtokens(to_spoken(say)))
     if not rec or not ref:
         return 0.0

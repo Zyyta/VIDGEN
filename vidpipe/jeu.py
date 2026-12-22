@@ -21,9 +21,12 @@ SUITE = dict(neutral=("give", "open", "rest"), happy=("open", "give", "up"), exc
              angry=("point", "fists", "down"), sad=("rest", "shrug"), sly=("up", "give", "rest"), evil=("up", "fists", "give"))
 LEAN = dict(angry=5., surprised=-5., scared=-5., proud=-3., sly=3., sad=2.)
 # place dans le monde (image de référence 1080×1920) ; hw demi-largeur, by hauteur d'épaule, table bord de table, k taille des gestes
-GEO = {"suspecte_fraise": dict(x=318, y=1030, hw=236, by=40, table=296, yeux=-62, menton=205, k=1., main=1),
-       "inspecteur_banane": dict(x=748, y=870, hw=205, by=290, table=456, yeux=-86, menton=345, k=1., main=-1, serre=-1),
-       "temoin_tomate": dict(x=-60, y=1290, hw=118, by=10, table=None, yeux=-20, menton=78, k=.62, main=1)}
+GEO = {"suspecte_fraise": dict(x=318, y=1030, hw=236, by=40, table=296, yeux=-62, menton=205, k=1., main=1, role="gauche"),
+       "inspecteur_banane": dict(x=748, y=870, hw=205, by=290, table=456, yeux=-86, menton=345, k=1., main=-1, serre=-1, role="droite"),
+       "temoin_tomate": dict(x=-60, y=1290, hw=118, by=10, table=None, yeux=-20, menton=78, k=.62, main=1, role="petit"),
+       "cerveau": dict(x=318, y=1030, hw=246, by=60, table=296, yeux=-50, menton=190, k=1., main=1, role="gauche"),
+       "telephone": dict(x=748, y=930, hw=205, by=110, table=396, yeux=-90, menton=190, k=1., main=-1, serre=-1, libre=True, role="droite"),
+       "reveil": dict(x=-60, y=1290, hw=118, by=10, table=None, yeux=-20, menton=78, k=.62, main=1, role="petit")}
 
 
 class Ressort:
@@ -67,6 +70,7 @@ def jouer(tl: dict) -> dict[str, dict[int, dict]]:
         for sh in tl["shots"]:
             here = sh.get("present") or list(cast); dans = [l for l in mine if sh["start_frame"] <= l["start_frame"] <= sh["end_frame"]]; debut = sh["start_frame"]
             if cid not in here: continue
+            gs = {**g, "serre": None} if g.get("libre") and len(here) == 1 else g                 # seul à l'image : le bras peut s'écarter
             if sortie is None: sortie = debut
             for f in range(debut, sh["end_frame"] + 1, STEP):
                 cut, t = f == debut, f / fps; ln = next((l for l in dans if l["start_frame"] - 1 <= f <= l["end_frame"]), None); near = next((l for l in dans if f <= l["end_frame"]), dans[-1] if dans else None)
@@ -97,9 +101,9 @@ def jouer(tl: dict) -> dict[str, dict[int, dict]]:
                 cible = d + (0, 40) if qui else next((monde[o] - monde[cid] + (0, 40) for o in here if o != cid), None)
                 M = {}
                 for s, m in mains.items():
-                    x, y, a, forme = geste(g, G, s, t, cible if cible is None else tuple(cible)); b = [x, y - 16 * op * parle * (G not in ("rest", "down", "hips")), a]
+                    x, y, a, forme = geste(gs, G, s, t, cible if cible is None else tuple(cible)); b = [x, y - 16 * op * parle * (G not in ("rest", "down", "hips")), a]
                     if cut: m.pose(b)
                     p0 = m.x.copy(); X = m.vers(b, dt); M[s] = (float(X[0]), float(X[1]), float(X[2]), forme, float(p0[0] - X[0]), float(p0[1] - X[1]))
-                k = f - sortie; surgit = 0. if k > 12 or kind != "temoin_tomate" or sortie == 1 else 330 * max(0, 1 - k / 6) ** 2 - 70 * math.sin(min(1, k / 12) * math.pi)
+                k = f - sortie; surgit = 0. if k > 12 or g["role"] != "petit" or sortie == 1 else 330 * max(0, 1 - k / 6) ** 2 - 70 * math.sin(min(1, k / 12) * math.pi)
                 poses[f] = dict(em=em, F=[float(v) for v in F], rot=float(c[0]), sq=float(c[1]), dx=float(c[2]), dy=float(surgit), lag=float(lag[0]), gx=float(r[0]), gy=float(r[1]), clin=bl, op=float(op), wide=float(wide), parle=bool(parle), mains=M, t=t)
     return out

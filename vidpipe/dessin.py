@@ -251,12 +251,11 @@ def tomate(c, p):
 PERSONNAGES = {"suspecte_fraise": (fraise, dict(ep=(186, 60), r=(21, 19), col=("EE2B3B", "A30F2E"), gant=.92, base=280)),
                "inspecteur_banane": (inspecteur, dict(ep=(168, 390), r=(56, 40), col=("C79A5E", "6E4630"), gant=.94, base=440)),
                "temoin_tomate": (tomate, dict(ep=(108, 16), r=(10, 9), col=("FF6A2B", "B8331A"), gant=.55, base=150))}
-DECORS = {"commissariat"}
 
 
 def bras(c, kind, p, s, ou):
     """Dessine le bras s s'il appartient à la couche `ou` : derrière le corps, devant, ou la main posée sur la table."""
-    _, k = PERSONNAGES[kind]; g = GEO[kind]; x, y, a, forme, vx, vy = p["mains"][s]; y += p["dy"]; pose = g["table"] and y > g["table"] - 40; croise = abs(x) < g["hw"] * .8 and not pose; couche = "devant" if croise or kind == "inspecteur_banane" and not pose else "derriere"; coupe = croise and kind != "inspecteur_banane"
+    _, k = PERSONNAGES[kind]; g = GEO[kind]; x, y, a, forme, vx, vy = p["mains"][s]; y += p["dy"]; pose = g["table"] and y > g["table"] - 40; croise = abs(x) < g["hw"] * .8 and not pose; couche = "devant" if croise or g["role"] == "droite" and not pose else "derriere"; coupe = croise and (g["role"] != "droite" or g.get("libre", False))
     if ou == couche or coupe and ou == "derriere":
         r = math.radians(p["rot"]); ex, ey = s * k["ep"][0], k["ep"][1] - k["base"]; ep = np.array([ex * math.cos(r) - ey * p["sq"] * math.sin(r) + p["dx"], ex * math.sin(r) + ey * p["sq"] * math.cos(r) + k["base"] + p["dy"]]); m = np.array([x, y]); mil = (ep + m) / 2; u = 1 if g["table"] else .4
         coude = mil + ((s * 78 if pose else s * 104 if coupe else s * 40) * u, (10 if pose else 62) * u); limb(c, [coude, m] if coupe and ou == "devant" else [ep, coude, m], *k["r"], *k["col"], 11 if k["r"][0] > 40 else 9)
@@ -298,37 +297,43 @@ def table():
     return rec.finishRecordingAsPicture()
 
 
+def commissariat(c, P, t):
+    c.drawPicture(mur())
+    with dans(c, poly((-700, -500), (1800, -500), (1800, TABLE), (-700, TABLE))):
+        if "inspecteur_banane" in P: c.drawPath(move(curve([(640, 1500), (700, 900), (760, 640), (800, 470), (1010, 450), (1060, 640), (1120, 700), (1130, 1500)]), P["inspecteur_banane"]["dx"] * 2, 0), fill("0E3646", .9))
+        if "suspecte_fraise" in P: c.drawPath(move(curve([(30, 1400), (-20, 980), (60, 760), (260, 700), (420, 800), (440, 1400)]), P["suspecte_fraise"]["dx"] * 2, 0), fill("0E3646", .75))
+    lampe(c, 1.6 * math.sin(t * 1.25))
+
+
+DECORS = {"commissariat": (commissariat, table)}            # fond(c, poses, t) et premier plan, une image enregistrée
 RAYONS = {("suspecte_fraise", "angry"): ("F59A23", "FFC23C"), ("suspecte_fraise", "surprised"): ("F59A23", "FFC23C"), ("suspecte_fraise", "scared"): ("3B2A6B", "55409A"), ("inspecteur_banane", "angry"): ("8E1230", "C2182F"),
           ("inspecteur_banane", "scared"): ("3B2A6B", "55409A"), ("temoin_tomate", "angry"): ("1F7F7A", "3FB5A8"), ("temoin_tomate", "proud"): ("1F7F7A", "3FB5A8")}
 
 
 def monde(c, film, sh, f):
     """Tout ce qui bouge sur un dessin (f = première image du dessin)."""
-    here = [k for k in ("inspecteur_banane", "suspecte_fraise", "temoin_tomate") for i in film.cast if film.cast[i] == k and i in (sh.get("present") or film.cast)]; P = {k: film.poses[i][f] for i, k in film.cast.items() if k in here}; t = f / film.fps; seul = here[0] if len(here) == 1 else None
+    role = lambda k: GEO[k]["role"]; here = sorted((k for i, k in film.cast.items() if i in (sh.get("present") or film.cast)), key=lambda k: ("droite", "gauche", "petit").index(role(k))); fond, avant = DECORS[sh["set"]]; P = {k: film.poses[i][f] for i, k in film.cast.items() if k in here}; t = f / film.fps; seul = here[0] if len(here) == 1 else None
     r = RAYONS.get((seul, P[seul]["em"])) if seul else None
     if r: g = GEO[seul]; rayons(c, g["x"], g["y"], *r, rot=t * .12); trame(c, poly((-700, 700), (1800, 700), (1800, 1400), (-700, 1400)), r[0], 0, 760, 0, 1500, 26, .8)
     else:
-        c.drawPicture(mur()); mur_ = poly((-700, -500), (1800, -500), (1800, TABLE), (-700, TABLE))
-        with dans(c, mur_):
-            if "inspecteur_banane" in here: c.drawPath(move(curve([(640, 1500), (700, 900), (760, 640), (800, 470), (1010, 450), (1060, 640), (1120, 700), (1130, 1500)]), P["inspecteur_banane"]["dx"] * 2, 0), fill("0E3646", .9))
-            if "suspecte_fraise" in here: c.drawPath(move(curve([(30, 1400), (-20, 980), (60, 760), (260, 700), (420, 800), (440, 1400)]), P["suspecte_fraise"]["dx"] * 2, 0), fill("0E3646", .75))
-            if seul and P[seul]["em"] == "sad": c.drawPath(mur_, fill("0B1622", .55))
-        lampe(c, 1.6 * math.sin(t * 1.25))
+        fond(c, P, t)
+        if seul and P[seul]["em"] == "sad": c.drawPath(poly((-700, -500), (1800, -500), (1800, TABLE), (-700, TABLE)), fill("0B1622", .55))
     def un(k):
         p = P[k]; dessin, q = PERSONNAGES[k]; g = GEO[k]; c.save(); c.translate(g["x"], g["y"])
         for s in (-1, 1): bras(c, k, p, s, "derriere")
         c.save(); c.translate(p["dx"], q["base"] + p["dy"]); c.rotate(p["rot"]); c.scale(1 / math.sqrt(p["sq"]), p["sq"]); c.translate(0, -q["base"]); dessin(c, p); c.restore()
-        if k != "inspecteur_banane": [bras(c, k, p, s, "devant") for s in (-1, 1)]
+        if role(k) != "droite": [bras(c, k, p, s, "devant") for s in (-1, 1)]
         c.restore()
     for k in here:
-        if k != "temoin_tomate": un(k)
-    if "inspecteur_banane" in here:                                       # ses mains passent devant la suspecte
-        c.save(); c.translate(GEO["inspecteur_banane"]["x"], GEO["inspecteur_banane"]["y"])
-        for s in (-1, 1): bras(c, "inspecteur_banane", P["inspecteur_banane"], s, "devant")
+        if role(k) != "petit": un(k)
+    for k in here:                                                        # les mains de droite passent devant le voisin
+        if role(k) != "droite": continue
+        c.save(); c.translate(GEO[k]["x"], GEO[k]["y"])
+        for s in (-1, 1): bras(c, k, P[k], s, "devant")
         c.restore()
-    c.drawPicture(table())
+    c.drawPicture(avant())
     for k in here:
-        if k == "temoin_tomate":
+        if role(k) == "petit":
             c.drawPath(oval(-60, 1442, 110, 15), fill("6B2F2C"))
             with dans(c, poly((-700, -500), (1800, -500), (1800, 1462), (-700, 1462))): un(k)
         else:
@@ -399,7 +404,7 @@ class Film:
 def camera(film, sh, f):
     """(x, y visés, zoom, angle, secousse x, y)"""
     cam = sh["camera"]; T = cam["target"]; T = [T] if isinstance(T, str) else T; st = cam["shot_type"]; n = max(1, sh["end_frame"] - sh["start_frame"]); k = f - sh["start_frame"]; u = k / n; e = ease(u); mv = cam["move"]
-    if len(T) == 1: x, y, gros, tres = VISAGE[film.cast[T[0]]]; z = dict(extreme_closeup=tres, closeup=gros, medium=gros * .78).get(st, gros * .62); y += (960 - 800) / z
+    if len(T) == 1: x, y, gros, tres = VISAGE[film.cast[T[0]]]; z = dict(extreme_closeup=tres, closeup=gros, medium=gros * .78).get(st, gros * .62); y += ((960 - 800) - (190 if sh.get("overlay") else 0)) / z                 # sous le titre
     elif len(T) == 2: x, y, z = 530, 945 if sh.get("overlay") else 1035, .96
     else: x, y, z = 430, 1060, .85
     z *= dict(push_in=.97 + .11 * e, pull_out=1.08 - .11 * e).get(mv, 1 + .02 * u); rot = dict(low=-3.5, high=3.).get(cam["angle"], 0) if len(T) == 1 else 0
@@ -428,17 +433,24 @@ def manquants(tl: dict) -> list[str]:
     return sorted(m | {f"objet {p['id']}" + (" (mode float)" if p.get("mode") == "float" else "") for s in tl["shots"] for p in s.get("props") or [] if p["id"] not in OBJETS or p.get("mode") == "float"})
 
 
-def _lot(tl, out, frames):
-    film = Film(tl); out = Path(out)
+def _debut(tl): global _FILM; _FILM = Film(tl)            # une seule fois par processus
+
+
+def _lot(out, frames):
+    film = _FILM; out = Path(out)
     for f in frames: tmp = out / f"_{f:05d}.jpg"; image(film, f).save(str(tmp), skia.kJPEG, 95); tmp.replace(out / f"{f:05d}.jpg")
     return len(frames)
 
 
 def rendre(tl: dict, out: Path, frames, workers: int | None = None) -> None:
-    frames = sorted(frames); out = Path(out); out.mkdir(parents=True, exist_ok=True); t0 = time.time(); n = workers or min(8, max(1, (os.cpu_count() or 4) - 4)); lots = [frames[i:i + 24] for i in range(0, len(frames), 24)] if len(frames) > 60 else [[f] for f in frames]; fait = 0
+    frames = sorted(frames); out = Path(out); out.mkdir(parents=True, exist_ok=True); t0 = time.time(); n = workers or min(8, max(1, (os.cpu_count() or 4) - 4)); paires = [frames[i:i + STEP] for i in range(0, len(frames), STEP)]; g = 6 * n; fait = 0
+    lots = [sum(paires[i + j:i + g:n], []) for i in range(0, len(paires), g) for j in range(min(n, len(paires) - i))] if len(frames) > 60 else [[f] for f in frames]          # entrelacés : les images arrivent dans l'ordre du film (--live)
     if not frames: return
-    with ProcessPoolExecutor(min(n, len(lots))) as ex:
-        for i, k in enumerate(ex.map(_lot, [tl] * len(lots), [str(out)] * len(lots), lots)):
+    with ProcessPoolExecutor(min(n, len(lots)), initializer=_debut, initargs=(tl,)) as ex:
+        for i, k in enumerate(ex.map(_lot, [str(out)] * len(lots), lots)):
             fait += k
             if i % 10 == 9: print(f"    [2d] {fait}/{len(frames)} images, {time.time() - t0:.0f} s", flush=True)
     print(f"    [2d] fini : {len(frames)} images en {time.time() - t0:.0f} s sur {min(n, len(lots))} processus", flush=True)
+
+
+from . import dessin_nuit  # noqa: E402,F401 — ajoute l'univers « chambre » aux tables ci-dessus

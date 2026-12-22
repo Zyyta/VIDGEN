@@ -50,8 +50,30 @@ def test_flag_wins_and_2d_only_objects_are_explained(monkeypatch, tmp_path, tl, 
     assert (code, two, three) == (2, [], []) and "avocat, fleur" in capsys.readouterr().out
 
 
-def test_live_is_3d_only(monkeypatch, tmp_path, tl, capsys):
-    assert _run(monkeypatch, tmp_path, tl, "affaire_fraise_v2.yaml", "--live")[0] == 2 and "--style 3d" in capsys.readouterr().out
+def test_live_opens_the_2d_window(monkeypatch, tmp_path, tl):
+    vu = []
+    monkeypatch.setattr("vidpipe.direct.ouvrir", lambda: vu.append("fenêtre"))
+    monkeypatch.setattr("vidpipe.direct.dire", lambda e, **k: vu.append(sorted(k)))
+    assert _run(monkeypatch, tmp_path, tl, "affaire_fraise_v2.yaml", "--stills", "--live")[0] == 0 and vu == ["fenêtre", ["detail", "image"]]
+
+
+def test_2d_only_universe_is_refused_in_3d(monkeypatch, tmp_path, tl, capsys):
+    code, two, three = _run(monkeypatch, tmp_path, tl, "une_derniere.yaml", "--stills", "--style", "3d")
+    assert (code, two, three) == (2, [], []) and "cerveau, chambre, reveil, telephone" in capsys.readouterr().out
+
+
+def test_frames_are_shared_out_without_loss(monkeypatch, tmp_path, tl):
+    """Le partage entrelacé entre processus dessine chaque image une fois et une seule."""
+    vu = []
+
+    class Faux:
+        def __init__(s, *a, **k): pass
+        def __enter__(s): return s
+        def __exit__(s, *a): pass
+        def map(s, f, outs, lots): vu.extend(x for l in lots for x in l); return [len(l) for l in lots]
+    monkeypatch.setattr(dessin, "ProcessPoolExecutor", Faux)
+    dessin.rendre(tl, tmp_path, range(1, 1628), workers=8)
+    assert sorted(vu) == list(range(1, 1628))
 
 
 def test_missing_drawing_is_named(tl):

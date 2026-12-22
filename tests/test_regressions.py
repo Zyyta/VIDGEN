@@ -89,3 +89,10 @@ def test_word_before_a_pause_keeps_its_time():
     import numpy as np
     x = np.concatenate([np.full(6400, .3), np.zeros(12800), np.full(8000, .3)]).astype("float32")
     assert silences(x) == [(.4, 1.2)]
+
+
+def test_spoken_hours_match_their_short_form():
+    """whisper écrit « 2h47 » quand la voix dit « deux heures quarante-sept » : ce n'est pas une erreur de voix."""
+    from vidpipe.words import match_quality
+    heard = [{"word": w} for w in "2h47 et on se lève à 7h.".split()]
+    assert match_quality(heard, "Deux heures quarante-sept ! Et on se lève à sept heures !") > .95

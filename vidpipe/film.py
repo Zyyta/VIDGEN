@@ -80,7 +80,7 @@ def picture_fields(tl: dict, source: str) -> dict:
 
 def fingerprint_2d(tl: dict) -> dict[str, str]:
     from . import dessin
-    source = "".join((ROOT / "vidpipe" / n).read_text(encoding="utf-8") for n in ("dessin.py", "jeu.py"))
+    source = "".join((ROOT / "vidpipe" / n).read_text(encoding="utf-8") for n in ("dessin.py", "dessin_nuit.py", "jeu.py"))
     sha = lambda x: hashlib.sha1(json.dumps(x, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
     return {"scenario": sha(picture_fields(tl, source)), "moteur": sha(source), "decor": sha(sorted({s["set"] for s in tl["shots"]})),
             "personnages": sha(sorted(c["character"] for c in tl["cast"])), "objets": sha(sorted({p["id"] for s in tl["shots"] for p in s.get("props", [])})), "reglages": "2d"}
@@ -178,8 +178,9 @@ def contact_sheet(files: list[Path], out: Path, w: int = 270, cols: int = 8) -> 
 
 def _main_2d(a, tl: dict, cat: dict, d: Path, t0: float) -> int:
     """Même suite que la 3D, dessinée par dessin.py ; chaque sortie porte le suffixe _2d."""
-    from . import dessin
+    from . import dessin, direct
     from .assemble import assemble, build_ffmpeg_cmd, make_thumbnail
+    montre = direct.dire if a.live else lambda *x, **k: None
     if missing := dessin.manquants(tl):
         raise Decision(f"pas encore dessiné en 2D : {', '.join(missing)}. Utiliser --style 3d, ou ajouter le dessin dans vidpipe/dessin.py.")
     if a.stills:
@@ -188,16 +189,19 @@ def _main_2d(a, tl: dict, cat: dict, d: Path, t0: float) -> int:
         pick = [int(s["start_frame"] + (s["end_frame"] - s["start_frame"]) * .55) for s in tl["shots"]]
         dessin.rendre(tl, st, pick)
         contact_sheet([st / f"{f:05d}.jpg" for f in pick], d / "controle_2d.jpg")
+        montre("Une image par plan", image=d / "controle_2d.jpg", detail="vérification avant le rendu")
         print(f"[controle] {d / 'controle_2d.jpg'} en {time.time() - t0:.0f} s", flush=True)
         return 0
     if a.extrait:
         n = min(tl["total_frames"], round(a.extrait * tl["fps"]))
         shutil.rmtree(d / "extrait_2d", ignore_errors=True)
+        montre("Extrait en cours de dessin", dossier=d / "extrait_2d", total=n)
         dessin.rendre(tl, d / "extrait_2d", range(1, n + 1))
         subprocess.run(build_ffmpeg_cmd(tl["fps"], "extrait_2d/%05d.jpg", d / "extrait_2d.mp4", "subs.ass", "../../assets/fonts", "mix.wav"), cwd=d, check=True)
         print(f"[extrait] {d / 'extrait_2d.mp4'} en {time.time() - t0:.0f} s", flush=True)
         return 0
     frames = prepare_frames(d, fingerprint_2d(tl), a.refaire, frames_name("2d"))
+    montre("Film en cours de dessin", dossier=frames, total=tl["total_frames"])
     dessin.rendre(tl, frames, [f for f in range(1, tl["total_frames"] + 1) if not (frames / f"{f:05d}.jpg").exists()])
     n = len(list(frames.glob("[0-9]*.jpg")))
     if n != tl["total_frames"]:
@@ -233,7 +237,7 @@ def _main() -> int:
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--extrait", type=float, metavar="S", help="seulement les S premières secondes, montées avec le son")
     ap.add_argument("--refaire", action="store_true", help="nouveau rendu complet ; l'ancien dossier d'images est renommé")
-    ap.add_argument("--live", action="store_true", help="montre chaque image dans une fenêtre Blender dès qu'elle est prête")
+    ap.add_argument("--live", action="store_true", help="montre le travail en direct : fenêtre Blender en 3D, fenêtre vidpipe.direct en 2D")
     ap.add_argument("--clean", action="store_true", help="efface les images après le montage")
     ap.add_argument("--samples", default="3")
     ap.add_argument("--percent", default="125")
@@ -247,7 +251,11 @@ def _main() -> int:
         return 2
     style = a.style or script.meta.style or "3d"
     if style == "2d" and a.live:
-        raise Decision("--live montre la fenêtre Blender : il n'existe qu'avec --style 3d")
+        from . import direct
+        direct.ouvrir()
+    flat3d = sorted({k for g, ids in (("characters", {c.character for c in script.cast}), ("sets", {script.set, *(s.set for s in script.shots if s.set)})) for k in ids if cat[g].get(k, {}).get("flat")})
+    if style == "3d" and flat3d:
+        raise Decision(f"dessinés seulement en 2D : {', '.join(flat3d)}. Utiliser --style 2d.")
     d = ROOT / "out" / a.script.stem
     d.mkdir(parents=True, exist_ok=True)
     from .mix import mix_audio

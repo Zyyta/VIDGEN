@@ -42,3 +42,7 @@
 - Les mains de l'inspecteur passent devant la suspecte, sans couvrir son visage.
 - Un personnage effrayé serre les dents au repos, mais ouvre la bouche quand il parle.
 - Montrer l'explication vaut mieux que la dire : la fleur dont le cœur gonfle et devient la fraise.
+
+## Univers « chambre » (« Une dernière »)
+- Le personnage principal est « ton cerveau » : la vidéo parle à celui qui la regarde, et sa dernière réplique relance la première (boucle).
+- Un objet en insertion doit durer au moins 1,5 s et finir avant la fin du plan : l'ancrer sur un mot et ajouter `pad_after`, jamais `at: end`.

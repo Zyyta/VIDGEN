@@ -1,0 +1,120 @@
+# « Une dernière » : pourquoi on n'arrive pas à lâcher son téléphone le soir. Univers « chambre », style 2D seulement.
+# Faits : la dopamine monte pendant l'attente, au maximum quand la récompense est incertaine (Fiorillo, Tobler, Schultz, Science 2003, chez le singe) ;
+# passer l'écran en noir et blanc réduit le temps d'écran (essai de terrain préenregistré, N = 112, 2023). La fin relance le début : la vidéo boucle.
+version: 1
+meta: { title: "Une dernière : pourquoi tu n'arrives pas à lâcher ton téléphone", format: story, style: 2d, fps: 24, target_duration: 66, captions: { style: dossier, words_per_screen: 3 }, music: { id: malicieux, volume_db: -23, duck: true } }
+cast:
+  - { id: cerveau, character: cerveau, mark: gauche, voice: voix_inspecteur }
+  - { id: telephone, character: telephone, mark: droite, voice: voix_fraise }
+  - { id: reveil, character: reveil, mark: lit, voice: voix_tomate }
+set: chambre
+shots:
+  - id: s01
+    present: [telephone]
+    camera: { shot_type: closeup, target: telephone, move: push_in }
+    overlay: { text: "UNE DERNIÈRE ?", style: affaire }
+    sfx: [ { id: boum, at: start } ]
+    pad_before: 0.05
+    lines: [ { actor: telephone, emotion: sly, look: camera, gesture: point, text: "Tu avais dit : une dernière. C'était il y a 40 vidéos.", say: "Tu avais dit : une dernière. C'était il y a quarante vidéos.", emphasis: ["une dernière", "40 vidéos"] } ]
+  - id: s02
+    present: [cerveau, telephone]
+    camera: { shot_type: two_shot, target: [cerveau, telephone], move: push_in }
+    lines: [ { actor: cerveau, emotion: scared, look: telephone, gesture: fear, text: "Chut ! Il est quelle heure, là ?" } ]
+  - id: s03
+    camera: { shot_type: wide, target: [reveil, cerveau, telephone], move: push_in }
+    sfx: [ { id: pop, at: start } ]
+    react: { cerveau: surprised, telephone: surprised }
+    lines: [ { actor: reveil, emotion: angry, look: cerveau, gesture: big, text: "2 h 47 ! Et on se lève à 7 heures !", say: "Deux heures quarante-sept ! Et on se lève à sept heures !", emphasis: ["2 h 47"] } ]
+  - id: s04
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in, angle: high }
+    lines: [ { actor: cerveau, emotion: sad, look: camera, gesture: rest, text: "Je suis ton cerveau. Et je me fais avoir tous les soirs.", emphasis: ["ton cerveau"] } ]
+  - id: s05
+    present: [cerveau, telephone]
+    camera: { shot_type: two_shot, target: [cerveau, telephone], move: static }
+    lines: [ { actor: telephone, emotion: sly, look: cerveau, gesture: give, text: "Avoir ? Je t'offre du bonheur, mon chou." } ]
+  - id: s06
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: shake }
+    lines: [ { actor: cerveau, emotion: angry, look: telephone, gesture: fists, text: "Du bonheur ? Sur 40 vidéos, j'en ai aimé trois !", say: "Du bonheur ? Sur quarante vidéos, j'en ai aimé trois !", emphasis: ["trois"] } ]
+  - id: s07
+    present: [telephone]
+    camera: { shot_type: extreme_closeup, target: telephone, move: push_in }
+    lines: [ { actor: telephone, emotion: sly, look: cerveau, gesture: rest, text: "Exactement. C'est ça, mon secret.", emphasis: ["mon secret"] } ]
+  - id: s08
+    present: [cerveau, telephone]
+    camera: { shot_type: two_shot, target: [cerveau, telephone], move: push_in }
+    props: [ { id: machine, at: 'word:machine', duration: 3.6, mode: insert } ]
+    lines: [ { actor: telephone, emotion: proud, look: cerveau, gesture: up, text: "Pense à une machine à sous. Si tu gagnais à chaque coup, tu t'ennuierais.", emphasis: ["à chaque coup"] } ]
+  - id: s09
+    present: [telephone]
+    camera: { shot_type: closeup, target: telephone, move: push_in, angle: low }
+    lines: [ { actor: telephone, emotion: sly, look: camera, gesture: give, text: "Mais de temps en temps, au hasard ? Tu ne lâches plus le levier.", emphasis: ["au hasard"] } ]
+  - id: s10
+    present: [cerveau]
+    camera: { shot_type: extreme_closeup, target: cerveau, move: push_in }
+    sfx: [ { id: scratch, at: start } ]
+    props: [ { id: pouce, at: 'word:pouce', duration: 2.1, mode: insert } ]
+    pad_after: 1.7
+    lines: [ { actor: cerveau, emotion: scared, look: camera, gesture: fear, text: "Attends… le levier, c'est mon pouce ?!", emphasis: ["mon pouce"] } ]
+  - id: s11
+    present: [cerveau, telephone]
+    camera: { shot_type: two_shot, target: [cerveau, telephone], move: push_in }
+    props: [ { id: surprise, at: 'word:monte', duration: 3.6, mode: insert } ]
+    react: { cerveau: scared }
+    lines: [ { actor: telephone, emotion: proud, look: cerveau, gesture: open, text: "Ta dopamine monte surtout avant. Quand tu ne sais pas encore ce qui arrive.", emphasis: ["avant", "tu ne sais pas"] } ]
+  - id: s12
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    pad_before: 0.3
+    lines: [ { actor: cerveau, emotion: sad, look: camera, gesture: think, text: "Donc je ne cherche pas la bonne vidéo…" } ]
+  - id: s13
+    present: [telephone]
+    camera: { shot_type: extreme_closeup, target: telephone, move: push_in }
+    sfx: [ { id: boum, at: start } ]
+    pad_after: 0.5
+    lines: [ { actor: telephone, emotion: sly, look: camera, gesture: rest, text: "Tu cherches la suivante.", emphasis: ["la suivante"] } ]
+  - id: s14
+    camera: { shot_type: wide, target: [reveil, cerveau, telephone], move: static }
+    sfx: [ { id: pop, at: start } ]
+    react: { cerveau: scared }
+    lines: [ { actor: reveil, emotion: angry, look: cerveau, gesture: point, text: "3 h 12 ! Moi je dis ça, je dis rien !", say: "Trois heures douze ! Moi je dis ça, je dis rien !", emphasis: ["3 h 12"] } ]
+  - id: s15
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: shake, angle: low }
+    lines: [ { actor: cerveau, emotion: angry, look: telephone, gesture: point, text: "Ça suffit. Comment on t'arrête ?" } ]
+  - id: s16
+    present: [cerveau, telephone]
+    camera: { shot_type: two_shot, target: [cerveau, telephone], move: push_in }
+    props: [ { id: gris, at: 'word:noir', duration: 1.8, mode: insert } ]
+    pad_after: 1.1
+    lines: [ { actor: telephone, emotion: scared, look: cerveau, gesture: fear, text: "Impossible ! Et surtout, ne me passe pas en noir et blanc !", emphasis: ["noir et blanc"] } ]
+  - id: s17
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    pad_before: 0.3
+    lines: [ { actor: cerveau, emotion: sly, look: telephone, gesture: up, text: "Tiens donc. Et si tu dormais dans la cuisine ?", emphasis: ["la cuisine"] } ]
+  - id: s18
+    present: [telephone]
+    camera: { shot_type: extreme_closeup, target: telephone, move: shake }
+    sfx: [ { id: scratch, at: start } ]
+    props: [ { id: cuisine, at: 'word:pain', duration: 1.9, mode: insert } ]
+    pad_after: 0.9
+    lines: [ { actor: telephone, emotion: scared, look: camera, gesture: fear, text: "Pas la cuisine ! Le grille-pain me déteste !" } ]
+  - id: s19
+    present: [reveil]
+    camera: { shot_type: closeup, target: reveil, move: push_in }
+    lines: [ { actor: reveil, emotion: proud, look: camera, gesture: up, text: "Et pour le réveil, il y a moi. C'est mon seul métier !" } ]
+  - id: s20
+    present: [cerveau, telephone]
+    camera: { shot_type: two_shot, target: [cerveau, telephone], move: push_in }
+    overlay: { text: "BONNE NUIT", style: stamp }
+    sfx: [ { id: boum, at: start } ]
+    react: { telephone: scared }
+    lines: [ { actor: cerveau, emotion: proud, look: camera, gesture: down, text: "Écran gris. Téléphone loin du lit. Vrai réveil. Bonne nuit !", emphasis: ["Écran gris", "loin du lit", "Vrai réveil"] } ]
+  - id: s21
+    present: [telephone]
+    camera: { shot_type: closeup, target: telephone, move: push_in }
+    pad_before: 0.6
+    pad_after: 0.3
+    lines: [ { actor: telephone, emotion: sly, look: camera, gesture: wave, text: "Tu es encore là, toi ? Allez… une dernière ?", emphasis: ["une dernière"] } ]

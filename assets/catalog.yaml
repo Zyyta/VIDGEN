@@ -65,6 +65,22 @@ characters:
     description: "témoin surprise, petite tomate paniquée debout sur la table"
     kind: enquete
     default_voice: voix_phil
+  # Univers « chambre » : dessinés par vidpipe/dessin_nuit.py, 2D seulement
+  cerveau:
+    description: "le cerveau de celui qui regarde, en bonnet de nuit, épuisé, se fait avoir tous les soirs (2D seulement)"
+    kind: enquete
+    flat: true
+    default_voice: voix_inspecteur
+  telephone:
+    description: "le téléphone, séducteur et manipulateur, terrifié par le noir et blanc et la cuisine (2D seulement)"
+    kind: enquete
+    flat: true
+    default_voice: voix_fraise
+  reveil:
+    description: "petit réveil à cloches, debout sur le lit, hurle l'heure, vexé qu'on l'oublie (2D seulement)"
+    kind: enquete
+    flat: true
+    default_voice: voix_tomate
   rex:
     description: "grand sportif frimeur, sûr de lui, trouillard dès que ça se gâte"
     kind: studio
@@ -180,6 +196,11 @@ sets:
     engine: enquete
     background: [0.05, 0.12, 0.16]
     marks: { suspect: [-0.27, 0.20, 0.30, 2], inspecteur: [0.60, 0.60, 0.20, -12], table: [-0.80, -0.42, 0.705, 16] }
+  chambre:                   # chambre la nuit, dessinée par vidpipe/dessin_nuit.py, 2D seulement
+    engine: enquete
+    flat: true
+    background: [0.10, 0.09, 0.27]
+    marks: [gauche, droite, lit]
   foret_jour:                # forêt en relief, moteur film
     file: assets/sets/foret_jour.blend
     background: [0.2, 0.3, 0.15]
@@ -216,6 +237,11 @@ props:
   pasteque:    { file: assets/props/pasteque.blend, collection: PROP, size: 0.3, description: "pastèque", license: original }
   fleur:       { description: "fleur de fraisier dont le coeur gonfle et devient la fraise (2D seulement)", license: original }
   avocat:      { description: "avocat (le fruit) en costume d'avocat (2D seulement)", license: original }
+  machine:     { description: "machine à sous dont les rouleaux tournent (2D seulement)", license: original }
+  pouce:       { description: "pouce qui fait défiler des vidéos décevantes (2D seulement)", license: original }
+  surprise:    { description: "cadeau mystère et jauge de dopamine qui monte puis retombe (2D seulement)", license: original }
+  gris:        { description: "écran coloré qui passe en noir et blanc (2D seulement)", license: original }
+  cuisine:     { description: "téléphone qui grelotte face à un grille-pain furieux (2D seulement)", license: original }
   papillon:    { file: assets/studio/forest-animals/forest_creatures/butterfly.blend, collection: CH-butterfly, size: 0.16, description: "papillon", license: CC BY 4.0, credit: "Objet « Butterfly » : © Blender Foundation | studio.blender.org (CC BY 4.0)" }
 
 # Animations procédurales du personnage blob (les clips UAL viendront plus tard).

@@ -1,0 +1,12 @@
+# Textes et miniature de une_derniere.yaml, lus par tools/publier.py
+ordre: 9
+style: 2d
+publier: false
+raison: "Premier épisode de l'univers « chambre » : à valider par Firas."
+titre: "Pourquoi tu regardes ENCORE une vidéo 📱🧠"
+description: "Ton cerveau contre ton téléphone, à 2 h 47 du matin. Le vrai secret du scroll sans fin, et trois astuces pour lâcher prise. Tu tiens jusqu'au bout ?"
+hashtags: [telephone, cerveau, sommeil, dopamine, lesaviezvous]
+sources:
+  - "Dopamine et récompense incertaine : Fiorillo, Tobler, Schultz, Science, 2003 (étude chez le singe)"
+  - "Écran en noir et blanc et temps d'écran : essai de terrain préenregistré, 112 personnes, Mobile Media & Communication, 2023"
+miniature: { plan: s01, a: 0.55, texte: "UNE DERNIÈRE ?" }
