@@ -11,6 +11,7 @@ dependencies = [
     "piper-tts>=1.9.0",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.4",
+    "skia-python>=144.1",
     "soundfile>=0.14.0",
 ]
 
