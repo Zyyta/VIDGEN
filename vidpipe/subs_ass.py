@@ -168,6 +168,43 @@ def ass_color(style_color: str) -> str:
     return f"&H{style_color[-6:]}&"
 
 
+# Thème « dossier » (univers interrogatoire) : machine à écrire sur bande sombre, titre d'affaire, tampon rouge
+DOSSIER_Y = 0.745              # sous le menton : les visages occupent le centre
+CREAM, INK, YELLOW, RED = "&H00D6F3FF", "&H000D1117", "&H003CC2FF", "&H003F30E8"
+
+
+def _anton_width(text: str, size: float) -> float:
+    from PIL import ImageFont
+
+    from vidpipe.catalog import ROOT
+    f = ImageFont.truetype(str(ROOT / "assets" / "fonts" / "Anton.ttf"), 200)
+    a, d = f.getmetrics()
+    return f.getlength(text) * size / (a + d)          # libass : taille = hauteur montante + descendante
+
+
+def dossier_overlay(ov: dict, title: str, s: int, e: int, W: int, H: int) -> list[str]:
+    """Évènements ASS d'un titre d'affaire (numéro + accroche) ou d'un tampon qui claque sur l'image."""
+    text = ass_escape(" ".join(display_words(str(ov["text"]).upper())))
+    line = lambda layer, style, tag, txt: f"Dialogue: {layer},{ass_time(s)},{ass_time(e)},{style},,0,0,0,,{{\\an5{tag}}}{txt}"
+    if ov.get("style") == "stamp":
+        size = round(.082 * H)
+        w, h = _anton_width(text, size) / 2 + .030 * W, .040 * H
+        size = min(size, round(size * .78 * W / (2 * w)))
+        w, b = _anton_width(text, size) / 2 + .030 * W, .0055 * H
+        W2, H2 = 2 * (w + b), 2 * (h + b)              # libass centre un dessin sur son étendue, qui doit partir de 0
+        rect = lambda m: f"m 0 0 l {W2 - 2 * m:.0f} 0 l {W2 - 2 * m:.0f} {H2 - 2 * m:.0f} l 0 {H2 - 2 * m:.0f}"
+        pop = f"\\pos({W // 2},{round(.185 * H)})\\frz7\\fscx190\\fscy190\\alpha&H60&\\t(0,110,\\fscx100\\fscy100\\alpha&H00&)"
+        flat = pop + "\\bord0\\shad0\\p1"                # papier crème sous l'encre : lisible même sur la fraise
+        return [line(1, "stamp", flat + f"\\1c{ass_color(CREAM)}", rect(0)), line(2, "stamp", flat + f"\\1c{ass_color(RED)}", rect(b)),
+                line(3, "stamp", flat + f"\\1c{ass_color(CREAM)}", rect(2 * b)), line(4, "stamp", pop + f"\\bord0\\shad0\\fs{size}", text)]
+    number = re.search(r"[Aa]ffaire n° ?\w+", title)
+    size = min(round(.088 * H), round(.088 * H * .86 * W / _anton_width(text, .088 * H)))
+    out = [line(1, "affaire", f"\\pos({W // 2},{round(.200 * H)})\\fs{size}\\fscx85\\fscy85\\t(0,120,\\fscx100\\fscy100)", text)]
+    if number:
+        out.append(line(1, "etiquette", f"\\pos({W // 2},{round(.127 * H)})\\frz2", ass_escape(number[0].upper())))
+    return out
+
+
 def _word_tag(color: str, scale: int, pop: bool) -> str:
     c = ass_color(color)
     if pop:
@@ -177,12 +214,14 @@ def _word_tag(color: str, scale: int, pop: bool) -> str:
     return f"{{\\1c{c}\\fscx{scale}\\fscy{scale}}}"
 
 
-def render_group_text(group: Group, active: int, pop: bool, uppercase: bool) -> str:
+def render_group_text(group: Group, active: int, pop: bool, uppercase: bool, dossier: bool = False) -> str:
     """Texte ASS d'un groupe avec le mot ``active`` en surbrillance."""
     parts: list[str] = []
     for i, w in enumerate(group.words):
         txt = w.text.upper() if uppercase else w.text
-        if i == active:
+        if dossier:                    # taille fixe : la bande sombre ne doit pas trembler
+            tag = f"{{\\1c{ass_color(YELLOW if i == active or w.emph else CREAM)}}}"
+        elif i == active:
             tag = _word_tag(ACTIVE, ACTIVE_SCALE, pop)
         else:
             tag = _word_tag(ACCENT if w.emph else WHITE, 100, pop)
@@ -190,12 +229,12 @@ def render_group_text(group: Group, active: int, pop: bool, uppercase: bool) -> 
     return " ".join(parts)
 
 
-def caption_events(groups: list[Group], pos: tuple[int, int], uppercase: bool) -> list[tuple[int, int, str]]:
+def caption_events(groups: list[Group], pos: tuple[int, int], uppercase: bool, dossier: bool = False) -> list[tuple[int, int, str]]:
     """(début cs, fin cs, texte) pour tous les groupes, triés, sans chevauchement."""
     groups = sorted(groups, key=lambda g: g.start)
     events: list[tuple[int, int, str]] = []
     for gi, g in enumerate(groups):
-        y = round(pos[1] * CAPTION_Y_LOW / CAPTION_Y) if g.low else pos[1]
+        y = round(pos[1] * CAPTION_Y_LOW / CAPTION_Y) if g.low and not dossier else pos[1]
         prefix = f"{{\\an5\\pos({pos[0]},{y})}}"
         nxt = groups[gi + 1].start if gi + 1 < len(groups) else None
         g_end = g.end + HOLD_S
@@ -211,7 +250,7 @@ def caption_events(groups: list[Group], pos: tuple[int, int], uppercase: bool) -
                 s = events[-1][1]
             if e <= s:
                 e = s + 1
-            events.append((s, e, prefix + render_group_text(g, i, pop=(i == 0), uppercase=uppercase)))
+            events.append((s, e, prefix + render_group_text(g, i, pop=(i == 0), uppercase=uppercase, dossier=dossier)))
     return events
 
 
@@ -239,7 +278,8 @@ def build_ass(timeline: dict) -> str:
     W, H = (int(x) for x in timeline.get("resolution", [1080, 1920]))
     cap = timeline.get("captions") or {}
     style = cap.get("style", "tiktok_bold")
-    if style != "tiktok_bold":
+    dossier = style == "dossier"
+    if style not in ("tiktok_bold", "dossier"):
         _LOG.warning("Style de sous-titres %r inconnu : tiktok_bold utilisé", style)
     per_screen = int(cap.get("words_per_screen", 3))
     uppercase = bool(cap.get("uppercase", False))
@@ -256,6 +296,12 @@ def build_ass(timeline: dict) -> str:
         _style("label", FONT_HOOK, round(LABEL_SCALE * HOOK_SCALE * H), WHITE, LABEL_BOX, "&H00000000", 3,
                round(HOOK_PAD_SCALE * H * 0.8, 1), 0, hook_ml, hook_ml),
     ]
+
+    if dossier:
+        styles[0] = _style("tiktok_bold", "Special Elite", round(.047 * H), CREAM, INK, "&H00000000", 3, round(.0085 * H, 1), 0, ml, ml)
+        styles += [_style("affaire", "Anton", round(.088 * H), CREAM, "&H00080B12", "&H78000000", 1, round(.0048 * H, 1), round(.005 * H, 1), 0, 0),
+                   _style("stamp", "Anton", round(.082 * H), RED, "&H00080B12", "&H00000000", 1, round(.0022 * H, 1), 0, 0, 0),
+                   _style("etiquette", "Special Elite", round(.031 * H), "&H00141B2B", "&H00B0D9E8", "&H00000000", 3, round(.0075 * H, 1), 0, 0, 0)]
 
     # Mots de toutes les répliques, en temps absolu
     groups: list[Group] = []
@@ -278,7 +324,7 @@ def build_ass(timeline: dict) -> str:
         groups += line_groups
 
     events: list[str] = []
-    for s, e, txt in caption_events(groups, (W // 2, round(CAPTION_Y * H)), uppercase):
+    for s, e, txt in caption_events(groups, (W // 2, round((DOSSIER_Y if dossier else CAPTION_Y) * H)), uppercase, dossier):
         events.append(f"Dialogue: 0,{ass_time(s)},{ass_time(e)},tiktok_bold,,0,0,0,,{txt}")
 
     for shot in timeline.get("shots", []):
@@ -288,6 +334,9 @@ def build_ass(timeline: dict) -> str:
         ov_style = "label" if ov.get("style") == "label" else "hook"
         s, e = to_cs(shot["start"]), to_cs(shot["end"])
         if e <= s:
+            continue
+        if dossier and ov.get("style") in ("affaire", "stamp"):
+            events += dossier_overlay(ov, timeline.get("title", ""), s, e, W, H)
             continue
         txt = (f"{{\\an5\\pos({W // 2},{round(HOOK_Y * H)})\\fscx85\\fscy85"
                f"\\t(0,120,\\fscx100\\fscy100)}}" + ass_escape(" ".join(display_words(str(ov["text"])))))

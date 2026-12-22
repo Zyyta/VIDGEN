@@ -30,3 +30,9 @@
 - Regarder la bouche en gros plan avant le rendu complet : ces défauts ne se voient pas sur une petite planche.
 - Un seul Blender à la fois : des images de contrôle pendant un rendu ont saturé la mémoire et arrêté la file.
 - Rendre sur secteur : sur batterie, la carte NVIDIA est bridée à 30 W au lieu de 80 W.
+
+## Nouvel univers « interrogatoire » (« Affaire n° 200 »)
+- Brume volumétrique : elle ternit les couleurs et trame les zones sombres → supprimée.
+- Ombres : 12 échantillons laissent du grain sur la peau claire → 24 échantillons, 2 rayons d'ombre.
+- Plan à deux : les gestes du suspect se font avec la main extérieure, sinon elle cache la bouche de l'inspecteur.
+- Tampon rouge : illisible sur un personnage rouge → fond papier crème.

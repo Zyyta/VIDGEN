@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[ok] scénario valide : {script.meta.title} ({len(script.shots)} plans)")
     if args.validate_only:
         return 0
-    if any(catalog["characters"][c.character].get("kind") == "studio" for c in script.cast):
+    if any(catalog["characters"][c.character].get("kind") in ("studio", "enquete") for c in script.cast):
         print("Ce scénario utilise les personnages du moteur film. Rien n'a été touché. Lancer plutôt :\n"
               f"  uv run python -m vidpipe.film {args.script.as_posix()} --stills", file=sys.stderr)
         return 1

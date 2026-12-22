@@ -68,12 +68,19 @@ def test_old_engine_is_refused():
 
 def test_prompt_is_film_only_and_complete():
     cat = load_catalog()
-    p = G.build_prompt("Les abeilles", 67, cat)
+    p = G.build_prompt("Les abeilles", 67, cat, "studio")
     assert not re.search(r"\{(topic|duration|words|catalog|schema|example|lessons|recent)\}", p)
     menu = p[p.index("## Catalogue"):p.index("## Schéma")]
     assert "blob" not in menu and "studio_pastel" not in menu and "voix_" not in menu
     assert all(g in menu for g in GESTURES) and "foret_jour" in menu and "papillon" in menu
     assert "Ne refais pas" in p and p.count("  - ouverture :") == 3
+
+
+def test_default_universe_is_the_interrogation():
+    p = G.build_prompt("Les fraises", 67, load_catalog())
+    menu = p[p.index("## Catalogue"):p.index("## Schéma")]
+    assert "suspecte_fraise" in menu and "commissariat" in menu and "foret_jour" not in menu and "ellie" not in menu
+    assert "{univers}" not in p and "Affaire n°" in p
 
 
 def test_recent_scripts_follow_publication_order():
@@ -88,6 +95,13 @@ def test_current_scripts_follow_the_rules(name):
     script, errors = load_script(ROOT / "scripts" / f"{name}.yaml", cat)
     assert errors == [] and G.film_errors(script, cat) == []
     assert G.estimate_duration(script) > 60
+
+
+def test_interrogation_script_follows_the_rules():
+    """Estimée à 61,7 s, mais mesurée à 67,0 s avec les voix : seule la règle de durée estimée peut être signalée."""
+    cat = load_catalog()
+    script, errors = load_script(ROOT / "scripts" / "affaire_fraise.yaml", cat)
+    assert errors == [] and [e for e in G.film_errors(script, cat) if not e.startswith("durée estimée")] == []
 
 
 def test_estimate_matches_measured_videos():

@@ -27,7 +27,10 @@ bash tools/nuit.sh [--refaire] video1 video2 video3         # plusieurs vidéos 
 uv run python tools/publier.py                              # remplit A_PUBLIER/
 ```
 
-- Personnages : `rex`, `ellie`, `phil`, `sprite`, `snail` (Blender Studio, CC BY : crédit obligatoire, écrit dans `credits.txt`).
+- **Deux univers** : « interrogatoire » (à utiliser : aliments suspects, décor `commissariat`, moteur `blender/enquete.py`, tout est original donc sans crédit de personnage) et « studio » (forêt, `blender/film.py`). Un scénario reste dans un seul univers. Exemple : `scripts/affaire_fraise.yaml`.
+- **Extrait** : `--extrait 12` rend et monte les 12 premières secondes avec le son.
+- Nouveau suspect : une classe avec `corps()` dans `blender/enquete.py`, une ligne dans `KINDS`, une entrée `kind: enquete` dans le catalogue.
+- Personnages « studio » : `rex`, `ellie`, `phil`, `sprite`, `snail` (Blender Studio, CC BY : crédit obligatoire, écrit dans `credits.txt`).
 - Décors : `foret_jour`, `foret_nuit`, `foret_feu`, `foret_soir`, `foret_aube` (créés par `blender/forest_set.py --mood …`).
 - Voix : Qwen3-TTS (Apache 2.0) dans `tools/qwen/` ; références par émotion dans `assets/voices/qwen/`.
 - **Reprise** : relancer la même commande continue un rendu interrompu. Si le jeu, le moteur, un décor, un personnage ou les réglages ont changé, le programme s'arrête et l'explique : rien n'est effacé, `--refaire` relance de zéro. Modifier un sous-titre, la musique ou un effet sonore garde les images.

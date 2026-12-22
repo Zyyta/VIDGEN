@@ -52,6 +52,19 @@ characters:
     accessories: [spikes, tail]
     face: default
     default_voice: voix_dino
+  # Univers « interrogatoire » : personnages originaux, modélisés et animés par blender/enquete.py
+  inspecteur_banane:
+    description: "inspecteur en chapeau melon, sarcastique, sûr de lui, cache un secret"
+    kind: enquete
+    default_voice: voix_rex
+  suspecte_fraise:
+    description: "la suspecte, expressive, proteste, retourne l'accusation"
+    kind: enquete
+    default_voice: voix_ellie
+  temoin_tomate:
+    description: "témoin surprise, petite tomate paniquée debout sur la table"
+    kind: enquete
+    default_voice: voix_phil
   rex:
     description: "grand sportif frimeur, sûr de lui, trouillard dès que ça se gâte"
     kind: studio
@@ -160,6 +173,10 @@ sets:
     background: [1.0, 0.78, 0.55]
     props: prehistory
     marks: [left, center, right, front, back]
+  commissariat:              # salle d'interrogatoire, construite par blender/enquete.py
+    engine: enquete
+    background: [0.05, 0.12, 0.16]
+    marks: { suspect: [-0.27, 0.20, 0.30, 2], inspecteur: [0.60, 0.60, 0.20, -12], table: [-0.80, -0.42, 0.705, 16] }
   foret_jour:                # forêt en relief, moteur film
     file: assets/sets/foret_jour.blend
     background: [0.2, 0.3, 0.15]

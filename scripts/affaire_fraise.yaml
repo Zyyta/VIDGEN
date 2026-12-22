@@ -1,0 +1,113 @@
+# Affaire n° 200 : la fraise. Univers « interrogatoire » (moteur blender/enquete.py).
+# Botanique (Wikipédia, Berry et Strawberry ; LibreTexts, Botany in Hawaii) : la chair de la fraise est le réceptacle de la fleur, chaque akène est un fruit ;
+# une baie est un fruit charnu né d'un seul ovaire : banane, tomate, pastèque (péponide, type de baie). L'avocat est classé baie, parfois drupe.
+version: 1
+meta: { title: "Affaire n° 200 : la fraise te ment", format: story, fps: 24, target_duration: 66, captions: { style: dossier, words_per_screen: 3 }, music: { id: suspense, volume_db: -22, duck: true } }
+cast:
+  - { id: inspecteur, character: inspecteur_banane, mark: inspecteur }
+  - { id: fraise, character: suspecte_fraise, mark: suspect }
+  - { id: tomate, character: temoin_tomate, mark: table }
+set: commissariat
+shots:
+  - id: s01
+    present: [inspecteur, fraise]
+    camera: { shot_type: two_shot, target: [fraise, inspecteur], move: push_in }
+    overlay: { text: "LA FRAISE TE MENT", style: affaire }
+    sfx: [ { id: boum, at: start } ]
+    pad_before: 0.05
+    lines: [ { actor: inspecteur, emotion: angry, look: camera, gesture: point, text: "Cette fraise te ment depuis toujours.", emphasis: ["te ment"] } ]
+  - id: s02
+    present: [fraise]
+    camera: { shot_type: closeup, target: fraise, move: push_in, angle: high }
+    lines: [ { actor: fraise, emotion: scared, look: inspecteur, gesture: chest, text: "Moi ?! Mais je suis un fruit, comme tout le monde !" } ]
+  - id: s03
+    present: [inspecteur]
+    camera: { shot_type: closeup, target: inspecteur, move: push_in, angle: low }
+    lines: [ { actor: inspecteur, emotion: sly, look: fraise, gesture: up, text: "Faux. Toi, tu es un faux fruit.", emphasis: ["un faux fruit"] } ]
+  - id: s04
+    present: [fraise]
+    camera: { shot_type: extreme_closeup, target: fraise, move: static }
+    sfx: [ { id: scratch, at: start } ]
+    lines: [ { actor: fraise, emotion: surprised, look: camera, gesture: fear, text: "Pardon ?!" } ]
+  - id: s05
+    present: [inspecteur, fraise]
+    camera: { shot_type: two_shot, target: [fraise, inspecteur], move: orbit_left }
+    props: [ { id: fraise, at: 'word:chair', duration: 1.8, mode: insert } ]
+    lines: [ { actor: inspecteur, emotion: neutral, look: fraise, gesture: give, text: "Ta belle chair rouge ? C'est juste le support de la fleur, qui a gonflé.", emphasis: ["le support de la fleur"] } ]
+  - id: s06
+    present: [fraise]
+    camera: { shot_type: closeup, target: fraise, move: static, angle: high }
+    pad_before: 0.35
+    lines: [ { actor: fraise, emotion: sad, look: inspecteur, gesture: shrug, text: "Mais alors… ils sont où, mes fruits ?" } ]
+  - id: s07
+    present: [inspecteur]
+    camera: { shot_type: extreme_closeup, target: inspecteur, move: push_in }
+    sfx: [ { id: montee, at: start } ]
+    props: [ { id: fraise_zoom, at: 'word:grain', duration: 1.9, mode: insert } ]
+    lines: [ { actor: inspecteur, emotion: evil, look: camera, gesture: up, text: "Sur ta peau. Chaque petit grain, c'est un vrai fruit.", emphasis: ["un vrai fruit"] } ]
+  - id: s08
+    present: [fraise]
+    camera: { shot_type: closeup, target: fraise, move: push_in }
+    lines: [ { actor: fraise, emotion: surprised, look: camera, gesture: big, text: "Quoi ? Mais j'en ai environ 200 !", emphasis: ["200"] } ]
+  - id: s09
+    present: [inspecteur, fraise]
+    camera: { shot_type: two_shot, target: [fraise, inspecteur], move: static }
+    overlay: { text: "200 FRUITS CACHÉS", style: stamp }
+    sfx: [ { id: boum, at: start } ]
+    react: { fraise: scared }
+    lines: [ { actor: inspecteur, emotion: excited, look: fraise, gesture: down, text: "200 fruits, cachés sur une seule fraise ! Tu fais moins la maligne, hein ?" } ]
+  - id: s10
+    present: [fraise]
+    camera: { shot_type: closeup, target: fraise, move: push_in, angle: low }
+    lines: [ { actor: fraise, emotion: angry, look: inspecteur, gesture: point, text: "Et vous, inspecteur Banane ? Vous n'avez rien à cacher ?" } ]
+  - id: s11
+    present: [inspecteur]
+    camera: { shot_type: extreme_closeup, target: inspecteur, move: static, angle: high }
+    sfx: [ { id: gloups, at: end } ]
+    pad_after: 0.6
+    lines: [ { actor: inspecteur, emotion: scared, look: camera, gesture: chest, text: "Moi ? Euh… Non. Rien du tout." } ]
+  - id: s12
+    camera: { shot_type: wide, target: [tomate, fraise, inspecteur], move: push_in }
+    sfx: [ { id: pop, at: start } ]
+    react: { inspecteur: surprised, fraise: surprised }
+    lines: [ { actor: tomate, emotion: angry, look: inspecteur, gesture: point, text: "Menteur ! La banane est une baie !", emphasis: ["une baie"] } ]
+  - id: s13
+    present: [inspecteur]
+    camera: { shot_type: closeup, target: inspecteur, move: shake }
+    lines: [ { actor: inspecteur, emotion: angry, look: camera, gesture: fists, text: "Qui a laissé entrer la tomate ?!" } ]
+  - id: s14
+    present: [tomate]
+    camera: { shot_type: closeup, target: tomate, move: push_in }
+    props: [ { id: pasteque, at: 'word:pastèque', duration: 1.5, mode: insert } ]
+    lines: [ { actor: tomate, emotion: proud, look: camera, gesture: up, text: "Une baie, c'est charnu et ça naît d'un seul ovaire. La banane. Moi. Et même la pastèque !", emphasis: ["un seul ovaire"] } ]
+  - id: s15
+    present: [inspecteur, fraise]
+    camera: { shot_type: two_shot, target: [fraise, inspecteur], move: push_in }
+    react: { inspecteur: scared }
+    lines: [ { actor: fraise, emotion: sly, look: inspecteur, gesture: give, text: "Donc la baie, c'est vous. Et moi, qui ressemble à une baie, je n'en suis pas une." } ]
+  - id: s16
+    present: [inspecteur]
+    camera: { shot_type: closeup, target: inspecteur, move: push_in, angle: high }
+    pad_before: 0.4
+    sfx: [ { id: rate, at: end } ]
+    lines: [ { actor: inspecteur, emotion: sad, look: camera, gesture: shrug, text: "Bon… J'avoue tout." } ]
+  - id: s17
+    camera: { shot_type: wide, target: [tomate, fraise, inspecteur], move: static }
+    react: { fraise: happy, tomate: happy }
+    lines: [ { actor: inspecteur, emotion: angry, look: tomate, gesture: point, text: "Mais toi, la tomate : fruit ou légume ?", emphasis: ["fruit ou légume"] } ]
+  - id: s18
+    present: [tomate]
+    camera: { shot_type: extreme_closeup, target: tomate, move: push_in }
+    lines: [ { actor: tomate, emotion: scared, look: camera, gesture: fear, text: "Je veux un avocat !" } ]
+  - id: s19
+    present: [inspecteur, fraise]
+    camera: { shot_type: two_shot, target: [fraise, inspecteur], move: static }
+    react: { fraise: happy }
+    lines: [ { actor: inspecteur, emotion: sly, look: camera, gesture: give, text: "Mauvaise idée. L'avocat aussi, c'est une baie." } ]
+  - id: s20
+    present: [fraise]
+    camera: { shot_type: medium, target: fraise, move: push_in }
+    overlay: { text: "COUPABLE ?", style: stamp }
+    sfx: [ { id: boum, at: 'word:coupable' } ]
+    pad_after: 0.5
+    lines: [ { actor: fraise, emotion: happy, look: camera, gesture: open, text: "Alors, coupable ou innocente ? À toi de juger !", emphasis: ["coupable", "innocente"] } ]

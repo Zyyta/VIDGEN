@@ -98,7 +98,7 @@ class Prop(_Anchored):
 
 class Overlay(_Strict):
     text: str = Field(max_length=40)
-    style: Literal["hook", "label"] = "hook"
+    style: Literal["hook", "label", "affaire", "stamp"] = "hook"
 
 
 class Shot(_Strict):
@@ -209,11 +209,15 @@ def validate_against_catalog(script: Script, catalog: dict) -> list[str]:
     music = catalog.get("music", {})
     props = catalog.get("props", {})
     cast_ids = {c.id for c in script.cast}
-    film = any(chars.get(c.character, {}).get("kind") == "studio" for c in script.cast)
+    kinds = {chars.get(c.character, {}).get("kind") for c in script.cast}
+    film, enquete = "studio" in kinds, "enquete" in kinds
 
     def check_set(set_id: str, where: str) -> None:
         if set_id not in sets:
             errors.append(f"{where} : décor inconnu '{set_id}' (connus : {sorted(sets)})")
+        elif enquete != (sets[set_id].get("engine") == "enquete"):
+            errors.append(f"{where} : le décor '{set_id}' et les personnages ne sont pas du même univers (décors d'enquête : "
+                          f"{sorted(k for k, v in sets.items() if v.get('engine') == 'enquete')})")
         elif film and not sets[set_id].get("file"):
             ok = sorted(k for k, v in sets.items() if v.get("file"))
             errors.append(f"{where} : le décor '{set_id}' n'existe pas en 3D pour le moteur film (possibles : {ok})")

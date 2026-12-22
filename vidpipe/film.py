@@ -25,6 +25,7 @@ from .timeline import ScenarioError, build_timeline, write_timeline
 from .run import credits_text, load_script
 
 RENDERER = ROOT / "blender" / "film.py"
+ENQUETE = ROOT / "blender" / "enquete.py"        # univers « interrogatoire » : personnages et décor construits par le script
 STAMP = "empreinte.json"             # rangée DANS frames/ : elle suit le dossier quand on le renomme
 LABELS = {"scenario": "le découpage, le jeu ou le minutage (scénario ou voix)", "moteur": "le moteur de rendu (blender/film.py)",
           "decor": "un décor", "personnages": "un personnage", "objets": "un objet (props)", "reglages": "les réglages --samples ou --percent"}
@@ -74,13 +75,14 @@ def picture_fields(tl: dict, source: str) -> dict:
 
 
 def fingerprint(tl: dict, catalog: dict, samples: str, percent: str) -> dict[str, str]:
-    source = RENDERER.read_text(encoding="utf-8")
+    own = any(catalog["sets"][s["set"]].get("engine") == "enquete" for s in tl["shots"])
+    source = "".join(p.read_text(encoding="utf-8") for p in ([ENQUETE, ENQUETE.parent / "design" / "kit.py"] if own else [RENDERER]))
     sha = lambda x: hashlib.sha1(json.dumps(x, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
     kinds = sorted({c["character"] for c in tl["cast"]})
     files = dict(re.findall(r'"(\w+)": dict\(file="([^"]+)"', source))
     props = sorted({p["spec"]["file"] for s in tl["shots"] for p in s.get("props", [])})
     return {"scenario": sha(picture_fields(tl, source)), "moteur": sha(source),
-            "decor": sha([_file_hash(ROOT / catalog["sets"][k]["file"]) for k in sorted({s["set"] for s in tl["shots"]})]),
+            "decor": sha([_file_hash(ROOT / catalog["sets"][k]["file"]) if catalog["sets"][k].get("file") else k for k in sorted({s["set"] for s in tl["shots"]})]),
             "personnages": sha([_file_hash(ROOT / "assets/studio" / files[k]) if k in files else k for k in kinds]),
             "objets": sha([_file_hash(ROOT / f) for f in props]), "reglages": sha([str(samples), str(percent)])}
 
@@ -130,7 +132,8 @@ def film_credits(tl: dict, catalog: dict) -> str:
 
 def blender(set_id: str, catalog: dict, tl: Path, out: Path, extra: list[str]) -> None:
     cmd = [str(BLENDER), *(["--window-geometry", "80", "60", "1100", "900"] if "--live" in extra else ["-b"]), "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
-           str(ROOT / catalog["sets"][set_id]["file"]), "-P", str(GPU_GUARD), "-P", str(RENDERER), "--",
+           *([str(ROOT / catalog["sets"][set_id]["file"])] if catalog["sets"][set_id].get("file") else []), "-P", str(GPU_GUARD),
+           "-P", str(ENQUETE if catalog["sets"][set_id].get("engine") == "enquete" else RENDERER), "--",
            "--timeline", str(tl.resolve()), "--out", str(out.resolve()), "--set", set_id, *extra]
     tail: list[str] = []
     with blender_lock() as note:
@@ -180,6 +183,7 @@ def _main() -> int:
     ap.add_argument("script", type=Path)
     ap.add_argument("--audio", action="store_true")
     ap.add_argument("--stills", action="store_true")
+    ap.add_argument("--extrait", type=float, metavar="S", help="seulement les S premières secondes, montées avec le son")
     ap.add_argument("--refaire", action="store_true", help="nouveau rendu complet ; l'ancien dossier d'images est renommé")
     ap.add_argument("--live", action="store_true", help="montre chaque image dans une fenêtre Blender dès qu'elle est prête")
     ap.add_argument("--clean", action="store_true", help="efface les images après le montage")
@@ -221,6 +225,18 @@ def _main() -> int:
             blender(k, cat, tlp, st, [*q, "--only", ",".join(str(pick[s["id"]]) for s in tl["shots"] if s["set"] == k)])
         contact_sheet([st / f"{pick[s['id']]:05d}.jpg" for s in tl["shots"]], d / "controle.jpg")
         print(f"[controle] {d / 'controle.jpg'} en {time.time() - t0:.0f} s")
+        return 0
+    if a.extrait:
+        from .assemble import build_ffmpeg_cmd
+        ex, n = d / "extrait", min(tl["total_frames"], round(a.extrait * tl["fps"]))
+        shutil.rmtree(ex, ignore_errors=True)
+        for k in sets:
+            if todo := [f for s in tl["shots"] if s["set"] == k for f in range(s["start_frame"], min(n, s["end_frame"]) + 1)]:
+                blender(k, cat, tlp, ex, [*q, "--only", ",".join(map(str, todo))])
+        cmd = build_ffmpeg_cmd(tl["fps"], "extrait/%05d.jpg", d / "extrait.mp4", "subs.ass", "../../assets/fonts", "mix.wav",
+                               ["scale={}:{}:flags=lanczos".format(*tl["resolution"])])
+        subprocess.run(cmd, cwd=d, check=True)
+        print(f"[extrait] {d / 'extrait.mp4'} en {time.time() - t0:.0f} s", flush=True)
         return 0
     frames = prepare_frames(d, fingerprint(tl, cat, a.samples, a.percent), a.refaire)
     for k in sets:

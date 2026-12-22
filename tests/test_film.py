@@ -187,3 +187,36 @@ def test_credits_mention_license_and_changes(tmp_path):
     tl = _build(tmp_path, _script(props=[{"id": "papillon"}]))
     txt = film.film_credits(tl, CAT)
     assert "Butterfly" in txt and "creativecommons.org/licenses/by/4.0/" in txt and "Personnages modifiés" in txt
+
+
+# ---------------------------------------------------------------- univers « interrogatoire »
+def _affaire(tmp_path):
+    script, errors = load_script(ROOT / "scripts" / "affaire_fraise.yaml", CAT)
+    assert errors == []
+    return script, _build(tmp_path, script)
+
+
+def test_enquete_and_forest_do_not_mix():
+    d = copy.deepcopy(DATA)
+    d["set"] = "commissariat"
+    assert any("même univers" in e for e in validate_against_catalog(Script.model_validate(d), CAT))
+    script, _ = load_script(ROOT / "scripts" / "affaire_fraise.yaml", CAT)
+    script.set = "foret_jour"
+    assert any("même univers" in e for e in validate_against_catalog(script, CAT))
+
+
+def test_enquete_uses_its_own_renderer(tmp_path, monkeypatch):
+    _, tl = _affaire(tmp_path)
+    now = film.fingerprint(tl, CAT, "3", "125")
+    monkeypatch.setattr(film, "RENDERER", tmp_path / "absent.py")          # l'autre moteur n'est même pas lu
+    assert film.fingerprint(tl, CAT, "3", "125") == now
+    tl["shots"][1]["camera"]["shot_type"] = "wide"
+    assert film.fingerprint(tl, CAT, "3", "125")["scenario"] != now["scenario"]
+
+
+def test_dossier_captions(tmp_path):
+    from vidpipe.subs_ass import build_ass
+    ass = build_ass(_affaire(tmp_path)[1])
+    assert "AFFAIRE N° 200" in ass and "LA FRAISE TE MENT" in ass and "Special Elite" in ass
+    stamps = [l for l in ass.splitlines() if l.startswith("Dialogue") and ",stamp," in l]
+    assert len(stamps) == 8 and not any("m -" in l for l in stamps)        # 3 formes et 1 texte par tampon, sans coordonnée négative

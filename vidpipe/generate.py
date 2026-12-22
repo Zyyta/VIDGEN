@@ -27,7 +27,8 @@ from .run import load_script
 from .schema import GESTURES, Script
 
 PROMPT_FILE = ROOT / "prompts" / "scenario.md"
-EXAMPLE_FILE = ROOT / "scripts" / "chenille.yaml"
+EXAMPLES = {"enquete": ROOT / "scripts" / "affaire_fraise.yaml", "studio": ROOT / "scripts" / "chenille.yaml"}
+UNIVERS = "enquete"                # interrogatoire ; « studio » = forêt et personnages Blender Studio
 LESSONS_FILE = ROOT / "lecons.md"
 SCRIPTS = ROOT / "scripts"
 FPS = 24
@@ -52,14 +53,19 @@ def estimate_duration(script: Script) -> float:
     return (sum(len(l.text) for l in lines) * .0625 + len(lines) * .15 + pads) * .915 + silent
 
 
-def film_catalog(catalog: dict) -> dict:
-    """Catalogue réduit à ce que le moteur film sait rendre."""
-    chars = {k: v for k, v in catalog["characters"].items() if v.get("kind") == "studio"}
-    return {**catalog, "characters": chars, "sets": {k: v for k, v in catalog["sets"].items() if v.get("file")}}
+def film_catalog(catalog: dict, univers: str = "studio") -> dict:
+    """Catalogue réduit à un univers du moteur film : « studio » (forêt) ou « enquete » (interrogatoire)."""
+    chars = {k: v for k, v in catalog["characters"].items() if v.get("kind") == univers}
+    sets = {k: v for k, v in catalog["sets"].items() if (v.get("engine") == "enquete" if univers == "enquete" else v.get("file"))}
+    return {**catalog, "characters": chars, "sets": sets}
 
 
-def film_summary(catalog: dict) -> str:
-    cat = film_catalog(catalog)
+def universe(cast: list[str], catalog: dict) -> str:
+    return "enquete" if any(catalog["characters"].get(c, {}).get("kind") == "enquete" for c in cast) else "studio"
+
+
+def film_summary(catalog: dict, univers: str = UNIVERS) -> str:
+    cat = film_catalog(catalog, univers)
     name = lambda d: ", ".join(f"{k} ({v['description']})" if isinstance(v, dict) and v.get("description") else k for k, v in d.items())
     sets = ", ".join(f"{k} (repères : {', '.join(v.get('marks', []))})" for k, v in cat["sets"].items())
     return "\n".join([f"- personnages : {name(cat['characters'])}", f"- décors : {sets}", f"- gestes : {', '.join(GESTURES)}",
@@ -69,7 +75,7 @@ def film_summary(catalog: dict) -> str:
 
 def film_errors(script: Script, catalog: dict) -> list[str]:
     """Règles du moteur film que le schéma général ne vérifie pas."""
-    cat = film_catalog(catalog)
+    cat = film_catalog(catalog, universe([c.character for c in script.cast], catalog))
     err = [f"cast {c.id} : '{c.character}' n'est pas un personnage du moteur film (possibles : {sorted(cat['characters'])})"
            for c in script.cast if c.character not in cat["characters"]]
     err += [f"décor '{k}' indisponible dans le moteur film (possibles : {sorted(cat['sets'])})"
@@ -78,9 +84,9 @@ def film_errors(script: Script, catalog: dict) -> list[str]:
         err.append(f"meta.fps : {script.meta.fps} au lieu de {FPS}")
     hook = script.shots[0].overlay
     if hook is None:
-        err.append("premier plan : il manque l'accroche (`overlay`, style hook)")
+        err.append("premier plan : il manque l'accroche (`overlay`, style hook ou affaire)")
     err += [f"plan {s.id} : accroche « {s.overlay.text} » trop longue ({len(s.overlay.text)} caractères, {HOOK_MAX} au plus)"
-            for s in script.shots if s.overlay and s.overlay.style == "hook" and len(s.overlay.text) > HOOK_MAX]
+            for s in script.shots if s.overlay and s.overlay.style in ("hook", "affaire") and len(s.overlay.text) > HOOK_MAX]
     if any(s.actions for s in script.shots):
         err.append("`actions` n'est pas utilisé par le moteur film : employer `gesture`, `react` et `props`")
     d = estimate_duration(script)
@@ -91,7 +97,7 @@ def film_errors(script: Script, catalog: dict) -> list[str]:
 
 def recent_scripts(catalog: dict, n: int = 3, folder: Path | None = None) -> list[Path]:
     """Les `n` derniers scénarios film. L'ordre vient de publication.yaml ; sans ce fichier, un scénario est plus récent encore."""
-    known = film_catalog(catalog)["characters"]
+    known = {k for k, v in catalog["characters"].items() if v.get("kind") in ("studio", "enquete")}
     found = []
     for p in (folder or SCRIPTS).glob("*.yaml"):
         if p.name.endswith(".publication.yaml"):
@@ -118,13 +124,13 @@ def recipe(path: Path) -> str:
             f"  - deuxième plan : {desc(sh[1]) if len(sh) > 1 else '-'}\n  - fin : {desc(sh[-1])}")
 
 
-def build_prompt(topic: str, duration: float, catalog: dict) -> str:
+def build_prompt(topic: str, duration: float, catalog: dict, univers: str = UNIVERS) -> str:
     values = {
         "topic": topic, "duration": f"{duration:.0f}", "words": f"{duration * CHARS_PER_S / CHARS_PER_WORD:.0f}",
-        "catalog": film_summary(catalog), "lessons": LESSONS_FILE.read_text(encoding="utf-8").strip() if LESSONS_FILE.exists() else "(aucune)",
+        "catalog": film_summary(catalog, univers), "univers": (ROOT / "prompts" / f"univers_{univers}.md").read_text(encoding="utf-8").strip(), "lessons": LESSONS_FILE.read_text(encoding="utf-8").strip() if LESSONS_FILE.exists() else "(aucune)",
         "recent": "\n".join(recipe(p) for p in recent_scripts(catalog)) or "(aucune)",
         "schema": json.dumps(Script.model_json_schema(), ensure_ascii=False, indent=1),
-        "example": EXAMPLE_FILE.read_text(encoding="utf-8").strip(),
+        "example": EXAMPLES[univers].read_text(encoding="utf-8").strip(),
     }
     # une seule passe : un texte inséré qui contient « {topic} » n'est pas remplacé à son tour
     return re.sub(r"\{(%s)\}" % "|".join(values), lambda m: values[m[1]], PROMPT_FILE.read_text(encoding="utf-8"))
