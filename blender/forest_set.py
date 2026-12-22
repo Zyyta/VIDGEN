@@ -51,12 +51,13 @@ def tex_mat(name, folder, scale, tint=(1, 1, 1), moss=False):
     L.new(img("Diffuse.jpg", False).outputs[0], mul.inputs[6]); mul.inputs[7].default_value = (*tint, 1)
     col = mul.outputs[2]
     if moss:                                       # mousse verte par plaques
-        n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 2.2; n.inputs["Detail"].default_value = 6
+        n = N.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 2.2; n.inputs["Detail"].default_value = 12
         L.new(N.new("ShaderNodeNewGeometry").outputs["Position"], n.inputs["Vector"])
-        r = N.new("ShaderNodeValToRGB"); r.color_ramp.elements[0].position = .48; r.color_ramp.elements[1].position = .60
+        r = N.new("ShaderNodeValToRGB"); r.color_ramp.elements[0].position = .46; r.color_ramp.elements[1].position = .78
         L.new(n.outputs[0], r.inputs[0])
         mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L.new(r.outputs[0], mx.inputs[0]); L.new(col, mx.inputs[6])
-        mx.inputs[7].default_value = (.085, .20, .02, 1); col = mx.outputs[2]
+        t = N.new("ShaderNodeMix"); t.data_type = "RGBA"; t.blend_type = "MULTIPLY"; t.inputs[0].default_value = 1        # vert teinté par l'écorce, pas un aplat
+        L.new(col, t.inputs[6]); t.inputs[7].default_value = (.75, 1.25, .28, 1); L.new(t.outputs[2], mx.inputs[7]); col = mx.outputs[2]
     L.new(col, b.inputs["Base Color"]); L.new(img("Rough.jpg", True).outputs[0], b.inputs["Roughness"])
     nm = N.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 1.2
     L.new(img("nor_gl.jpg", True).outputs[0], nm.inputs["Color"]); L.new(nm.outputs[0], b.inputs["Normal"])

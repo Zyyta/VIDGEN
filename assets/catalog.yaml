@@ -189,12 +189,12 @@ sets:
 # Objets montrés à l'écran (moteur « film ») : champ `props` d'un plan.
 # `size` = plus grande dimension en mètres ; `credit` éventuel recopié dans credits.txt.
 props:
-  banane:      { file: assets/props/banane.blend, collection: PROP, size: 0.19, description: "banane mûre", license: original }
-  fraise:      { file: assets/props/fraise.blend, collection: PROP, size: 0.04, description: "fraise entière", license: original }
-  fraise_zoom: { file: assets/props/fraise_zoom.blend, collection: PROP, size: 0.04, description: "fraise en très gros plan, grains bien visibles", license: original }
-  tomate:      { file: assets/props/tomate.blend, collection: PROP, size: 0.08, description: "tomate rouge", license: original }
-  pasteque:    { file: assets/props/pasteque.blend, collection: PROP, size: 0.30, description: "pastèque", license: original }
-  papillon:    { file: assets/studio/forest-animals/forest_creatures/butterfly.blend, collection: PROP, size: 0.08, description: "papillon", license: CC BY 4.0, credit: "Objet « Butterfly » : © Blender Foundation | studio.blender.org (CC BY 4.0)" }
+  banane:      { file: assets/props/banane.blend, collection: PROP, size: 0.2, description: "banane mûre", license: original }
+  fraise:      { file: assets/props/fraise.blend, collection: PROP, size: 0.18, description: "fraise entière", license: original }
+  fraise_zoom: { file: assets/props/fraise_zoom.blend, collection: PROP, size: 0.2, description: "fraise en très gros plan, grains bien visibles", license: original }
+  tomate:      { file: assets/props/tomate.blend, collection: PROP, size: 0.18, description: "tomate rouge", license: original }
+  pasteque:    { file: assets/props/pasteque.blend, collection: PROP, size: 0.3, description: "pastèque", license: original }
+  papillon:    { file: assets/studio/forest-animals/forest_creatures/butterfly.blend, collection: CH-butterfly, size: 0.16, description: "papillon", license: CC BY 4.0, credit: "Objet « Butterfly » : © Blender Foundation | studio.blender.org (CC BY 4.0)" }
 
 # Animations procédurales du personnage blob (les clips UAL viendront plus tard).
 animations:
