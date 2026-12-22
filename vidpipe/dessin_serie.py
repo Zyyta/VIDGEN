@@ -119,7 +119,7 @@ RAYONS.update({("baillement", "scared"): ("1F5FA8", "3F86D6"), ("baillement", "s
 def bonhomme(c, x, y, s, p, peau="F2B48C", cheveux="4A2A1A", habit="3F86D6", ombre=None, logo=None, coupe=0):
     """Un passant en buste ; origine au centre du visage."""
     sh = ombre or melange(peau, "5A1F3A", .35); c.save(); c.translate(x, y); c.scale(s, s)
-    form(c, curve([(-60, 150), (60, 150), (190, 210), (230, 460, 1), (-230, 460, 1), (-190, 210)]), habit, melange(habit, INK, .45), -24, -16, 13); form(c, poly((-42, 110), (42, 110), (42, 180), (-42, 180)), peau, sh, -10, -4, 9, tone=False)
+    form(c, curve([(-60, 150), (60, 150), (190, 210), (236, 660, 1), (-236, 660, 1), (-190, 210)]), habit, melange(habit, INK, .45), -24, -16, 13); form(c, poly((-42, 110), (42, 110), (42, 180), (-42, 180)), peau, sh, -10, -4, 9, tone=False)
     if logo: logo(c)
     if coupe == 1:                                                        # deux couettes
         for q in (-1, 1): form(c, oval(q * 150, -136, 62, 66), cheveux, melange(cheveux, INK, .5), -12, -12, 12, tone=False); form(c, oval(q * 112, -112, 18, 24), "FFC928", w=7, tone=False)
@@ -137,7 +137,7 @@ def tete_cerveau(c, x, y, s, p, r=0.): c.save(); c.translate(x, y); c.rotate(r);
 
 def obj_domino(c, u, t):
     rayons(c, 540, 900, *_V, rot=t * .1)
-    for i in range(6): q = arche(u, .04 + .12 * i, .42); gens(c, i, 290 + 500 * (i % 2), 330 + 500 * (i // 2), .98 + .05 * q, bail(q, t))
+    for i in range(6): q = arche(u, .04 + .12 * i, .42); gens(c, i, 290 + 500 * (i % 2), 270 + 440 * (i // 2), .90 + .05 * q, bail(q, t))
 
 
 def obj_chien(c, u, t):
@@ -216,7 +216,7 @@ def obj_gomme(c, u, t):
     if pop:
         z = (u - .86) / .14
         for i in range(11): a = math.tau * i / 11; form(c, oval(543 + math.cos(a) * (180 + 330 * z), 1250 + math.sin(a) * (180 + 330 * z), 36 * (1 - .5 * z), 26), "FF8FC0", "D94F8E", -6, -6, 8, tone=False)
-        ecrit(c, "POP !", 540, 1330, 190, "FFFFFF", 30)
+        ecrit(c, "POP !", 540, 1660, 190, "FFFFFF", 30)
 
 
 def obj_chute(c, u, t):
@@ -225,30 +225,30 @@ def obj_chute(c, u, t):
     trame(c, PLEIN, "0B0A2E", 540, 1000, 540, -100, 30); z = 1.5 - .75 * ease(u); p = pose("scared", op=.9, t=t, sm=-.5, ba=-.6, bh=.05, top=1.08, lag=-14)
     c.save(); c.translate(540 + 70 * math.sin(t * 5), 860 + 160 * u); c.rotate(-22 + 80 * u); c.scale(z, z)
     for q in (-1, 1): m = (q * 340, -230 + 50 * math.sin(t * 22 + q)); limb(c, [(q * 190, 60), (q * 300, -40), m], 22, 19, "FF9FB2", "CF5F86", 11); glove(c, *m, q * 24, -q, "open", 1.1)
-    cerveau(c, p); c.restore(); ecrit(c, "AAAAAH !", 540, 230 + 14 * math.sin(t * 30), 220, "FFFFFF", 34)
+    cerveau(c, p); c.restore(); ecrit(c, "AAAAAH !", 540, 165 + 14 * math.sin(t * 30), 180, "FFFFFF", 30)
 
 
 def obj_alarme(c, u, t):
     """Tableau de bord du cerveau : la tension musculaire tombe, il croit à une chute."""
-    al = u > .52; cl = al and int(t * 8) % 2; c.drawRect(skia.Rect.MakeWH(W, H), fill("8E1230" if cl else "1C2A5A")); trame(c, PLEIN, INK, 540, 700, 540, 2000, 28, .8); form(c, boite(540, 620, 440, 380, 40), "56628F", "2B3350", -20, -20, 16, "9BA8D6"); v = boite(540, 620, 392, 332, 24); c.drawPath(v, fill("4A0A1C" if al else "0F2E3A")); ink(c, v, 12)
+    al = u > .52; cl = al and int(t * 8) % 2; c.drawRect(skia.Rect.MakeWH(W, H), fill("8E1230" if cl else "1C2A5A")); trame(c, PLEIN, INK, 540, 700, 540, 2000, 28, .8); form(c, boite(540, 600, 440, 380, 40), "56628F", "2B3350", -20, -20, 16, "9BA8D6"); v = boite(540, 600, 392, 332, 24); c.drawPath(v, fill("4A0A1C" if al else "0F2E3A")); ink(c, v, 12)
     if al: ecrit(c, "ON TOMBE ?!", 540, 520, 150, "FFC928", 22); ecrit(c, "(AUCUNE IDÉE)", 540, 680, 76, "FFFFFF")
     else:
         q = 1 - ease(u / .44); ecrit(c, "MUSCLES", 540, 390, 120, "FFFFFF")
         for i in range(8): z = boite(260 + 80 * i, 610, 30, 90, 8); c.drawPath(z, fill(("E8303F", "FF6A2B", "FFC928", "FFC928", "9BE06B", "9BE06B", "57C47A", "57C47A")[i] if q * 8 > i else "1C4A58")); ink(c, z, 6)
         ecrit(c, f"{round(100 * q)} %", 540, 820, 150, "FFC928")
-    f = ease((u - .56) / .1); form(c, curve([(120, 1200, 1), (960, 1200, 1), (1080, 1920, 1), (0, 1920, 1)]), "7C89A6", "3A4668", -20, -26, 15, "D7DEEA"); form(c, oval(540, 1420, 260, 100), "2B3350", w=12, tone=False); y = 1370 + 40 * (f > .9); form(c, oval(540, y + 34, 200, 80), "98102A", w=12, tone=False); form(c, oval(540, y, 200, 80), "F0263C", "98102A", -14, -14, 13, "FF8A8A")
-    if u > .44: c.save(); c.translate(560, 1000 + 330 * f); limb(c, [(640, -330), (260, -250), (0, -110)], 44, 38, "FF9FB2", "CF5F86", 13); c.scale(2.3, 2.3); glove(c, 0, -50, 180, 1, "fist", 1.); c.restore()
+    f = ease((u - .56) / .1); form(c, curve([(120, 1130, 1), (960, 1130, 1), (1080, 1920, 1), (0, 1920, 1)]), "7C89A6", "3A4668", -20, -26, 15, "D7DEEA"); form(c, oval(540, 1300, 260, 90), "2B3350", w=12, tone=False); y = 1250 + 36 * (f > .9); form(c, oval(540, y + 34, 200, 80), "98102A", w=12, tone=False); form(c, oval(540, y, 200, 80), "F0263C", "98102A", -14, -14, 13, "FF8A8A")
+    if u > .44: c.save(); c.translate(560, 880 + 330 * f); limb(c, [(640, -330), (260, -250), (0, -110)], 44, 38, "FF9FB2", "CF5F86", 13); c.scale(2.3, 2.3); glove(c, 0, -50, 180, 1, "fist", 1.); c.restore()
 
 
 def obj_dix(c, u, t):
     c.drawRect(skia.Rect.MakeWH(W, H), fill("2A2766")); trame(c, PLEIN, "15133A", 540, 1100, 540, -200, 30); ORDRE = (0, 3, 4, 7, 9, 2, 6); n = 0
     for i in range(10):
-        x, y = 285 + 510 * (i % 2), 480 + 255 * (i // 2); k = ORDRE.index(i) if i in ORDRE else None; d = .14 + .085 * (k or 0); v = k is not None and u > d; n += v; saut = arche(u, d, .12) if v else 0; c.save(); c.translate(x, y); c.scale(.86, .86)
+        x, y = 285 + 510 * (i % 2), 440 + 212 * (i // 2); k = ORDRE.index(i) if i in ORDRE else None; d = .14 + .085 * (k or 0); v = k is not None and u > d; n += v; saut = arche(u, d, .12) if v else 0; c.save(); c.translate(x, y); c.scale(.86, .86)
         form(c, boite(-196, -24, 26, 104, 14), "9A5B3C", "5A2C2A", -8, -8, 10, tone=False); form(c, boite(20, 44, 220, 40, 20), "F4F1FF", "B7B4E6", -8, -12, 10, tone=False); p = pose("scared" if v else "neutral", op=.8 if v else 0., clin=0. if v else 1., t=0, sm=-.3 if v else .3, top=1.05)
         a = GENS[i % 6]; c.save(); c.translate(-100, -34 - 96 * saut); form(c, oval(0, 0, 62, 60), a[0], melange(a[0], "5A1F3A", .35), -10, -8, 10, tone=False); form(c, curve([(-66, -8, 1), (-50, -62), (10, -76), (60, -44), (66, -4, 1), (10, -34)]), a[1], w=8, tone=False)
         for q in (-1, 1): eye(c, q * 23, 2, 17, 19, p, q, a[0], a[0], 0.)
         mouth(c, 0, 34, 20, 30, p, dents=2); c.restore(); form(c, curve([(-70, 60, 1), (-60, 0 - 50 * saut), (60, -34 - 70 * saut), (200, 0 - 40 * saut), (244, 60, 1)]), "FF6F7D" if v else "3F86D6", "98203A" if v else "1F4F9C", -12, -12, 11, tone=False); c.restore()
-    ecrit(c, f"{n} SUR 10", 540, 210, 220, "FFC928", 32)
+    ecrit(c, f"{n} SUR 10", 540, 160, 180, "FFC928", 32)
 
 
 def obj_liste(c, u, t):
@@ -261,9 +261,9 @@ def obj_liste(c, u, t):
 
 
 def obj_souffle(c, u, t):
-    c.drawRect(skia.Rect.MakeWH(W, H), fill("2A2766")); trame(c, PLEIN, "15133A", 300, 1300, 1200, 0, 30); P0, P1, P2 = np.array([420., 1270.]), np.array([980., 1040.]), np.array([640., 420.]); at = lambda q: (1 - q) ** 2 * P0 + 2 * q * (1 - q) * P1 + q * q * P2
+    c.drawRect(skia.Rect.MakeWH(W, H), fill("2A2766")); trame(c, PLEIN, "15133A", 300, 1300, 1200, 0, 30); P0, P1, P2 = np.array([430., 1240.]), np.array([1080., 1080.]), np.array([690., 380.]); at = lambda q: (1 - q) ** 2 * P0 + 2 * q * (1 - q) * P1 + q * q * P2
     for i in range(9): q = (i / 9 + t * .22) % 1; x, y = at(q); r = 44 + 60 * q; form(c, oval(x, y, r, r * .8), "BFE6F5", "7FB4D6", -10, -10, 8, tone=False); ecrit(c, "CO2", x, y, r * .72, "1F4F9C")
-    p = pose("neutral", op=.35 + .2 * math.sin(t * 6), clin=1., t=t, wide=.55, sm=0.); tete_cerveau(c, 330, 1300, 1.12, p, -8); x, y = at(1.02 - .62 * ease(u)); c.save(); c.translate(x + 60, y - 60 + 16 * math.sin(t * 9)); c.scale(.82, .82); c.rotate(8); moustique(c, pose("sly", op=.3, t=t, gx=-.6, gy=.6, sm=.9, top=.6, ba=.3, asym=.6)); c.restore()
+    p = pose("neutral", op=.35 + .2 * math.sin(t * 6), clin=1., t=t, wide=.55, sm=0.); tete_cerveau(c, 330, 1130, 1.1, p, -8); x, y = at(1.02 - .62 * ease(u)); c.save(); c.translate(x + 60, y - 60 + 16 * math.sin(t * 9)); c.scale(.82, .82); c.rotate(8); moustique(c, pose("sly", op=.3, t=t, gx=-.6, gy=.6, sm=.9, top=.6, ba=.3, asym=.6)); c.restore()
 
 
 def obj_mari(c, u, t):
@@ -303,9 +303,9 @@ def obj_coucou(c, u, t):
         for j in range(3):
             for i in range(2): form(c, boite(x + 85 + 110 * i, 1330 - h + 170 * j, 30, 44, 4), "FFF3C4", w=7, tone=False)
     c.drawRect(skia.Rect.MakeLTRB(0, 1240, W, H), fill("B9C4D6")); trame(c, poly((0, 1240), (W, 1240), (W, H), (0, H)), "7C89A6", 540, 1240, 540, 2000, 28, .8); ink(c, curve([(0, 1240), (W, 1240)], False), 12, taper=False); w = 26 * math.sin(t * 14)
-    p = pose("happy", op=.5, t=t, sm=1., gx=-.2 - .5 * vu, gy=.2); gens(c, 3, 800, 830, .92, p); limb(c, [(960, 1060), (1010, 900), (990, 780)], 28, 24, "E8455A", "98203A", 11); glove(c, 990, 780, w, 1, "open", 1.15)
-    if vu > .01: x = -260 + 420 * vu; gens(c, 1, x, 800, .82, pose("happy", op=.5, t=t, sm=1., gx=.7)); limb(c, [(x - 110, 1000), (x - 150, 860), (x - 130, 720)], 26, 22, "FFC928", "C97A12", 11); glove(c, x - 130, 720, -w, -1, "open", 1.05); c.save(); c.translate(350, 240); c.scale(vu, vu); ecrit(c, "COUCOU LÉA !", 190, 0, 160, "FFFFFF", 28); c.restore()
-    rouge = melange("F2B48C", "F0364A", vu); bonhomme(c, 470, 1330, 1.42, pose("scared" if vu > .5 else "happy", op=.5 * (1 - vu), t=t, gx=.4 - 1.1 * vu, gy=-.4, sm=1. - 1.5 * vu, top=1. + .06 * vu, bh=.05 * vu), rouge, "4A2A1A", "3F86D6"); m = np.array([200., 1080.]) if vu < .5 else np.array([150., 1250.]); limb(c, [(250, 1640), (130, 1440), tuple(m)], 40, 34, "3F86D6", "1F4F9C", 13); glove(c, *m, (w if vu < .5 else 42), -1, "open", 1.6)
+    p = pose("happy", op=.5, t=t, sm=1., gx=-.2 - .5 * vu, gy=.2); gens(c, 3, 800, 730, .92, p); limb(c, [(960, 960), (1010, 800), (990, 680)], 28, 24, "E8455A", "98203A", 11); glove(c, 990, 680, w, 1, "open", 1.15)
+    if vu > .01: x = -260 + 420 * vu; gens(c, 1, x, 700, .82, pose("happy", op=.5, t=t, sm=1., gx=.7)); limb(c, [(x - 110, 900), (x - 150, 760), (x - 130, 620)], 26, 22, "FFC928", "C97A12", 11); glove(c, x - 130, 620, -w, -1, "open", 1.05); c.save(); c.translate(350, 240); c.scale(vu, vu); ecrit(c, "COUCOU LÉA !", 190, 0, 160, "FFFFFF", 28); c.restore()
+    rouge = melange("F2B48C", "F0364A", vu); bonhomme(c, 490, 1190, 1.32, pose("scared" if vu > .5 else "happy", op=.5 * (1 - vu), t=t, gx=.4 - 1.1 * vu, gy=-.4, sm=1. - 1.5 * vu, top=1. + .06 * vu, bh=.05 * vu), rouge, "4A2A1A", "3F86D6"); m = np.array([215., 960.]) if vu < .5 else np.array([190., 1130.]); limb(c, [(290, 1500), (150, 1310), tuple(m)], 40, 34, "3F86D6", "1F4F9C", 13); glove(c, *m, (w if vu < .5 else 42), -1, "open", 1.6)
 
 
 def _tache(c): form(c, oval(0, 326, 104, 104), "FFF9EC", w=9, tone=False); c.save(); c.translate(0, 326); c.scale(.34, .34); _patate(c, pose("happy", op=.7, sm=1., top=1.)); c.restore()

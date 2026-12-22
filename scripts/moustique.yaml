@@ -87,14 +87,14 @@ shots:
   - id: s17
     present: [moustique]
     camera: { shot_type: extreme_closeup, target: moustique, move: push_in }
-    lines: [ { actor: moustique, emotion: scared, look: camera, gesture: rest, text: "Un… quoi ?" } ]
+    lines: [ { actor: moustique, emotion: scared, look: camera, gesture: rest, text: "Quoi ?!", say: "Un… quoi ?" } ]
   - id: s18
     present: [cerveau, moustique]
     camera: { shot_type: two_shot, target: [cerveau, moustique], move: push_in }
     sfx: [ { id: whoosh, at: end } ]
     props: [ { id: ventilateur, at: 'word:vent', duration: 2.8, mode: insert } ]
     react: { moustique: scared }
-    pad_after: 1.6
+    pad_after: 0.6
     lines: [ { actor: cerveau, emotion: sly, look: moustique, gesture: down, text: "Avec ce vent, mon souffle se disperse. Elle ne me trouve plus !", emphasis: ["mon souffle se disperse"] } ]
   - id: s19
     present: [cerveau]

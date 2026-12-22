@@ -443,7 +443,7 @@ def _lot(out, frames):
 
 
 def rendre(tl: dict, out: Path, frames, workers: int | None = None) -> None:
-    frames = sorted(frames); out = Path(out); out.mkdir(parents=True, exist_ok=True); t0 = time.time(); n = workers or min(8, max(1, (os.cpu_count() or 4) - 4)); paires = [frames[i:i + STEP] for i in range(0, len(frames), STEP)]; g = 6 * n; fait = 0
+    frames = sorted(frames); out = Path(out); out.mkdir(parents=True, exist_ok=True); t0 = time.time(); n = workers or int(os.environ.get("VIDPIPE_2D_PROCESSUS", 0)) or min(8, max(1, (os.cpu_count() or 4) - 4)); paires = [frames[i:i + STEP] for i in range(0, len(frames), STEP)]; g = 6 * n; fait = 0
     lots = [sum(paires[i + j:i + g:n], []) for i in range(0, len(paires), g) for j in range(min(n, len(paires) - i))] if len(frames) > 60 else [[f] for f in frames]          # entrelacés : les images arrivent dans l'ordre du film (--live)
     if not frames: return
     with ProcessPoolExecutor(min(n, len(lots)), initializer=_debut, initargs=(tl,)) as ex:

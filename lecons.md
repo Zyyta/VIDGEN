@@ -46,3 +46,9 @@
 ## Univers « chambre » (« Une dernière »)
 - Le personnage principal est « ton cerveau » : la vidéo parle à celui qui la regarde, et sa dernière réplique relance la première (boucle).
 - Un objet en insertion doit durer au moins 1,5 s et finir avant la fin du plan : l'ancrer sur un mot et ajouter `pad_after`, jamais `at: end`.
+
+## Série « Ton cerveau la nuit » (cinq épisodes)
+- Le bas de l'image appartient aux sous-titres (vers 1385 à 1475 px sur 1920) : dans un plan de coupe, l'action se passe au-dessus. Vérifier sur la vidéo finale, les images de contrôle n'ont pas les sous-titres.
+- Titre d'accroche et gros texte dessiné (« AAAAAH ! ») : prévoir deux hauteurs différentes.
+- « Un… quoi ? » : la transcription n'entend que « Quoi ? » → sous-titre « Quoi ?! », le texte dit reste dans `say`.
+- Rendre pendant l'enregistrement des voix : limiter à 4 processus avec `VIDPIPE_2D_PROCESSUS=4`, sinon la mémoire manque.
