@@ -1,0 +1,11 @@
+# Textes et miniature de cerveau.yaml, lus par tools/publier.py
+ordre: 6
+publier: false
+raison: "Rendu incomplet : à rendre en entier."
+titre: "Tu vois ton nez en ce moment même 👃"
+description: "Ne regarde pas cette vidéo si tu veux respirer tranquillement. Ta langue, elle touche quoi ?"
+hashtags: [cerveau, illusion, science, lesaviezvous, animation3d]
+sources:
+  - "Point aveugle et nez filtré par le cerveau (Live Science)"
+  - "Suppression saccadique (Erdmann et Dodge, 1898)"
+miniature: { plan: s02, texte: "TU VOIS TON NEZ" }   # plan sans sous-titre ; `a: 0.0 à 1.0` déplace l'image dans le plan

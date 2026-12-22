@@ -1,5 +1,6 @@
 # La chenille qui fond et se souvient. Sources vérifiées le 2026-12-17 : Blackiston et al. 2008 (PLoS ONE) :
-# des papillons de nuit évitent une odeur apprise (chocs légers) quand ils étaient chenilles.
+# 77 % des papillons de nuit évitent une odeur apprise (chocs légers) à leur dernier stade de chenille ; appris plus tôt, c'est oublié.
+# Scientific American (F. Jabr, 2012) : la chenille se digère elle-même, sauf certains organes et les disques imaginaux. Relu le 2026-12-22.
 version: 1
 meta: { title: "Elle fond vivante… et elle s'en souvient", format: story, fps: 24, target_duration: 63, captions: { words_per_screen: 3 }, music: { id: mystere, volume_db: -22, duck: true } }
 cast:
@@ -31,7 +32,7 @@ shots:
     present: [sprite]
     camera: { shot_type: extreme_closeup, target: sprite, move: push_in }
     pad_before: 0.3
-    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: think, text: "Non. D'abord, presque tout son corps se défait. Il devient liquide.", emphasis: ["devient liquide"] } ]
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: think, text: "Non. D'abord, une bonne partie de son corps se défait. Dedans, c'est presque de la soupe.", emphasis: ["de la soupe"] } ]
   - id: s05b
     present: [rex]
     camera: { shot_type: closeup, target: rex, move: push_in }
@@ -43,10 +44,11 @@ shots:
   - id: s06
     present: [rex]
     camera: { shot_type: closeup, target: rex, move: push_in }
-    lines: [ { actor: rex, emotion: scared, look: sprite, gesture: fear, text: "Liquide… comme un smoothie ?!" } ]
+    lines: [ { actor: rex, emotion: scared, look: sprite, gesture: fear, text: "De la soupe… comme un smoothie ?!" } ]
   - id: s07
     present: [ellie]
     camera: { shot_type: medium, target: ellie, move: orbit_left }
+    props: [ { id: papillon, at: 'word:ailes', duration: 1.4, mode: insert } ]
     lines: [ { actor: ellie, emotion: excited, look: rex, gesture: big, text: "Et avec ce smoothie, elle fabrique des ailes, des antennes, et un nouveau corps !", emphasis: ["un nouveau corps"] } ]
   - id: s08
     camera: { shot_type: wide, target: [rex, ellie, sprite], move: push_in }
@@ -60,7 +62,7 @@ shots:
   - id: s10
     present: [ellie]
     camera: { shot_type: closeup, target: ellie, move: push_in }
-    lines: [ { actor: ellie, emotion: neutral, look: camera, gesture: give, text: "Ils ont appris à des chenilles à détester une odeur. Puis ils ont attendu.", emphasis: ["détester une odeur"] } ]
+    lines: [ { actor: ellie, emotion: neutral, look: camera, gesture: give, text: "Ils ont appris à de grandes chenilles, juste avant leur transformation, à détester une odeur.", emphasis: ["détester une odeur"] } ]
   - id: s11
     present: [rex]
     camera: { shot_type: closeup, target: rex, move: push_in }
@@ -70,7 +72,8 @@ shots:
     camera: { shot_type: extreme_closeup, target: sprite, move: push_in }
     pad_before: 0.5
     sfx: [ { id: ding, at: 1.2 } ]
-    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Devenues papillons, elles la fuyaient encore. Elles s'en souvenaient.", emphasis: ["s'en souvenaient"] } ]
+    props: [ { id: papillon, at: 'word:papillons', duration: 1.2, mode: insert } ]
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Devenues papillons, la plupart la fuyaient encore. Elles s'en souvenaient.", emphasis: ["s'en souvenaient"] } ]
   - id: s13
     present: [rex, ellie]
     camera: { shot_type: two_shot, target: [rex, ellie], move: push_in }

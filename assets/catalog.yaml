@@ -186,6 +186,16 @@ sets:
     marks: { left: [-0.48, 0.25, sol, 14], right: [0.46, 0.15, sol, -16], center: [0.0, 0.2, sol, 0], front: [0.02, -1.05, sol, 0],
              stump: [0.0, -0.62, sol, 0], far_left: [-0.95, 0.9, sol, 22], far_right: [0.95, 0.8, sol, -22] }
 
+# Objets montrés à l'écran (moteur « film ») : champ `props` d'un plan.
+# `size` = plus grande dimension en mètres ; `credit` éventuel recopié dans credits.txt.
+props:
+  banane:      { file: assets/props/banane.blend, collection: PROP, size: 0.19, description: "banane mûre", license: original }
+  fraise:      { file: assets/props/fraise.blend, collection: PROP, size: 0.04, description: "fraise entière", license: original }
+  fraise_zoom: { file: assets/props/fraise_zoom.blend, collection: PROP, size: 0.04, description: "fraise en très gros plan, grains bien visibles", license: original }
+  tomate:      { file: assets/props/tomate.blend, collection: PROP, size: 0.08, description: "tomate rouge", license: original }
+  pasteque:    { file: assets/props/pasteque.blend, collection: PROP, size: 0.30, description: "pastèque", license: original }
+  papillon:    { file: assets/studio/forest-animals/forest_creatures/butterfly.blend, collection: PROP, size: 0.08, description: "papillon", license: CC BY 4.0, credit: "Objet « Butterfly » : © Blender Foundation | studio.blender.org (CC BY 4.0)" }
+
 # Animations procédurales du personnage blob (les clips UAL viendront plus tard).
 animations:
   idle: idle
@@ -202,8 +212,34 @@ animations:
 music:
   joyeux:  { file: assets/music/joyeux.wav,  description: "entraînant, léger", license: original }
   mystere: { file: assets/music/mystere.wav, description: "lent, intrigant",   license: original }
+  malicieux: { file: assets/music/malicieux.wav, description: "pas de loup, moqueur, pour une arnaque ou un gobelin", license: original }
+  suspense: { file: assets/music/suspense.wav, description: "battement sourd, danger qui approche", license: original }
+
+# Ambiances stéréo (tools/make_sfx.py), choisies par id de décor ; un décor absent d'ici reste sans ambiance.
+ambiance:
+  foret_jour: assets/ambiance/foret_jour.ogg
+  foret_nuit: assets/ambiance/foret_nuit.ogg
+  foret_feu: assets/ambiance/foret_feu.ogg
+  foret_aube: assets/ambiance/foret_aube.ogg
+  foret_soir: assets/ambiance/foret_soir.ogg
 
 sfx:
   whoosh: assets/sfx/whoosh.wav
   pop: assets/sfx/pop.wav
   ding: assets/sfx/ding.wav
+  boing: assets/sfx/boing.wav         # rebond élastique
+  pouf: assets/sfx/pouf.wav           # disparition magique
+  gloups: assets/sfx/gloups.wav       # déglutition
+  tada: assets/sfx/tada.wav           # fanfare de réussite
+  rate: assets/sfx/rate.wav           # trombone de l'échec
+  tic_tac: assets/sfx/tic_tac.wav     # horloge, 2 s
+  battement: assets/sfx/battement.wav # cœur, 1,8 s
+  boum: assets/sfx/boum.wav           # impact grave
+  montee: assets/sfx/montee.wav       # tension qui monte, 1,6 s
+  scratch: assets/sfx/scratch.wav     # disque rayé ; COUPE LA MUSIQUE jusqu'à la fin du plan
+  plouf: assets/sfx/plouf.wav         # chute dans l'eau
+  croc: assets/sfx/croc.wav           # croquer, craquer
+  grillon: assets/sfx/grillon.wav     # silence gênant, 2 s
+  scintille: assets/sfx/scintille.wav # étincelles, révélation
+  buzzer: assets/sfx/buzzer.wav       # mauvaise réponse
+  glisse: assets/sfx/glisse.wav       # sifflet qui tombe

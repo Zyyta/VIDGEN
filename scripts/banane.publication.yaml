@@ -1,0 +1,11 @@
+# Textes et miniature de banane.yaml, lus par tools/publier.py
+ordre: 5
+publier: false
+raison: "Texte réordonné et fruits ajoutés à l'image : à rendre de nouveau."
+titre: "La fraise te ment 🍓"
+description: "La banane est une baie, pas la fraise. Et la tomate : fruit ou légume ?"
+hashtags: [fraise, banane, science, lesaviezvous, animation3d]
+sources:
+  - "Définition botanique de la baie (J. Jernstedt, UC Davis, dans Live Science)"
+  - "Environ 200 akènes par fraise, variable selon la variété (UC ANR)"
+miniature: { plan: s01, a: 0.15, texte: "LA FRAISE TE MENT" }   # plan sans sous-titre ; `a: 0.0 à 1.0` déplace l'image dans le plan

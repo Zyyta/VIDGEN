@@ -1,0 +1,10 @@
+# Textes et miniature de foret.yaml, lus par tools/publier.py
+ordre: 1
+publier: false
+raison: "Miniature et premier plan à refaire (doigts du lutin dans la bouche, premier sous-titre coupé)."
+titre: "Ne touche jamais à ce champignon 🍄"
+description: "Il est plus grand que 1 000 terrains de foot… et tu marches peut-être dessus. Tu aurais touché ?"
+hashtags: [champignon, nature, science, lesaviezvous, animation3d]
+sources:
+  - "Armillaria ostoyae, forêt nationale de Malheur (Oregon) : environ 965 hectares, plus de 2 000 ans (Guinness, US Forest Service)"
+miniature: { plan: s12c, texte: "IL EST SOUS TES PIEDS" }   # plan sans sous-titre ; `a: 0.0 à 1.0` déplace l'image dans le plan

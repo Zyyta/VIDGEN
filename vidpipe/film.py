@@ -3,33 +3,153 @@
     uv run python -m vidpipe.film scripts/foret.yaml            # vidéo complète
     uv run python -m vidpipe.film scripts/foret.yaml --audio    # voix + minutage seulement
     uv run python -m vidpipe.film scripts/foret.yaml --stills   # une image par plan (contrôle rapide)
+    uv run python -m vidpipe.film scripts/foret.yaml --refaire  # nouveau rendu ; l'ancien dossier est renommé, pas effacé
+
+Codes de sortie : 0 terminé, 1 échec (relancer reprend le rendu), 2 décision à prendre (relancer ne changera rien).
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import re
 import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
-from .blender_runner import BLENDER, GPU_GUARD, ROOT
+from .blender_runner import BLENDER, GPU_GUARD, ROOT, blender_lock
 from .catalog import load_catalog
+from .timeline import ScenarioError, build_timeline, write_timeline
 from .run import credits_text, load_script
+
+RENDERER = ROOT / "blender" / "film.py"
+STAMP = "empreinte.json"             # rangée DANS frames/ : elle suit le dossier quand on le renomme
+LABELS = {"scenario": "le découpage, le jeu ou le minutage (scénario ou voix)", "moteur": "le moteur de rendu (blender/film.py)",
+          "decor": "un décor", "personnages": "un personnage", "objets": "un objet (props)", "reglages": "les réglages --samples ou --percent"}
+
+
+class Decision(RuntimeError):
+    """Arrêt volontaire : à l'utilisateur de choisir, relancer la même commande ne servirait à rien."""
+
+
+# --- empreinte du rendu : uniquement ce dont dépend l'image -------------------------------------------------
+_NOT_PICTURE = {"description", "license", "credit", "default_voice", "qa"}
+_FILES: dict[Path, str] = {}
+
+
+def _file_hash(p: Path) -> str:
+    if p not in _FILES:
+        _FILES[p] = hashlib.sha1(p.read_bytes()).hexdigest()[:16] if p.exists() else "absent"
+    return _FILES[p]
+
+
+def picture_fields(tl: dict, source: str) -> dict:
+    """La timeline réduite aux champs que le moteur lit : ceux dont le nom est cité dans son code source.
+    Sous-titres, titre, musique et effets n'y sont pas : les modifier garde les images."""
+    from .words import norm_subtokens
+    read = set(re.findall(r"""["'](\w+)["']""", source)) - _NOT_PICTURE
+    keep = lambda d: {k: v for k, v in d.items() if k in read}
+    top = keep({k: v for k, v in tl.items() if k not in ("cast", "shots", "lines", "set", "duration", "music", "captions", "title")})
+    top["cast"] = [{k: c[k] for k in ("id", "character", "mark")} for c in tl["cast"]]
+    top["shots"] = []
+    for s in tl["shots"]:
+        t = keep({k: v for k, v in s.items() if k not in ("sfx", "overlay")})
+        t["set_spec"] = keep(s["set_spec"])
+        if "props" in s:
+            t["props"] = [{**p, "spec": {k: v for k, v in p["spec"].items() if k not in _NOT_PICTURE}} for p in s["props"]]
+        top["shots"].append(t)
+    top["lines"] = []
+    for L in tl["lines"]:
+        t = keep(L)
+        if "wav" in t:
+            t["wav"] = _file_hash(ROOT / L["wav"])
+        if "words" in t:                      # une virgule ou un accent corrigé dans un sous-titre ne change pas l'image
+            t["words"] = [[norm_subtokens(w["text"]), w["start"], w["end"]] for w in L["words"]]
+        if "text" in t:
+            t["text"] = norm_subtokens(L["text"])
+        top["lines"].append(t)
+    return top
+
+
+def fingerprint(tl: dict, catalog: dict, samples: str, percent: str) -> dict[str, str]:
+    source = RENDERER.read_text(encoding="utf-8")
+    sha = lambda x: hashlib.sha1(json.dumps(x, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    kinds = sorted({c["character"] for c in tl["cast"]})
+    files = dict(re.findall(r'"(\w+)": dict\(file="([^"]+)"', source))
+    props = sorted({p["spec"]["file"] for s in tl["shots"] for p in s.get("props", [])})
+    return {"scenario": sha(picture_fields(tl, source)), "moteur": sha(source),
+            "decor": sha([_file_hash(ROOT / catalog["sets"][k]["file"]) for k in sorted({s["set"] for s in tl["shots"]})]),
+            "personnages": sha([_file_hash(ROOT / "assets/studio" / files[k]) if k in files else k for k in kinds]),
+            "objets": sha([_file_hash(ROOT / f) for f in props]), "reglages": sha([str(samples), str(percent)])}
+
+
+def prepare_frames(d: Path, now: dict[str, str], redo: bool = False) -> Path:
+    """Dossier d'images prêt à compléter. N'efface jamais rien : garde, renomme (``redo``) ou s'arrête."""
+    frames, old_stamp = d / "frames", d / "frames.stamp"
+    n = len(list(frames.glob("[0-9]*.jpg"))) if frames.exists() else 0
+    if n and redo:
+        base = f"frames_ancien_{time.strftime('%Y%m%d-%H%M%S')}"
+        dst = d / base
+        i = 1
+        while dst.exists():
+            i += 1
+            dst = d / f"{base}-{i}"
+        frames.rename(dst)
+        if old_stamp.exists():
+            old_stamp.replace(dst / old_stamp.name)
+        print(f"[refaire] {n} anciennes images gardées dans {dst} (environ 1 Mo chacune, à effacer à la main)", flush=True)
+        n = 0
+    if n:
+        end = (f"  Rien n'a été effacé. Pour tout rendre à nouveau : ajouter --refaire ({frames.name}/ sera renommé, pas supprimé).")
+        try:
+            before = json.loads((frames / STAMP).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raise Decision(f"{n} images existent dans {frames}, mais elles datent d'avant le contrôle de reprise : "
+                           f"impossible de savoir si elles vont avec la version actuelle.\n{end}") from None
+        if changed := [LABELS[k] for k in now if before.get(k) != now[k]]:
+            raise Decision(f"{n} images existent dans {frames}, mais ceci a changé depuis : {' ; '.join(changed)}.\n"
+                           f"  Continuer mélangerait deux versions dans la même vidéo.\n{end}")
+        print(f"[reprise] {n} images déjà prêtes, elles sont gardées", flush=True)
+    frames.mkdir(parents=True, exist_ok=True)
+    (frames / STAMP).write_text(json.dumps(now, indent=1), encoding="utf-8")
+    return frames
+
+
+def film_credits(tl: dict, catalog: dict) -> str:
+    """Crédits obligatoires : personnages, objets, voix et musique, avec le lien de licence et la mention de modification."""
+    lines = [catalog["characters"][c["character"]].get("credit") for c in tl["cast"]]
+    lines += [p["spec"].get("credit") for s in tl["shots"] for p in s.get("props", [])]
+    lines += credits_text(tl, catalog).splitlines()
+    lines = list(dict.fromkeys(x for x in lines if x))
+    if any("CC BY 4.0" in x for x in lines):
+        lines += ["Personnages modifiés (poses, animation, éclairage)", "Licence CC BY 4.0 : https://creativecommons.org/licenses/by/4.0/"]
+    return "\n".join(lines) + "\n"
 
 
 def blender(set_id: str, catalog: dict, tl: Path, out: Path, extra: list[str]) -> None:
     cmd = [str(BLENDER), "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
-           str(ROOT / catalog["sets"][set_id]["file"]), "-P", str(GPU_GUARD), "-P", str(ROOT / "blender" / "film.py"), "--",
+           str(ROOT / catalog["sets"][set_id]["file"]), "-P", str(GPU_GUARD), "-P", str(RENDERER), "--",
            "--timeline", str(tl.resolve()), "--out", str(out.resolve()), "--set", set_id, *extra]
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     tail: list[str] = []
-    for line in p.stdout:
-        tail = (tail + [line.rstrip()])[-40:]
-        if line.startswith("[film]") or "rror:" in line:
-            print("   ", line.rstrip(), flush=True)
-    if p.wait():
-        raise RuntimeError("Blender a échoué :\n" + "\n".join(tail))
+    with blender_lock() as note:
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        try:
+            note(p.pid)
+            for line in p.stdout:
+                line = line.rstrip()
+                if line and not line.startswith(("Saved: ", "Time: ")):    # deux lignes par image : elles noyaient l'erreur
+                    tail = (tail + [line])[-40:]
+                if line.startswith("[film]") or "rror:" in line:
+                    print("   ", line, flush=True)
+            p.wait()
+        finally:
+            if p.poll() is None:                           # Ctrl+C : pas de Blender orphelin
+                p.kill()
+                p.wait()
+    if p.returncode:
+        raise RuntimeError(f"Blender a échoué (code {p.returncode}) :\n" + "\n".join(tail))
 
 
 def contact_sheet(files: list[Path], out: Path, w: int = 270, cols: int = 8) -> None:
@@ -42,10 +162,25 @@ def contact_sheet(files: list[Path], out: Path, w: int = 270, cols: int = 8) -> 
 
 
 def main() -> int:
+    try:
+        return _main()
+    except Decision as e:
+        print(f"[arrêt] {e}", flush=True)
+        return 2
+    except ScenarioError as e:
+        print(f"[scénario à corriger] {e}", flush=True)
+        return 2
+    except RuntimeError as e:
+        print(f"[échec] {e}", flush=True)
+        return 1
+
+
+def _main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("script", type=Path)
     ap.add_argument("--audio", action="store_true")
     ap.add_argument("--stills", action="store_true")
+    ap.add_argument("--refaire", action="store_true", help="nouveau rendu complet ; l'ancien dossier d'images est renommé")
     ap.add_argument("--clean", action="store_true", help="efface les images après le montage")
     ap.add_argument("--samples", default="3")
     ap.add_argument("--percent", default="125")
@@ -56,12 +191,11 @@ def main() -> int:
     script, errors = load_script(a.script, cat)
     if errors:
         print("Scénario invalide :", *errors, sep="\n  - ")
-        return 1
+        return 2
     d = ROOT / "out" / a.script.stem
     d.mkdir(parents=True, exist_ok=True)
     from .mix import mix_audio
     from .subs_ass import write_ass
-    from .timeline import build_timeline, write_timeline
     tl = build_timeline(script, cat, d)
     tlp = d / "timeline.json"
     write_timeline(tl, tlp)
@@ -72,6 +206,8 @@ def main() -> int:
     print(f"[audio] {tl['duration']:.1f} s, {tl['total_frames']} images, {time.time() - t0:.0f} s", flush=True)
     if a.audio:
         return 0
+    if missing := sorted({p["spec"]["file"] for s in tl["shots"] for p in s.get("props", []) if not (ROOT / p["spec"]["file"]).exists()}):
+        raise Decision(f"objets absents du disque : {', '.join(missing)}")
     q = ["--samples", a.samples, "--percent", a.percent]
     sets = list(dict.fromkeys(s["set"] for s in tl["shots"]))
     if a.stills:
@@ -83,14 +219,10 @@ def main() -> int:
         contact_sheet([st / f"{pick[s['id']]:05d}.jpg" for s in tl["shots"]], d / "controle.jpg")
         print(f"[controle] {d / 'controle.jpg'} en {time.time() - t0:.0f} s")
         return 0
-    frames = d / "frames"
-    stamp = d / "frames.stamp"
-    now = tlp.read_text(encoding="utf-8")
-    if not stamp.exists() or stamp.read_text(encoding="utf-8") != now:       # scénario modifié : on repart de zéro
-        shutil.rmtree(frames, ignore_errors=True)
-        stamp.write_text(now, encoding="utf-8")
+    frames = prepare_frames(d, fingerprint(tl, cat, a.samples, a.percent), a.refaire)
     for k in sets:
-        blender(k, cat, tlp, frames, q)
+        if any(not (frames / f"{f:05d}.jpg").exists() for s in tl["shots"] if s["set"] == k for f in range(s["start_frame"], s["end_frame"] + 1)):
+            blender(k, cat, tlp, frames, q)
     n = len(list(frames.glob("[0-9]*.jpg")))
     if n != tl["total_frames"]:
         raise RuntimeError(f"{n} images sur {tl['total_frames']}")
@@ -98,12 +230,9 @@ def main() -> int:
     mp4 = d / "final.mp4"
     assemble(d, tl["fps"], mp4, frames_pattern="frames/%05d.jpg")
     make_thumbnail(mp4, d / "miniature.jpg", 1.0)
-    chars = [cat["characters"][c.character].get("credit") for c in script.cast]
-    txt = credits_text(tl, cat).strip()
-    (d / "credits.txt").write_text("\n".join(dict.fromkeys(x for x in [*chars, *txt.splitlines()] if x)) + "\n", encoding="utf-8")
+    (d / "credits.txt").write_text(film_credits(tl, cat), encoding="utf-8")
     if a.clean:
         shutil.rmtree(frames)                                 # environ 1,5 Go par vidéo ; à faire après validation
-        stamp.unlink()
     print(f"[fini] {mp4} en {time.time() - t0:.0f} s", flush=True)
     return 0
 

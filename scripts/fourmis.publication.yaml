@@ -1,0 +1,11 @@
+# Textes et miniature de fourmis.yaml, lus par tools/publier.py
+ordre: 3
+publier: false
+raison: "Rendu incomplet et réplique corrigée : à rendre en entier."
+titre: "Le champignon qui fabrique des zombies 🧟"
+description: "Ce n'est pas un film. Tu savais que ça existait ?"
+hashtags: [zombie, fourmi, science, lesaviezvous, animation3d]
+sources:
+  - "Ophiocordyceps : aucune cellule du champignon dans le cerveau, muscles envahis (Fredericksen et al., PNAS, 2017 ; Mangold et al., 2019)"
+  - "Feuille fossile de 48 millions d'années (Hughes et al., 2010)"
+miniature: { plan: s07, texte: "FOURMIS ZOMBIES" }   # plan sans sous-titre ; `a: 0.0 à 1.0` déplace l'image dans le plan

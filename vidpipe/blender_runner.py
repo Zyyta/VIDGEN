@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from .catalog import ROOT
@@ -16,6 +18,51 @@ BUILD_SCRIPT = ROOT / "blender" / "build_scene.py"
 GPU_GUARD = ROOT / "blender" / "gpu_guard.py"   # refuse tout rendu hors carte NVIDIA
 
 
+LOCK = ROOT / "out" / "blender.lock"
+
+
+def _is_blender(pid: int) -> bool:
+    """Vrai si ``pid`` est un Blender encore vivant (un numéro peut être réattribué à un autre programme)."""
+    if sys.platform != "win32":
+        return Path(f"/proc/{pid}/comm").exists() and "blender" in Path(f"/proc/{pid}/comm").read_text()
+    res = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True, errors="replace")
+    return "blender" in res.stdout.lower()
+
+
+@contextmanager
+def blender_lock(path: Path | None = None):
+    """Un seul Blender à la fois (6 Go de VRAM). Donne une fonction à appeler avec le PID du Blender lancé.
+
+    Windows libère le verrou quand le processus qui le tient meurt : un plantage ne bloque donc rien. Un Blender
+    orphelin (console fermée pendant un rendu) reste repéré grâce à son PID, noté dans le fichier."""
+    path = Path(path or LOCK)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0))
+    try:
+        try:
+            if sys.platform == "win32":
+                import msvcrt
+                os.lseek(fd, 1000, os.SEEK_SET)            # octet hors du contenu : le PID reste lisible
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise RuntimeError("un autre rendu est déjà en cours : attendre qu'il finisse (un seul Blender à la fois)") from None
+
+        def note(pid: int | str) -> None:
+            os.lseek(fd, 0, os.SEEK_SET)
+            os.write(fd, f"{pid:<20}".encode())
+        os.lseek(fd, 0, os.SEEK_SET)
+        old = os.read(fd, 20).decode(errors="replace").strip()
+        if old.isdigit() and _is_blender(int(old)):
+            raise RuntimeError(f"un Blender d'un rendu interrompu tourne encore (PID {old}) : le fermer dans le Gestionnaire des tâches, puis relancer")
+        yield note
+        note("")
+    finally:
+        os.close(fd)                                       # libère aussi le verrou
+
+
 def _prepare_frames_dir(timeline_json: Path, frames_dir: Path, preview: bool) -> None:
     """Le rendu ne réécrit pas les images existantes (reprise après plantage). Si la timeline
     a changé, on vide donc le dossier pour ne pas mélanger d'anciennes images."""
@@ -23,6 +70,8 @@ def _prepare_frames_dir(timeline_json: Path, frames_dir: Path, preview: bool) ->
                           + b"".join(p.read_bytes() for p in sorted((ROOT / "assets" / "faces").glob("*.png")))
                           + (b"preview" if preview else b"final")).hexdigest()
     marker = frames_dir / ".timeline_hash"
+    if frames_dir.exists() and next(frames_dir.glob("*.jpg"), None):
+        raise RuntimeError(f"{frames_dir} contient des images du moteur film : rien n'a été effacé. Utiliser vidpipe.film.")
     if frames_dir.exists() and (not marker.exists() or marker.read_text() != digest):
         shutil.rmtree(frames_dir)
     frames_dir.mkdir(parents=True, exist_ok=True)
@@ -86,19 +135,22 @@ def render(timeline_json: Path, frames_dir: Path, preview: bool = False,
     if save_blend:
         cmd += ["--save-blend", str(Path(save_blend).resolve())]
     t0 = time.time()
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, encoding="utf-8", errors="replace")
     tail: list[str] = []
-    assert proc.stdout
-    for line in proc.stdout:
-        line = line.rstrip()
-        tail = (tail + [line])[-40:]
-        # n'affiche que nos messages et la progression du rendu
-        if line.startswith("[build_scene] image ") and int(line.split()[2]) % 60:
-            continue                      # une ligne de progression toutes les 60 images
-        if line.startswith("[build_scene]") or "Error" in line or "Traceback" in line:
-            print("   ", line, flush=True)
-    if proc.wait() != 0:
+    with blender_lock() as note:
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, encoding="utf-8", errors="replace")
+        note(proc.pid)
+        assert proc.stdout
+        for line in proc.stdout:
+            line = line.rstrip()
+            tail = (tail + [line])[-40:]
+            # n'affiche que nos messages et la progression du rendu
+            if line.startswith("[build_scene] image ") and int(line.split()[2]) % 60:
+                continue                      # une ligne de progression toutes les 60 images
+            if line.startswith("[build_scene]") or "Error" in line or "Traceback" in line:
+                print("   ", line, flush=True)
+        proc.wait()
+    if proc.returncode != 0:
         print("\n".join(tail), file=sys.stderr)
         raise RuntimeError(f"Blender a échoué (code {proc.returncode})")
     n = len(list(frames_dir.glob("*.png")))

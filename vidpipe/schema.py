@@ -2,7 +2,7 @@
 
 Principe : aucune coordonnée ni horodatage absolu dans le scénario. Uniquement des
 identifiants du catalogue, des repères nommés, des cadrages prédéfinis et des ancrages
-relatifs (`at: start | end | line:N | <secondes>`).
+relatifs (`at: start | end | line:N | word:<mot> | <secondes>`).
 """
 from __future__ import annotations
 
@@ -17,7 +17,20 @@ Angle = Literal["eye", "low", "high"]
 Emotion = Literal["neutral", "happy", "excited", "surprised", "proud", "sad", "angry", "scared", "sly", "evil"]
 Transition = Literal["cut", "whip", "fade"]
 
-_AT_RE = re.compile(r"^(start|end|line:\d+|\d+(\.\d+)?)$")
+GESTURES = ("rest", "hips", "open", "give", "point", "up", "think", "fear", "shrug", "fists", "wave", "down", "big", "chest")
+
+_AT_RE = re.compile(r"^(start|end|line:\d+|word:.+|\d+(\.\d+)?)$")
+
+
+def find_word(target: str, texts: list[str]) -> int | None:
+    """Position dans ``texts`` du premier texte où commence ``target`` (casse, accents et ponctuation ignorés)."""
+    from .words import norm_subtokens
+    want = norm_subtokens(target)
+    toks = [(t, i) for i, x in enumerate(texts) for t in norm_subtokens(x)]
+    for k in range(len(toks) - len(want) + 1) if want else ():
+        if [t for t, _ in toks[k:k + len(want)]] == want:
+            return toks[k][1]
+    return None
 
 
 class _Strict(BaseModel):
@@ -62,7 +75,7 @@ class _Anchored(_Strict):
     def _check_at(cls, v):
         s = str(v)
         if not _AT_RE.match(s):
-            raise ValueError(f"ancrage 'at' invalide : {v!r} (attendu start|end|line:N|secondes)")
+            raise ValueError(f"ancrage 'at' invalide : {v!r} (attendu start|end|line:N|word:mot|secondes)")
         return s
 
 
@@ -74,6 +87,13 @@ class Action(_Anchored):
 
 class Sfx(_Anchored):
     id: str
+
+
+class Prop(_Anchored):
+    """Objet montré à l'écran (moteur film) : plan de coupe (`insert`) ou flottant à côté du personnage."""
+    id: str
+    duration: float = Field(default=1.3, ge=0.4, le=6)
+    mode: Literal["insert", "float"] = "insert"
 
 
 class Overlay(_Strict):
@@ -92,6 +112,7 @@ class Shot(_Strict):
     overlay: Overlay | None = None
     actions: list[Action] = []
     sfx: list[Sfx] = []
+    props: list[Prop] = []       # moteur film : objets montrés pendant le plan
     lines: list[Line] = []
     duration: float | None = Field(default=None, gt=0, le=15)  # obligatoire si plan muet
     pad_before: float = Field(default=0.15, ge=0, le=3)
@@ -102,7 +123,9 @@ class Shot(_Strict):
         if not self.lines and self.duration is None:
             raise ValueError(f"plan {self.id} : plan muet sans 'duration'")
         n = len(self.lines)
-        for a in [*self.actions, *self.sfx]:
+        for a in [*self.actions, *self.sfx, *self.props]:
+            if isinstance(a.at, str) and a.at.startswith("word:") and find_word(a.at[5:], [l.text for l in self.lines]) is None:
+                raise ValueError(f"plan {self.id} : ancrage {a.at!r} : mot absent des répliques de ce plan")
             if isinstance(a.at, str) and a.at.startswith("line:") and int(a.at[5:]) >= n:
                 raise ValueError(f"plan {self.id} : ancrage {a.at} hors limites ({n} répliques)")
         return self
@@ -184,10 +207,16 @@ def validate_against_catalog(script: Script, catalog: dict) -> list[str]:
     anims = catalog.get("animations", {})
     sfx = catalog.get("sfx", {})
     music = catalog.get("music", {})
+    props = catalog.get("props", {})
+    cast_ids = {c.id for c in script.cast}
+    film = any(chars.get(c.character, {}).get("kind") == "studio" for c in script.cast)
 
     def check_set(set_id: str, where: str) -> None:
         if set_id not in sets:
             errors.append(f"{where} : décor inconnu '{set_id}' (connus : {sorted(sets)})")
+        elif film and not sets[set_id].get("file"):
+            ok = sorted(k for k, v in sets.items() if v.get("file"))
+            errors.append(f"{where} : le décor '{set_id}' n'existe pas en 3D pour le moteur film (possibles : {ok})")
 
     check_set(script.set, "set")
     for c in script.cast:
@@ -207,8 +236,19 @@ def validate_against_catalog(script: Script, catalog: dict) -> list[str]:
             check_set(s.set, f"plan {s.id}")
         marks = sets.get(set_id, {}).get("marks", [])
         for who, m in s.place.items():
-            if who not in {c.id for c in script.cast} or m not in marks:
+            if who not in cast_ids or m not in marks:
                 errors.append(f"plan {s.id} : place {who}→{m} inconnue (repères : {list(marks)})")
+        for who in s.react:
+            if who not in cast_ids:
+                errors.append(f"plan {s.id} : react : personnage inconnu '{who}' (connus : {sorted(cast_ids)})")
+        for l in s.lines:
+            if l.gesture is not None and l.gesture not in GESTURES:
+                errors.append(f"plan {s.id} : geste inconnu '{l.gesture}' (connus : {', '.join(GESTURES)})")
+            if l.look is not None and l.look != "camera" and l.look not in cast_ids:
+                errors.append(f"plan {s.id} : look inconnu '{l.look}' (attendu : camera ou {sorted(cast_ids)})")
+        for p in s.props:
+            if p.id not in props:
+                errors.append(f"plan {s.id} : objet inconnu '{p.id}' (connus : {sorted(props)})")
         for a in s.actions:
             if a.anim not in anims:
                 errors.append(f"plan {s.id} : animation inconnue '{a.anim}' (connues : {sorted(anims)})")

@@ -1,9 +1,11 @@
 # vidpipe : vidéos courtes 3D cartoon, 100 % locales
 
-Scénario YAML (écrit par Claude) → voix Piper → lip-sync Rhubarb → scène Blender 5.2 → sous-titres ASS + mixage → MP4 vertical 1080×1920.
+Scénario YAML (écrit par Claude) → voix Qwen3-TTS (ou Piper) → lip-sync Rhubarb → scène Blender 5.2 → sous-titres ASS + mixage → MP4 vertical 1080×1920.
 Étude complète et choix techniques : [`rapport.md`](rapport.md). Formats d'échange entre modules : [`CONTRACTS.md`](CONTRACTS.md).
 
-## Utilisation
+Deux moteurs : **`vidpipe.film`** (personnages Blender Studio, à utiliser) et `vidpipe.run` (ancien moteur « blob », qui refuse les scénarios du premier).
+
+## Ancien moteur « blob »
 ```bash
 uv run python tools/check_env.py                                   # vérifie l'installation
 uv run python -m vidpipe.generate "Pourquoi le ciel est bleu"      # Claude écrit scripts/pourquoi_le_ciel_est_bleu.yaml
@@ -20,13 +22,17 @@ uv run pytest                                                      # tests autom
 ```bash
 uv run python -m vidpipe.film scripts/foret.yaml --stills   # voix + une image par plan (2 à 5 min) : à regarder d'abord
 uv run python -m vidpipe.film scripts/foret.yaml            # vidéo complète (environ 35 min)
-bash tools/nuit.sh video1 video2 video3                     # plusieurs vidéos à la suite
+uv run python -m vidpipe.film scripts/foret.yaml --refaire  # nouveau rendu ; les anciennes images sont renommées, pas effacées
+bash tools/nuit.sh [--refaire] video1 video2 video3         # plusieurs vidéos à la suite ; affiche OK ou ECHEC
 uv run python tools/publier.py                              # remplit A_PUBLIER/
 ```
 
 - Personnages : `rex`, `ellie`, `phil`, `sprite`, `snail` (Blender Studio, CC BY : crédit obligatoire, écrit dans `credits.txt`).
 - Décors : `foret_jour`, `foret_nuit`, `foret_feu`, `foret_soir`, `foret_aube` (créés par `blender/forest_set.py --mood …`).
 - Voix : Qwen3-TTS (Apache 2.0) dans `tools/qwen/` ; références par émotion dans `assets/voices/qwen/`.
+- **Reprise** : relancer la même commande continue un rendu interrompu. Si le jeu, le moteur, un décor, un personnage ou les réglages ont changé, le programme s'arrête et l'explique : rien n'est effacé, `--refaire` relance de zéro. Modifier un sous-titre, la musique ou un effet sonore garde les images.
+- **Un seul Blender à la fois** : un deuxième rendu est refusé (`out/blender.lock`, libéré même après un plantage).
+- **Objets à l'écran** : `props: [{ id: fraise, at: "word:fraise", duration: 1.3, mode: insert }]` dans un plan. `insert` = plan de coupe, `float` = à côté du personnage. `at` accepte `start`, `end`, `line:N`, `word:mot` ou des secondes. Identifiants : section `props` du catalogue.
 - Champs en plus dans le scénario : `look`, `gesture`, `react`, `place`, `present`, `side`. Émotions `scared`, `sly`, `evil`.
 - Les images restent dans `out/<vidéo>/frames` (environ 1,5 Go) : ajoute `--clean` pour les effacer après le montage.
 - Conseils de réalisation, vidéo après vidéo : `lecons.md`.

@@ -1,0 +1,11 @@
+# Textes et miniature de chenille.yaml, lus par tools/publier.py
+ordre: 4
+publier: false
+raison: "Deux faits corrigés dans le texte : à rendre de nouveau."
+titre: "Elle fond vivante… et elle s'en souvient 🦋"
+description: "La nature est la plus belle et la plus dégoûtante des choses. D'accord avec Rex ?"
+hashtags: [papillon, chenille, science, lesaviezvous, animation3d]
+sources:
+  - "Mémoire conservée après la métamorphose, si l'apprentissage a lieu au dernier stade de chenille (Blackiston et al., PLoS ONE, 2008)"
+  - "Digestion de la chenille et disques imaginaux (Scientific American, 2012)"
+miniature: { plan: s01, texte: "ELLE FOND VIVANTE" }   # plan sans sous-titre ; `a: 0.0 à 1.0` déplace l'image dans le plan

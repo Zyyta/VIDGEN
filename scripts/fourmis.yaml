@@ -1,5 +1,5 @@
 # Fourmis zombies. Sources vérifiées le 2026-12-17 : Mangold et al. 2019 (J. Exp. Biol.) : le champignon colonise les muscles
-# des mandibules, pas le cerveau ; Hughes et al. 2011 (BMC Ecology) : morsure d'une feuille près du sol ; tige sortant de la tête.
+# des mandibules, pas le cerveau (Fredericksen et al. 2017, PNAS : aucune cellule dans le cerveau, mais il est peut-être modifié chimiquement) ; Hughes et al. 2011 (BMC Ecology) : morsure d'une feuille près du sol ; tige sortant de la tête.
 # Fossile : feuille de 48 millions d'années (Messel) avec marques de morsure, Hughes et al. 2010, Biology Letters.
 version: 1
 meta: { title: "Le champignon qui fabrique des zombies", format: story, fps: 24, target_duration: 63, captions: { words_per_screen: 3 }, music: { id: mystere, volume_db: -22, duck: true } }
@@ -12,7 +12,7 @@ shots:
   - id: s01
     present: [sprite]
     camera: { shot_type: closeup, target: sprite, move: push_in }
-    overlay: { text: "LES ZOMBIES EXISTENT", style: hook }
+    overlay: { text: "FOURMIS ZOMBIES", style: hook }
     pad_before: 0.05
     lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Les zombies existent. Et il y en a peut-être sous cette feuille.", emphasis: ["zombies existent"] } ]
   - id: s02
@@ -41,7 +41,7 @@ shots:
     present: [sprite]
     camera: { shot_type: extreme_closeup, target: sprite, move: push_in }
     sfx: [ { id: ding, at: 0.4 } ]
-    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Même pas. Il laisse le cerveau tranquille. Il envahit ses muscles.", emphasis: ["ses muscles"] } ]
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Même pas. Il n'entre pas dans le cerveau. Il envahit ses muscles.", emphasis: ["ses muscles"] } ]
   - id: s08
     present: [phil, ellie]
     camera: { shot_type: two_shot, target: [phil, ellie], move: push_in }

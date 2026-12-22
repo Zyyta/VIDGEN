@@ -1,0 +1,12 @@
+# Textes et miniature de escargot.yaml, lus par tools/publier.py
+ordre: 2
+publier: true
+titre: "Cet escargot a des milliers de dents 🐌"
+description: "Et il n'a pas oublié le beurre à l'ail. Tu en as déjà mangé ?"
+hashtags: [escargot, animaux, science, lesaviezvous, animation3d]
+sources:
+  - "Radula (BBC Science Focus, NPR)"
+  - "Dents de patelle (Univ. de Portsmouth, 2015)"
+  - "Escargot du British Museum (Popular Science Monthly, 1894)"
+  - "Œil qui repousse (UC Davis, Nature Communications)"
+miniature: { plan: s01, texte: "DES MILLIERS DE DENTS" }   # plan sans sous-titre ; `a: 0.0 à 1.0` déplace l'image dans le plan

@@ -16,9 +16,13 @@ import soundfile as sf
 
 from .catalog import ROOT
 from .normalize import to_spoken
-from .schema import Script
+from .schema import Script, find_word
 
 GAP_BETWEEN_LINES = 0.12  # silence entre deux répliques d'un même plan (s)
+
+
+class ScenarioError(ValueError):
+    """Le scénario est valide sur le papier mais impossible à minuter (message destiné à l'auteur)."""
 
 
 def t2f(t: float, fps: int) -> int:
@@ -49,18 +53,65 @@ def _cached(meta_path: Path, key: str) -> dict | None:
     return None
 
 
-def _resolve_at(at: str, shot_start: float, shot_end: float, line_starts: list[float]) -> float:
+def _ref_stamp(voice: dict) -> str | None:
+    """Empreinte de l'extrait de référence d'une voix Qwen (contenu, et non date : git change les dates)."""
+    if voice.get("engine") != "qwen":
+        return None
+    from .tts import QWEN_EMOTION, QWEN_REFS
+    emo = voice.get("emotion", "neutral")
+    ref = QWEN_REFS / f"{voice['ref']}_{QWEN_EMOTION.get(emo, emo)}.wav"
+    return f"{ref.stem}:{hashlib.sha1(ref.read_bytes()).hexdigest()[:12]}" if ref.exists() else None
+
+
+def _cached_line(meta_path: Path, key: str, voice: dict) -> dict | None:
+    """Audio en cache encore valable. Un cache d'avant l'empreinte de référence est accepté une fois, puis complété."""
+    meta = _cached(meta_path, key)
+    if meta is None or (ref := _ref_stamp(voice)) is None:
+        return meta
+    if "ref" not in meta:
+        meta["ref"] = ref
+        meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    return meta if meta["ref"] == ref else None
+
+
+def _shot_props(shot, catalog: dict, start: float, end: float, line_starts: list[float], words: list[dict], fps: int) -> list[dict]:
+    """Objets du plan, en numéros d'image (bornes incluses), toujours à l'intérieur du plan."""
+    out = []
+    lo, hi = t2f(start, fps), t2f(end, fps) - 1
+    for p in shot.props:
+        at = _resolve_at(str(p.at), start, end, line_starts, words)
+        f0 = max(lo, t2f(at, fps))
+        f1 = min(hi, t2f(at + p.duration, fps) - 1)
+        if f1 - f0 + 1 < fps * 0.3:
+            raise ScenarioError(f"plan {shot.id} : l'objet '{p.id}' (at: {p.at}) arrive trop tard, il resterait moins de 0,3 s à l'écran")
+        out.append({"id": p.id, "mode": p.mode, "start_frame": f0, "end_frame": f1, "spec": dict(catalog["props"][p.id])})
+    ins = sorted((x for x in out if x["mode"] == "insert"), key=lambda x: x["start_frame"])
+    for a, b in zip(ins, ins[1:]):
+        if b["start_frame"] <= a["end_frame"]:
+            raise ScenarioError(f"plan {shot.id} : les plans de coupe '{a['id']}' et '{b['id']}' se chevauchent "
+                                "(raccourcir 'duration' ou décaler 'at')")
+    return out
+
+
+def _resolve_at(at: str, shot_start: float, shot_end: float, line_starts: list[float], words: list[dict] = ()) -> float:
     if at == "start":
         return shot_start
     if at == "end":
         return max(shot_start, shot_end - 0.5)
     if at.startswith("line:"):
         return line_starts[int(at[5:])]
+    if at.startswith("word:"):               # words : mots du plan, `start` en temps absolu
+        k = find_word(at[5:], [w["text"] for w in words])
+        if k is None:
+            raise ScenarioError(f"ancrage {at!r} : mot introuvable dans les mots horodatés du plan")
+        return words[k]["start"]
     return min(shot_start + float(at), shot_end)
 
 
 MAX_ATTEMPTS = 3      # essais de synthèse avant la voix de secours
 MIN_MATCH = 0.80      # similarité minimale (voix saines mesurées ≥ 0,94 ; babillage ≤ 0,5)
+GOOD_MATCH = 0.95     # en dessous, on refait un essai et on garde le meilleur
+NO_CHECK = -1.0       # whisper était attendu mais n'a rien pu mesurer
 QA_VERSION = 2        # à incrémenter si le contrôle change : invalide l'audio en cache
 
 
@@ -72,8 +123,8 @@ def max_plausible_duration(say: str) -> float:
 
 def _synth_with_qa(say, text, voice, voices, wav, synthesize, word_times, quality, log):
     """Synthèse avec contrôle qualité : durée plausible et transcription fidèle (si whisper
-    est disponible). Piper est aléatoire : on réessaie, puis on passe à la voix de secours
-    (`fallback` dans le catalogue : surcharges de clés, ex. {model: …siwis…, speaker: null})."""
+    est disponible). La synthèse est aléatoire : on réessaie sous GOOD_MATCH, on accepte le
+    meilleur essai au-dessus de MIN_MATCH, sinon on passe à la voix de secours (`fallback` dans le catalogue : surcharges de clés, ex. {model: …siwis…, speaker: null})."""
     candidates = [("principale", voice)] * MAX_ATTEMPTS
     if voice.get("fallback"):
         fb = {**voice, **voice["fallback"]}
@@ -81,6 +132,8 @@ def _synth_with_qa(say, text, voice, voices, wav, synthesize, word_times, qualit
         candidates += [("secours", fb)] * MAX_ATTEMPTS
     best = None
     for n, (label, v) in enumerate(candidates, 1):
+        if best and label != best[4]["voice"] and not best[4]["problems"]:
+            break                                  # la voix principale convient : pas de voix de secours
         synthesize(say, {k: x for k, x in v.items() if k != "fallback"}, wav)
         duration = sf.info(str(wav)).duration
         words = word_times(wav, say, text)
@@ -88,18 +141,23 @@ def _synth_with_qa(say, text, voice, voices, wav, synthesize, word_times, qualit
         problems = []
         if duration > max_plausible_duration(say):
             problems.append(f"durée {duration:.1f} s > {max_plausible_duration(say):.1f} s")
+        if match == NO_CHECK:
+            match = None
+            problems.append("contrôle whisper en échec")
         if match is not None and match < MIN_MATCH:
             problems.append(f"transcription {match:.2f} < {MIN_MATCH}")
         qa = {"attempt": n, "voice": label, "match": match, "problems": problems}
-        if not problems:
+        if not problems and (match is None or match >= GOOD_MATCH):
             return duration, words, qa
-        log(f"  [qa] essai {n} ({label}) rejeté : {', '.join(problems)}")
-        score = (match if match is not None else 1.0) - max(0.0, duration - max_plausible_duration(say))
+        log(f"  [qa] essai {n} ({label}) " + (f"rejeté : {', '.join(problems)}" if problems else f"moyen : transcription {match:.2f}, nouvel essai"))
+        score = (not problems, (match if match is not None else 0.0) - max(0.0, duration - max_plausible_duration(say)))
         if best is None or score > best[0]:
             best = (score, wav.read_bytes(), duration, words, qa)
-    # aucun essai parfait : on garde le moins mauvais et on le signale
+    # aucun essai parfait : on garde le meilleur, signalé s'il est en dessous du minimum
     _, data, duration, words, qa = best
     wav.write_bytes(data)
+    if not qa["problems"]:
+        return duration, words, qa
     log(f"  [qa] ⚠ aucun essai satisfaisant, conservé : essai {qa['attempt']} — À ÉCOUTER")
     return duration, words, qa
 
@@ -126,7 +184,7 @@ def build_timeline(
         word_times = _words.word_times
 
         def quality() -> float | None:
-            return _words.LAST_STATS.pop("match", None)
+            return _words.LAST_STATS.pop("match", NO_CHECK)
 
     fps = script.meta.fps
     video_dir = Path(video_dir)
@@ -148,7 +206,7 @@ def build_timeline(
         if v.get("engine") == "qwen":
             v["emotion"] = line.emotion
             say = line.say or to_spoken(line.text)
-            if not (audio_dir / f"line_{k:02d}.wav").exists() or _cached(audio_dir / f"line_{k:02d}.meta.json", _digest(QA_VERSION, say, v, line.text)) is None:
+            if not (audio_dir / f"line_{k:02d}.wav").exists() or _cached_line(audio_dir / f"line_{k:02d}.meta.json", _digest(QA_VERSION, say, v, line.text), v) is None:
                 batch.append((say, v))
     if batch:
         log(f"[voix] {len(batch)} répliques à jouer")
@@ -166,7 +224,7 @@ def build_timeline(
             wav = audio_dir / f"line_{idx:02d}.wav"
             meta_path = audio_dir / f"line_{idx:02d}.meta.json"
             key = _digest(QA_VERSION, say, voice, line.text)
-            meta = _cached(meta_path, key) if wav.exists() else None
+            meta = _cached_line(meta_path, key, voice) if wav.exists() else None
             if meta is None:
                 log(f"[tts] {idx:02d} {line.actor}: {say}")
                 duration, words, qa = _synth_with_qa(say, line.text, voice, voices, wav,
@@ -176,6 +234,8 @@ def build_timeline(
                 cues = lipsync(wav, cues_json, say)
                 meta = {"key": key, "duration": duration, "words": words,
                         "mouth_cues": cues, "qa": qa}
+                if ref := _ref_stamp(voice):
+                    meta["ref"] = ref
                 meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
             duration = meta["duration"]
 
@@ -213,14 +273,15 @@ def build_timeline(
         # les plans tombent sur des images entières : évite la dérive audio/vidéo
         end = (t2f(end, fps) - 1) / fps
 
+        words = [{**w, "start": lines_out[i]["start"] + w["start"]} for i in line_indices for w in lines_out[i]["words"]]
         actions = []
         for a in shot.actions:
-            at = _resolve_at(str(a.at), start, end, line_starts)
+            at = _resolve_at(str(a.at), start, end, line_starts, words)
             actions.append({"actor": a.actor, "anim": a.anim, "time": round(at, 4),
                             "frame": t2f(at, fps), "look_at": a.look_at})
         sfx = []
         for x in shot.sfx:
-            at = _resolve_at(str(x.at), start, end, line_starts)
+            at = _resolve_at(str(x.at), start, end, line_starts, words)
             sfx.append({"id": x.id, "file": catalog["sfx"][x.id] if isinstance(catalog["sfx"][x.id], str)
                         else catalog["sfx"][x.id].get("file"), "time": round(at, 4)})
 
@@ -236,6 +297,8 @@ def build_timeline(
             "overlay": shot.overlay.model_dump() if shot.overlay else None,
             "actions": actions, "sfx": sfx, "line_indices": line_indices,
         })
+        if shot.props:
+            shots_out[-1]["props"] = _shot_props(shot, catalog, start, end, line_starts, words, fps)
         t = end
 
     duration = t
