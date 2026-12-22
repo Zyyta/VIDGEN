@@ -1,6 +1,6 @@
-"""Compose deux boucles musicales originales par synthèse (aucun droit tiers, aucun échantillon).
+"""Compose les boucles musicales originales par synthèse (aucun droit tiers, aucun échantillon).
 
-    uv run python tools/make_music.py   →  assets/music/joyeux.wav, assets/music/mystere.wav
+    uv run python tools/make_music.py   →  assets/music/{joyeux,mystere,malicieux,suspense}.wav
 
 Chaque note est écrite « en anneau » (ce qui dépasse la fin revient au début) : la boucle est sans couture.
 """
@@ -74,7 +74,57 @@ def song(bpm: float, chords: list[tuple[int, ...]], arp: list[int], swing_fx: bo
     return buf / np.max(np.abs(buf)) * 10 ** (-3 / 20)
 
 
+def pizz(m: float, d: float = 0.35) -> np.ndarray:
+    t = np.arange(int(SR * d)) / SR
+    x = sum(np.sin(2 * np.pi * h * hz(m) * t) / h * np.exp(-t * (9 + 6 * h)) for h in range(1, 7))
+    return x * np.minimum(1, t / 0.002)
+
+
+def clarinet(m: float, d: float) -> np.ndarray:
+    t = np.arange(int(SR * d)) / SR
+    x = sum(np.sin(2 * np.pi * h * hz(m) * t) / h ** 1.4 for h in (1, 3, 5, 7))
+    return x * np.minimum(1, t / 0.02) * np.minimum(1, (d - t) / 0.05)
+
+
+def ring_buffer(bars: int, bpm: float) -> tuple[np.ndarray, float]:
+    beat = 60 / bpm
+    return np.zeros(int(round(bars * 4 * beat * SR))), beat
+
+
+def malicieux() -> np.ndarray:
+    """Pas de loup : pizzicati chromatiques en la mineur, clarinette narquoise, claquements de doigts."""
+    buf, beat = ring_buffer(8, 104)
+    rng = np.random.default_rng(3)
+    for bar, root in enumerate((57, 57, 62, 64, 57, 57, 53, 64)):
+        t0 = bar * 4 * beat
+        for b, iv in enumerate((0, 7, 3, 6)):                     # la quinte diminuée fait la grimace
+            add(buf, pizz(root - 12 + iv, 0.5), t0 + b * beat, 0.55)
+            add(buf, pizz(root + 12 + (3 if b % 2 else 0)), t0 + (b + 0.5) * beat, 0.22)
+        for b in (1, 3):
+            add(buf, shaker(rng), t0 + b * beat, 0.10)
+        if bar % 2:                                              # réponse de la clarinette une mesure sur deux
+            for off, iv, d in ((0, 12, .5), (.67, 11, .3), (1, 10, .5), (1.67, 9, .3), (2, 8, .9)):
+                add(buf, clarinet(root + iv, d * beat), t0 + off * beat, 0.16)
+    return buf / np.max(np.abs(buf)) * 10 ** (-3 / 20)
+
+
+def suspense() -> np.ndarray:
+    """Battement sourd, ostinato serré qui monte d'un demi-ton, nappes en mineur."""
+    buf, beat = ring_buffer(8, 92)
+    for bar, root in enumerate((50, 50, 51, 51, 50, 50, 53, 49)):
+        t0 = bar * 4 * beat
+        for iv in (0, 3, 7, 12):
+            add(buf, pad(root + iv, 4 * beat + 0.5), t0, 0.11)
+        for b in (0, 0.5, 2, 2.5):
+            add(buf, kick(), t0 + b * beat, 0.32 if b % 1 == 0 else 0.18)
+        for i in range(16):
+            add(buf, pizz(root + 12 + (0, 0, 3, 0, 1, 0, 3, 7)[i % 8], 0.2), t0 + i * beat / 4, 0.16 + 0.10 * (i % 4 == 0))
+    return buf / np.max(np.abs(buf)) * 10 ** (-3 / 20)
+
+
 TRACKS = {
+    "malicieux": malicieux,
+    "suspense": suspense,
     # do majeur : I–vi–IV–V, deux fois avec variation
     "joyeux": lambda: song(112, [(60, 64, 67), (57, 60, 64), (53, 57, 60), (55, 59, 62),
                                  (60, 64, 67), (64, 67, 71), (53, 57, 60), (55, 59, 62)],

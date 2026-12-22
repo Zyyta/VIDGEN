@@ -1,16 +1,17 @@
-"""Mixage audio final : voix + effets + musique (ducking) → loudnorm −14 LUFS.
+"""Mixage audio final : voix + effets + musique + ambiance → −14 LUFS stéréo.
 
-- Chaque source est décodée par ffmpeg en mono float32 à ``sample_rate`` (flux brut
-  ``f32le`` sur stdout : pas de fichier temporaire, rééchantillonnage par ffmpeg).
-- Voix : ``lines[].wav`` placées à ``lines[].start`` (gain unitaire : les niveaux
-  relatifs viennent de tts.py). Effets : ``shots[].sfx[]`` à ``time`` (absolu),
-  −6 dB par défaut (``volume_db`` pour changer). Musique : ``music.file`` bouclée,
-  ``volume_db``, fondu d'entrée 0,3 s / de sortie 1 s, ducking −8 dB sous les voix
-  (attaque 50 ms, relâche 300 ms) si ``music.duck`` (vrai par défaut).
+- Voix : chaque réplique est mesurée (EBU R128, sans ffmpeg) puis ramenée à
+  ``VOICE_LUFS`` ± un écart selon l'émotion : deux répliques voisines ne sautent plus de 9 LU.
+- Musique : coupée sous 120 Hz, bouclée, réglée PAR RAPPORT à la voix : ``MUSIC_GAP_LU`` LU
+  dessous dans les silences, ``-DUCK_DB`` de plus sous la parole. ``music.volume_db`` est une
+  retouche autour de −20 (= aucune), appliquée à moitié : −24 → 2 dB plus bas.
+- Un effet ``scratch`` coupe la musique jusqu'à la fin de son plan (chute, silence comique).
+- Ambiance : boucle stéréo du décor (section ``ambiance`` du catalogue, clé = id du décor),
+  fondue d'un décor à l'autre ; rien si le décor n'en a pas.
+- Effets : ``shots[].sfx[]`` à ``time`` (absolu), −6 dB par défaut.
 - Durée = ``timeline.duration``. Normalisation à I = −14 LUFS, TP ≤ −1,5 dBTP :
-  mesure ``loudnorm`` puis gain linéaire (loudnorm deux passes ``linear=true``) ou,
-  si le pic l'interdit, gain + limiteur sur-échantillonné (voir ``normalize_loudness``).
-  Sortie WAV stéréo 48 kHz 16 bits.
+  mesure ``loudnorm`` puis gain linéaire ou, si le pic l'interdit, gain + limiteur
+  sur-échantillonné (voir ``normalize_loudness``). Sortie WAV stéréo 48 kHz 16 bits.
 """
 
 from __future__ import annotations
@@ -33,7 +34,17 @@ SFX_DEFAULT_DB = -6.0
 MUSIC_DEFAULT_DB = -20.0
 MUSIC_FADE_IN_S = 0.3
 MUSIC_FADE_OUT_S = 1.0
-DUCK_DB = -8.0
+MUSIC_TRIM_RATIO = 0.5        # part de (volume_db − défaut) réellement appliquée
+MUSIC_GAP_LU = 12.0           # musique sous la voix, entre les répliques (18 pendant, avec DUCK_DB)
+MUSIC_HIGHPASS_HZ = 120.0
+MUSIC_STOP_SFX = {"scratch"}  # effets qui coupent la musique jusqu'au plan suivant
+DUCK_DB = -6.0
+VOICE_LUFS = -17.0            # mesuré en mono ; EMOTION_LU s'y ajoute (jamais plus de ±2)
+EMOTION_LU = {"excited": 2.0, "angry": 2.0, "surprised": 1.5, "happy": 0.5, "proud": 0.5,
+              "evil": -0.5, "scared": 0.5, "sly": -1.0, "sad": -2.0}
+VOICE_MAX_GAIN_DB = 12.0      # au-delà, la prise est défectueuse : ne pas amplifier son souffle
+AMBIANCE_LU = 23.0            # ambiance sous la voix
+AMBIANCE_FADE_S = 0.25
 DUCK_ATTACK_S = 0.050
 DUCK_RELEASE_S = 0.300
 DUCK_HOP_S = 0.010
@@ -64,12 +75,82 @@ def place(track: np.ndarray, clip: np.ndarray, start_s: float, sr: int, gain: fl
         track[off:off + n] += gain * clip[c0:c0 + n]
 
 
+def _k_weight(x: np.ndarray, sr: int) -> np.ndarray:
+    """Pondération K (BS.1770) appliquée dans le domaine fréquentiel (module seul)."""
+    n = len(x) + sr // 5                       # marge : la réponse du filtre ne se replie pas
+    w = np.exp(-2j * np.pi * np.fft.rfftfreq(n, 1 / sr) / sr)
+    k = np.tan(np.pi * 1681.974450955533 / sr); q = 0.7071752369554196
+    vh = 10 ** (3.999843853973347 / 20); vb = vh ** 0.4996667741545416
+    a0 = 1 + k / q + k * k
+    shelf = ((vh + vb * k / q + k * k) + 2 * (k * k - vh) * w + (vh - vb * k / q + k * k) * w ** 2) \
+        / (a0 + 2 * (k * k - 1) * w + (1 - k / q + k * k) * w ** 2)
+    k = np.tan(np.pi * 38.13547087602444 / sr); q = 0.5003270373238773
+    a0 = 1 + k / q + k * k
+    high = (1 - w) ** 2 / (1 + 2 * (k * k - 1) / a0 * w + (1 - k / q + k * k) / a0 * w ** 2)
+    return np.fft.irfft(np.fft.rfft(x, n) * shelf * high, n)[:len(x)]
+
+
+def loudness(x: np.ndarray, sr: int) -> float:
+    """Niveau intégré (LUFS, porte absolue et relative) d'un signal mono (n,) ou stéréo (n, 2).
+    Un clip plus court qu'un bloc de 400 ms est mesuré d'un seul tenant. −inf si silence."""
+    x = np.asarray(x, dtype=np.float64)
+    ch = [x] if x.ndim == 1 else list(x.T)
+    if len(ch[0]) == 0:
+        return -np.inf
+    e = sum(_k_weight(c, sr) ** 2 for c in ch)
+    size, hop = int(0.4 * sr), int(0.1 * sr)
+    if len(e) <= size:
+        z = np.array([e.mean()])
+    else:
+        c = np.concatenate([[0.0], np.cumsum(e)])
+        i = np.arange(0, len(e) - size + 1, hop)
+        z = (c[i + size] - c[i]) / size
+    lufs = lambda v: -0.691 + 10 * np.log10(max(v, 1e-12))
+    z = z[z > 10 ** ((-70 + 0.691) / 10)]
+    if not len(z):
+        return -np.inf
+    z = z[z >= z.mean() * 0.1]                 # porte relative : −10 LU
+    return float(lufs(z.mean()))
+
+
+def voice_gain(clip: np.ndarray, sr: int, emotion: str | None) -> float:
+    """Gain linéaire qui amène une réplique à VOICE_LUFS + l'écart de son émotion."""
+    level = loudness(clip, sr)
+    if not np.isfinite(level):
+        return 1.0
+    g = VOICE_LUFS + EMOTION_LU.get(emotion or "neutral", 0.0) - level
+    return db_to_lin(float(np.clip(g, -VOICE_MAX_GAIN_DB, VOICE_MAX_GAIN_DB)))
+
+
+def highpass_loop(x: np.ndarray, sr: int, hz: float) -> np.ndarray:
+    """Passe-haut 12 dB/octave circulaire : une boucle sans couture le reste."""
+    if len(x) == 0:
+        return x
+    f = np.fft.rfftfreq(len(x), 1 / sr)
+    g = f ** 2 / np.sqrt(f ** 4 + hz ** 4)
+    return np.fft.irfft(np.fft.rfft(x) * g, len(x)).astype(np.float32)
+
+
+def music_gate(timeline: dict, n: int, sr: int, fade_s: float = 0.03) -> np.ndarray:
+    """1 partout, 0 entre un effet de MUSIC_STOP_SFX et la fin de son plan."""
+    g = np.ones(n, dtype=np.float32)
+    for shot in timeline.get("shots", []):
+        for fx in shot.get("sfx") or []:
+            if fx.get("id") in MUSIC_STOP_SFX:
+                a, b = int(float(fx["time"]) * sr), int(float(shot["end"]) * sr)
+                k = int(fade_s * sr)
+                g[a:b] = 0
+                tail = g[max(0, a - k):a]
+                tail *= np.linspace(1, 0, len(tail), dtype=np.float32)
+    return g
+
+
 def loop_to_length(x: np.ndarray, n: int) -> np.ndarray:
     """Répète ``x`` jusqu'à ``n`` échantillons (ou le tronque)."""
     if len(x) == 0:
         return np.zeros(n, dtype=np.float32)
     reps = int(np.ceil(n / len(x)))
-    return np.tile(x, reps)[:n]
+    return np.tile(x, (reps,) + (1,) * (x.ndim - 1))[:n]
 
 
 def fades(n: int, sr: int, fade_in_s: float, fade_out_s: float) -> np.ndarray:
@@ -139,24 +220,25 @@ def resolve(path: str | Path) -> Path:
     return p if p.is_absolute() else ROOT / p
 
 
-def load_mono(path: str | Path, sr: int) -> np.ndarray:
-    """Décode n'importe quel fichier audio en mono float32 à ``sr`` (via ffmpeg)."""
+def load_mono(path: str | Path, sr: int, channels: int = 1) -> np.ndarray:
+    """Décode n'importe quel fichier audio en float32 à ``sr`` (via ffmpeg) : (n,) ou (n, canaux)."""
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(resolve(path)),
-           "-vn", "-ac", "1", "-ar", str(sr), "-f", "f32le", "pipe:1"]
+           "-vn", "-ac", str(channels), "-ar", str(sr), "-f", "f32le", "pipe:1"]
     res = subprocess.run(cmd, capture_output=True)
     if res.returncode != 0:
         raise RuntimeError(f"ffmpeg n'a pas pu décoder {path} : {res.stderr.decode(errors='replace')[-400:]}")
-    return np.frombuffer(res.stdout, dtype="<f4").astype(np.float32)
+    x = np.frombuffer(res.stdout, dtype="<f4").astype(np.float32)
+    return x if channels == 1 else x.reshape(-1, channels)
 
 
-def _try_load(path: str | Path | None, sr: int, what: str) -> np.ndarray | None:
+def _try_load(path: str | Path | None, sr: int, what: str, channels: int = 1) -> np.ndarray | None:
     if not path:
         return None
     if not resolve(path).exists():
         _LOG.warning("%s introuvable, ignoré : %s", what, path)
         return None
     try:
-        return load_mono(path, sr)
+        return load_mono(path, sr, channels)
     except RuntimeError as exc:
         _LOG.warning("%s illisible, ignoré : %s", what, exc)
         return None
@@ -227,17 +309,39 @@ def normalize_loudness(src: Path, dst: Path, sr: int, tol_lu: float = 0.2) -> di
 # API publique
 # ---------------------------------------------------------------------------
 
-def build_mix(timeline: dict, sample_rate: int = 48000) -> np.ndarray:
-    """Mix mono float32 (avant normalisation) de toute la timeline."""
+def ambiance_track(timeline: dict, files: dict[str, str], n: int, sr: int) -> np.ndarray:
+    """Ambiance stéréo (n, 2) des décors successifs, à AMBIANCE_LU sous la voix."""
+    out = np.zeros((n, 2), dtype=np.float32)
+    shots = timeline.get("shots", [])
+    for sid in dict.fromkeys(s.get("set") for s in shots):
+        clip = _try_load(files.get(sid), sr, f"Ambiance {sid}", channels=2) if files.get(sid) else None
+        if clip is None or not len(clip):
+            continue
+        env = np.zeros(n, dtype=np.float32)
+        for s in shots:
+            if s.get("set") == sid:
+                env[int(float(s["start"]) * sr):int(float(s["end"]) * sr) + 1] = 1
+        k = int(AMBIANCE_FADE_S * sr)
+        c = np.cumsum(np.concatenate([np.full(k, env[0]), env, np.full(k, env[-1])]), dtype=np.float64)
+        env = ((c[2 * k:] - c[:-2 * k]) / (2 * k))[:n].astype(np.float32)      # fondu entre décors
+        g = db_to_lin(VOICE_LUFS - AMBIANCE_LU + 3.01 - loudness(clip, sr))    # +3 : stéréo contre mono
+        out += loop_to_length(clip, n) * (g * env)[:, None]
+    return out * fades(n, sr, MUSIC_FADE_IN_S, MUSIC_FADE_OUT_S)[:, None]
+
+
+def build_stems(timeline: dict, sample_rate: int = 48000, ambiance: dict[str, str] | None = None) -> dict[str, np.ndarray]:
+    """Pistes séparées avant normalisation : voice, sfx, music (mono) et ambiance (stéréo).
+    ``ambiance`` : {id de décor: fichier} ; par défaut, celle du catalogue."""
     sr = sample_rate
     n = int(round(float(timeline["duration"]) * sr))
     voice = np.zeros(n, dtype=np.float32)
     sfx = np.zeros(n, dtype=np.float32)
+    bed = np.zeros(n, dtype=np.float32)
 
     for line in timeline.get("lines", []):
         clip = _try_load(line.get("wav"), sr, f"Voix de la réplique {line.get('index')}")
         if clip is not None:
-            place(voice, clip, float(line.get("start", 0.0)), sr)
+            place(voice, clip, float(line.get("start", 0.0)), sr, voice_gain(clip, sr, line.get("emotion")))
 
     for shot in timeline.get("shots", []):
         for fx in shot.get("sfx") or []:
@@ -246,16 +350,29 @@ def build_mix(timeline: dict, sample_rate: int = 48000) -> np.ndarray:
                 gain = db_to_lin(float(fx.get("volume_db", SFX_DEFAULT_DB)))
                 place(sfx, clip, float(fx.get("time", shot.get("start", 0.0))), sr, gain)
 
-    mix = voice + sfx
     music = timeline.get("music") or {}
     mclip = _try_load(music.get("file"), sr, "Musique")
     if mclip is not None and n > 0:
-        m = loop_to_length(mclip, n) * db_to_lin(float(music.get("volume_db", MUSIC_DEFAULT_DB)))
-        m *= fades(n, sr, MUSIC_FADE_IN_S, MUSIC_FADE_OUT_S)
-        if music.get("duck", True):
-            m *= duck_gain(voice, sr)
-        mix += m
-    return mix
+        mclip = highpass_loop(mclip, sr, MUSIC_HIGHPASS_HZ)
+        level = loudness(mclip, sr)
+        if np.isfinite(level):
+            ref = loudness(voice, sr)                       # niveau réel de la voix, silences exclus
+            ref = ref if np.isfinite(ref) else VOICE_LUFS
+            trim = (float(music.get("volume_db", MUSIC_DEFAULT_DB)) - MUSIC_DEFAULT_DB) * MUSIC_TRIM_RATIO
+            bed = loop_to_length(mclip, n) * db_to_lin(ref - MUSIC_GAP_LU + trim - level)
+            bed *= fades(n, sr, MUSIC_FADE_IN_S, MUSIC_FADE_OUT_S) * music_gate(timeline, n, sr)
+            if music.get("duck", True):
+                bed *= duck_gain(voice, sr)
+    if ambiance is None:
+        from .catalog import load_catalog
+        ambiance = load_catalog().get("ambiance") or {}
+    return {"voice": voice, "sfx": sfx, "music": bed, "ambiance": ambiance_track(timeline, ambiance, n, sr)}
+
+
+def build_mix(timeline: dict, sample_rate: int = 48000, ambiance: dict[str, str] | None = None) -> np.ndarray:
+    """Mix stéréo float32 (n, 2), avant normalisation, de toute la timeline."""
+    st = build_stems(timeline, sample_rate, ambiance)
+    return st["ambiance"] + (st["voice"] + st["sfx"] + st["music"])[:, None]
 
 
 def mix_audio(timeline: dict, out_wav: Path, sample_rate: int = 48000) -> None:
@@ -268,9 +385,7 @@ def mix_audio(timeline: dict, out_wav: Path, sample_rate: int = 48000) -> None:
         mix = mix / peak
     with tempfile.TemporaryDirectory(prefix="vidpipe_mix_") as tmp:
         raw = Path(tmp) / "premix.wav"
-        # Stéréo AVANT la mesure : canaux identiques à plein niveau. (Laisser ffmpeg faire
-        # l'upmix avec -ac 2 appliquerait la loi de panoramique −3 dB après la mesure.)
-        sf.write(raw, np.stack([mix, mix], axis=1), sample_rate, subtype="FLOAT")
+        sf.write(raw, mix, sample_rate, subtype="FLOAT")      # déjà stéréo : la mesure porte sur le mix réel
         m = normalize_loudness(raw, out_wav, sample_rate)
     _LOG.info("Mix : %.2f LUFS mesurés avant normalisation (TP %.2f dBTP)",
               float(m["input_i"]), float(m["input_tp"]))
