@@ -1,0 +1,97 @@
+# La chenille qui fond et se souvient. Sources vérifiées le 2026-12-17 : Blackiston et al. 2008 (PLoS ONE) :
+# des papillons de nuit évitent une odeur apprise (chocs légers) quand ils étaient chenilles.
+version: 1
+meta: { title: "Elle fond vivante… et elle s'en souvient", format: story, fps: 24, target_duration: 63, captions: { words_per_screen: 3 }, music: { id: mystere, volume_db: -22, duck: true } }
+cast:
+  - { id: sprite, character: sprite, mark: stump }
+  - { id: ellie, character: ellie, mark: right }
+  - { id: rex, character: rex, mark: left }
+set: foret_soir
+shots:
+  - id: s01
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    overlay: { text: "ELLE FOND VIVANTE", style: hook }
+    pad_before: 0.05
+    lines: [ { actor: ellie, emotion: surprised, look: camera, gesture: fear, text: "Cet animal se transforme en soupe. Vivant.", emphasis: ["en soupe"] } ]
+  - id: s02
+    present: [rex, ellie]
+    transition: whip
+    camera: { shot_type: two_shot, target: [rex, ellie], move: push_in }
+    lines: [ { actor: rex, emotion: angry, look: ellie, gesture: shrug, text: "Beurk ! Mais qui ferait un truc pareil ?" } ]
+  - id: s03
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in }
+    lines: [ { actor: sprite, emotion: sly, look: rex, gesture: up, text: "La chenille. Quand elle s'enferme pour devenir papillon.", emphasis: ["La chenille"] } ]
+  - id: s04
+    present: [rex]
+    camera: { shot_type: medium, target: rex, move: static }
+    lines: [ { actor: rex, emotion: proud, look: camera, gesture: hips, text: "Facile. Il lui pousse des ailes, et voilà." } ]
+  - id: s05
+    present: [sprite]
+    camera: { shot_type: extreme_closeup, target: sprite, move: push_in }
+    pad_before: 0.3
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: think, text: "Non. D'abord, presque tout son corps se défait. Il devient liquide.", emphasis: ["devient liquide"] } ]
+  - id: s05b
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: push_in }
+    lines: [ { actor: rex, emotion: surprised, look: sprite, gesture: open, text: "Attends. Il ne reste plus rien de la chenille ?" } ]
+  - id: s05c
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: static }
+    lines: [ { actor: sprite, emotion: sly, look: camera, gesture: up, text: "Si. Des petits groupes de cellules, qui attendaient ce moment depuis le début.", emphasis: ["depuis le début"] } ]
+  - id: s06
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: push_in }
+    lines: [ { actor: rex, emotion: scared, look: sprite, gesture: fear, text: "Liquide… comme un smoothie ?!" } ]
+  - id: s07
+    present: [ellie]
+    camera: { shot_type: medium, target: ellie, move: orbit_left }
+    lines: [ { actor: ellie, emotion: excited, look: rex, gesture: big, text: "Et avec ce smoothie, elle fabrique des ailes, des antennes, et un nouveau corps !", emphasis: ["un nouveau corps"] } ]
+  - id: s08
+    camera: { shot_type: wide, target: [rex, ellie, sprite], move: push_in }
+    react: { ellie: surprised }
+    lines: [ { actor: rex, emotion: neutral, look: ellie, gesture: think, text: "Donc le papillon, c'est quelqu'un d'autre ?", emphasis: ["quelqu'un d'autre"] } ]
+  - id: s09
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: orbit_right }
+    sfx: [ { id: ding, at: 0.6 } ]
+    lines: [ { actor: sprite, emotion: happy, look: rex, gesture: point, text: "Excellente question. Des chercheurs ont voulu savoir." } ]
+  - id: s10
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    lines: [ { actor: ellie, emotion: neutral, look: camera, gesture: give, text: "Ils ont appris à des chenilles à détester une odeur. Puis ils ont attendu.", emphasis: ["détester une odeur"] } ]
+  - id: s11
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: push_in }
+    lines: [ { actor: rex, emotion: surprised, look: ellie, gesture: open, text: "Et alors ?!" } ]
+  - id: s12
+    present: [sprite]
+    camera: { shot_type: extreme_closeup, target: sprite, move: push_in }
+    pad_before: 0.5
+    sfx: [ { id: ding, at: 1.2 } ]
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Devenues papillons, elles la fuyaient encore. Elles s'en souvenaient.", emphasis: ["s'en souvenaient"] } ]
+  - id: s13
+    present: [rex, ellie]
+    camera: { shot_type: two_shot, target: [rex, ellie], move: push_in }
+    lines:
+      - { actor: ellie, emotion: excited, look: camera, gesture: big, text: "Tu fonds, tu renais… et tu gardes tes souvenirs !", emphasis: ["tes souvenirs"] }
+      - { actor: rex, emotion: sad, look: ellie, gesture: chest, text: "C'est la chose la plus belle et la plus dégoûtante du monde." }
+  - id: s13b
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: static }
+    lines: [ { actor: rex, emotion: proud, look: camera, gesture: hips, text: "Moi, si je fondais, j'oublierais même mon prénom." } ]
+  - id: s13c
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: static }
+    lines: [ { actor: ellie, emotion: sly, look: camera, gesture: think, text: "Ça, tu le fais déjà." } ]
+  - id: s14
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in }
+    lines: [ { actor: sprite, emotion: sly, look: rex, gesture: think, text: "Au fait, Rex. Tu te rappelles la chenille que tu as embêtée hier ?" } ]
+  - id: s15
+    present: [rex]
+    camera: { shot_type: extreme_closeup, target: rex, move: push_in }
+    pad_before: 0.4
+    pad_after: 0.6
+    lines: [ { actor: rex, emotion: scared, look: camera, gesture: fear, text: "Elle… elle a des ailes, maintenant ?", emphasis: ["des ailes"] } ]

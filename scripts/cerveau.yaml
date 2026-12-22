@@ -1,0 +1,97 @@
+# Ton cerveau te cache des choses. Sources vérifiées le 2026-12-17 : nez filtré et tache aveugle comblée par le cerveau
+# (Live Science, ScienceABC) ; suppression saccadique : on ne voit pas ses propres yeux bouger dans un miroir
+# (Erdmann et Dodge, 1898). Ne pas donner de « minutes d'aveuglement par jour » : les chiffres divergent trop.
+version: 1
+meta: { title: "Tu vois ton nez en ce moment même", format: story, fps: 24, target_duration: 66, captions: { words_per_screen: 3 }, music: { id: mystere, volume_db: -22, duck: true } }
+cast:
+  - { id: sprite, character: sprite, mark: stump }
+  - { id: rex, character: rex, mark: left }
+  - { id: ellie, character: ellie, mark: right }
+set: foret_nuit
+shots:
+  - id: s01
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in }
+    overlay: { text: "TU VOIS TON NEZ", style: hook }
+    pad_before: 0.05
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: point, text: "Tu vois ton nez. Là, maintenant. Vérifie.", emphasis: ["ton nez"] } ]
+  - id: s02
+    transition: whip
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: push_in }
+    pad_before: 0.4
+    lines: [ { actor: rex, emotion: surprised, look: camera, gesture: fear, text: "Oh non. Il est là. Il est énorme !", emphasis: ["énorme"] } ]
+  - id: s03
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in, side: left }
+    lines: [ { actor: sprite, emotion: sly, look: rex, gesture: think, text: "Il a toujours été là. C'est ton cerveau qui l'efface.", emphasis: ["l'efface"] } ]
+  - id: s04
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    lines: [ { actor: ellie, emotion: excited, look: camera, gesture: give, text: "Il trie ! Tout ce qui ne sert à rien, il te le cache.", emphasis: ["il te le cache"] } ]
+  - id: s05
+    present: [rex]
+    camera: { shot_type: medium, target: rex, move: static }
+    lines: [ { actor: rex, emotion: scared, look: sprite, gesture: shrug, text: "Il me cache autre chose ?" } ]
+  - id: s06
+    present: [sprite]
+    camera: { shot_type: extreme_closeup, target: sprite, move: push_in }
+    pad_before: 0.5
+    sfx: [ { id: ding, at: 0.5 } ]
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Un trou. Dans chacun de tes yeux.", emphasis: ["Un trou"] } ]
+  - id: s07
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: static }
+    lines: [ { actor: ellie, emotion: neutral, look: camera, gesture: point, text: "Le point aveugle. Là où le nerf sort de l'œil, tu ne vois rien du tout.", emphasis: ["point aveugle"] } ]
+  - id: s08
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: push_in }
+    lines: [ { actor: rex, emotion: proud, look: ellie, gesture: hips, text: "N'importe quoi. Je ne vois aucun trou." } ]
+  - id: s08b
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: static }
+    lines: [ { actor: ellie, emotion: sly, look: camera, gesture: think, text: "C'est exactement ce que dirait quelqu'un qui a un trou.", emphasis: ["qui a un trou"] } ]
+  - id: s09
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: orbit_left }
+    lines: [ { actor: sprite, emotion: sly, look: camera, gesture: big, text: "Évidemment. Ton cerveau le rebouche… en inventant.", emphasis: ["en inventant"] } ]
+  - id: s10
+    present: [rex]
+    camera: { shot_type: extreme_closeup, target: rex, move: push_in }
+    lines: [ { actor: rex, emotion: scared, look: camera, gesture: fear, text: "Il invente ?!", emphasis: ["invente"] } ]
+  - id: s11
+    camera: { shot_type: wide, target: [rex, ellie, sprite], move: push_in }
+    react: { ellie: surprised }
+    lines: [ { actor: sprite, emotion: neutral, gesture: big, text: "Et chaque fois que tes yeux bougent, il coupe l'image.", emphasis: ["il coupe l'image"] } ]
+  - id: s12
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    lines: [ { actor: ellie, emotion: excited, look: camera, gesture: up, text: "Teste devant un miroir. Regarde un œil, puis l'autre. Tu ne les verras jamais bouger !", emphasis: ["jamais bouger"] } ]
+  - id: s12b
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: push_in }
+    lines: [ { actor: rex, emotion: scared, look: camera, gesture: fear, text: "J'ai essayé. C'est vrai. Maintenant, j'ai peur de mon reflet.", emphasis: ["mon reflet"] } ]
+  - id: s13
+    present: [rex, ellie]
+    camera: { shot_type: two_shot, target: [rex, ellie], move: push_in }
+    lines:
+      - { actor: rex, emotion: sad, look: ellie, gesture: chest, text: "Donc je regarde un film, monté par mon cerveau." }
+      - { actor: ellie, emotion: sly, look: rex, gesture: think, text: "Dans ton cas, un tout petit studio.", emphasis: ["tout petit studio"] }
+  - id: s14
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in }
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: think, text: "Une dernière chose. Ta langue… elle touche quoi, là ?", emphasis: ["Ta langue"] } ]
+  - id: s15
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: static }
+    lines: [ { actor: rex, emotion: angry, look: sprite, gesture: fists, text: "Arrête ! Je ne sais plus où la mettre !" } ]
+  - id: s16
+    present: [sprite]
+    camera: { shot_type: extreme_closeup, target: sprite, move: push_in }
+    pad_before: 0.4
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Et toi, tu respires en le faisant exprès, maintenant. De rien.", emphasis: ["tu respires"] } ]
+  - id: s17
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: pull_out }
+    pad_after: 0.6
+    lines: [ { actor: rex, emotion: scared, look: camera, gesture: fear, text: "Je revois mon nez. Au secours, je revois mon nez !", emphasis: ["mon nez"] } ]

@@ -1,0 +1,93 @@
+# L'escargot aux milliers de dents. Sources vérifiées le 2026-12-17 : radula, de ~1 000 à plus de 12 000 dents renouvelées
+# en continu (BBC Science Focus, NPR) ; patelle : matière naturelle la plus résistante connue (Barber, Univ. Portsmouth, 2015) ;
+# escargot du désert réveillé après 4 ans collé au British Museum (Popular Science Monthly, 1894) ;
+# œil qui repousse en un mois environ chez l'escargot-pomme doré (UC Davis, Nature Communications).
+version: 1
+meta: { title: "Cet escargot a des milliers de dents", format: story, fps: 24, target_duration: 66, captions: { words_per_screen: 3 }, music: { id: joyeux, volume_db: -24, duck: true } }
+cast:
+  - { id: snail, character: snail, mark: stump }
+  - { id: phil, character: phil, mark: left }
+  - { id: ellie, character: ellie, mark: right }
+set: foret_aube
+shots:
+  - id: s01
+    present: [snail]
+    camera: { shot_type: closeup, target: snail, move: push_in }
+    overlay: { text: "MILLIERS DE DENTS", style: hook }
+    pad_before: 0.05
+    lines: [ { actor: snail, emotion: angry, look: camera, text: "Vas-y, approche ton doigt. J'ai des milliers de dents.", emphasis: ["des milliers de dents"] } ]
+  - id: s02
+    transition: whip
+    present: [phil]
+    camera: { shot_type: closeup, target: phil, move: push_in }
+    lines: [ { actor: phil, emotion: surprised, look: camera, gesture: fear, text: "Un escargot… avec des dents ?!" } ]
+  - id: s03
+    present: [snail]
+    camera: { shot_type: extreme_closeup, target: snail, move: push_in }
+    sfx: [ { id: ding, at: 0.4 } ]
+    lines: [ { actor: snail, emotion: neutral, look: camera, text: "Sur ma langue. Des rangées entières, minuscules, comme une râpe.", emphasis: ["Sur ma langue"] } ]
+  - id: s04
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: static }
+    lines: [ { actor: ellie, emotion: excited, look: camera, gesture: give, text: "C'est vrai ! Et quand elles s'usent, d'autres poussent derrière.", emphasis: ["d'autres poussent"] } ]
+  - id: s05
+    present: [phil]
+    camera: { shot_type: medium, target: phil, move: push_in }
+    lines: [ { actor: phil, emotion: sad, look: ellie, gesture: shrug, text: "Moi, j'ai deux caries. Je suis jaloux d'un escargot." } ]
+  - id: s05b
+    present: [phil]
+    camera: { shot_type: closeup, target: phil, move: static }
+    lines: [ { actor: phil, emotion: scared, look: snail, gesture: fear, text: "Rassure-moi… tu es végétarien ?" } ]
+  - id: s05c
+    present: [snail]
+    camera: { shot_type: extreme_closeup, target: snail, move: push_in }
+    pad_before: 0.5
+    lines: [ { actor: snail, emotion: neutral, look: camera, text: "Presque toujours.", emphasis: ["Presque"] } ]
+  - id: s06
+    present: [snail]
+    camera: { shot_type: closeup, target: snail, move: orbit_left }
+    lines: [ { actor: snail, emotion: neutral, look: camera, text: "Et mon cousin des mers, la patelle, a des dents plus solides que la soie d'araignée.", emphasis: ["plus solides"] } ]
+  - id: s07
+    camera: { shot_type: wide, target: [phil, ellie, snail], move: pull_out }
+    react: { ellie: surprised }
+    lines: [ { actor: phil, emotion: proud, look: snail, gesture: hips, text: "Oui, mais tu es lent. Et tu dors tout le temps." } ]
+  - id: s08
+    present: [snail]
+    camera: { shot_type: closeup, target: snail, move: push_in }
+    pad_before: 0.4
+    lines: [ { actor: snail, emotion: neutral, look: camera, text: "Justement. Un jour, un musée a collé un escargot du désert sur un carton. Il avait l'air mort.", emphasis: ["l'air mort"] } ]
+  - id: s09
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    lines: [ { actor: ellie, emotion: scared, look: camera, gesture: fear, text: "Quatre ans plus tard, on l'a mis dans l'eau tiède…", emphasis: ["Quatre ans"] } ]
+  - id: s10
+    present: [snail]
+    camera: { shot_type: extreme_closeup, target: snail, move: push_in }
+    pad_before: 0.4
+    sfx: [ { id: pop, at: line:0 } ]
+    lines: [ { actor: snail, emotion: happy, look: camera, text: "Et il s'est réveillé.", emphasis: ["réveillé"] } ]
+  - id: s11
+    present: [phil]
+    camera: { shot_type: closeup, target: phil, move: static }
+    lines: [ { actor: phil, emotion: surprised, look: ellie, gesture: open, text: "Quatre ans sans manger ?! Moi, au bout de quatre heures, je pleure." } ]
+  - id: s12
+    present: [phil, ellie]
+    camera: { shot_type: two_shot, target: [phil, ellie], move: push_in }
+    lines:
+      - { actor: ellie, emotion: happy, look: phil, gesture: up, text: "Et chez certains, si l'œil est coupé, il repousse. En un mois environ !", emphasis: ["il repousse"] }
+      - { actor: phil, emotion: excited, look: ellie, gesture: big, text: "Mais c'est un super-héros !", emphasis: ["super-héros"] }
+  - id: s13
+    present: [snail]
+    camera: { shot_type: closeup, target: snail, move: push_in }
+    pad_before: 0.5
+    lines: [ { actor: snail, emotion: angry, look: camera, text: "Un super-héros que tu manges, Phil. Avec du beurre à l'ail.", emphasis: ["que tu manges"] } ]
+  - id: s14
+    present: [phil]
+    camera: { shot_type: extreme_closeup, target: phil, move: push_in }
+    pad_before: 0.5
+    lines: [ { actor: phil, emotion: scared, look: camera, gesture: fear, text: "Ellie… il avance vers moi.", emphasis: ["vers moi"] } ]
+  - id: s15
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: static }
+    pad_after: 0.7
+    lines: [ { actor: ellie, emotion: sly, look: camera, gesture: think, text: "Cours, Phil. Il te reste environ trois jours.", emphasis: ["trois jours"] } ]

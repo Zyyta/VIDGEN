@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+out/
+A_PUBLIER/
+*.blend1
+*.log
+tools/blender/
+tools/rhubarb/
+tools/qwen/.venv/
+tools/qwen/models/
+assets/studio/
+assets/nature/
+assets/sets/*.blend
+assets/voices/*.onnx

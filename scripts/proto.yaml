@@ -1,0 +1,42 @@
+# Prototype du week-end : un personnage face caméra, décor fixe, 3 répliques.
+version: 1
+meta:
+  title: "Les pieuvres ont trois cœurs"
+  format: fact
+  language: fr
+  fps: 30
+  resolution: [1080, 1920]
+  music: { id: joyeux, volume_db: -20, duck: true }
+  captions: { style: tiktok_bold, words_per_screen: 3 }
+
+cast:
+  - { id: bob, character: bob, mark: center }
+
+set: studio_pastel
+
+shots:
+  - id: s1
+    camera: { shot_type: closeup, target: bob, move: push_in }
+    overlay: { text: "3 CŒURS ?!", style: hook }
+    sfx: [ { id: whoosh, at: start } ]
+    actions: [ { actor: bob, anim: surprised, at: start } ]
+    lines:
+      - { actor: bob, emotion: excited,
+          text: "Tu savais que les pieuvres ont 3 cœurs ?",
+          emphasis: ["3 cœurs"] }
+
+  - id: s2
+    camera: { shot_type: medium, target: bob, move: orbit_left }
+    lines:
+      - { actor: bob, emotion: neutral,
+          text: "Deux cœurs envoient le sang vers les branchies, et le troisième le pousse dans tout le corps." }
+
+  - id: s3
+    camera: { shot_type: closeup, target: bob, move: pull_out }
+    sfx: [ { id: ding, at: line:0 } ]
+    actions: [ { actor: bob, anim: celebrate, at: line:0 } ]
+    pad_after: 0.6
+    lines:
+      - { actor: bob, emotion: happy,
+          text: "Et en plus, leur sang est bleu !",
+          emphasis: ["bleu"] }

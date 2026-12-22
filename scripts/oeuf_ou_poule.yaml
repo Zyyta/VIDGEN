@@ -1,0 +1,125 @@
+# L'œuf ou la poule ? Faits vérifiés le 2026-12-17 :
+#  - plus vieux œufs de dinosaures confirmés : 195-192 Ma (Stein et al., Scientific Reports, 2019)
+#  - plus anciens os de poule domestique : 1650-1250 av. J.-C., Thaïlande (Peters et al., PNAS, 2022)
+#  - « la première poule » est une simplification assumée (évolution graduelle), dite dans le texte.
+version: 1
+meta:
+  title: "L'œuf ou la poule : la vraie réponse"
+  format: story
+  language: fr
+  target_duration: 65
+  fps: 30
+  resolution: [1080, 1920]
+  music: { id: joyeux, volume_db: -20, duck: true }
+  captions: { style: tiktok_bold, words_per_screen: 3 }
+cast:
+  - { id: coco, character: coco, mark: left }
+  - { id: poulette, character: poulette, mark: right }
+  - { id: dino, character: dino, mark: back }
+set: ferme
+shots:
+  - id: s01
+    present: [coco]
+    camera: { shot_type: closeup, target: coco, move: push_in }
+    overlay: { text: "L'ŒUF OU LA POULE ?!", style: hook }
+    sfx: [ { id: pop, at: start } ]
+    lines:
+      - { actor: coco, emotion: proud, text: "L'œuf ou la poule ? C'est moi, l'œuf, qui suis arrivé en premier !", emphasis: ["en premier"] }
+  - id: s02
+    present: [coco, poulette]
+    camera: { shot_type: two_shot, target: [coco, poulette], move: static }
+    sfx: [ { id: whoosh, at: start } ]
+    actions:
+      - { actor: poulette, anim: drop, at: start }
+      - { actor: coco, anim: surprised, at: 0.35, look_at: poulette }
+    pad_before: 0.7
+    lines:
+      - { actor: poulette, emotion: angry, text: "Pardon ?! Et qui t'a pondu, gros malin ?", emphasis: ["pondu"] }
+  - id: s03
+    present: [coco, poulette]
+    camera: { shot_type: closeup, target: coco, move: push_in }
+    lines:
+      - { actor: coco, emotion: surprised, text: "Euh… c'est une très bonne question." }
+  - id: s04
+    present: [coco, poulette]
+    camera: { shot_type: medium, target: poulette, move: orbit_right, angle: low }
+    actions: [ { actor: poulette, anim: celebrate, at: 1.2 } ]
+    lines:
+      - { actor: poulette, emotion: proud, text: "Sans poule, pas d'œuf. J'ai gagné, merci, au revoir !", emphasis: ["J'ai gagné"] }
+  - id: s05
+    transition: whip
+    camera: { shot_type: wide, target: [coco, poulette, dino], move: push_in }
+    sfx: [ { id: whoosh, at: start } ]
+    actions:
+      - { actor: dino, anim: drop, at: start }
+      - { actor: coco, anim: surprised, at: 0.3 }
+      - { actor: poulette, anim: surprised, at: 0.35 }
+    pad_before: 0.8
+    lines:
+      - { actor: dino, emotion: happy, text: "Pas si vite ! J'ai un tout petit détail à ajouter." }
+  - id: s06
+    set: prehistoire
+    transition: fade
+    present: [dino]
+    camera: { shot_type: medium, target: dino, move: push_in }
+    overlay: { text: "Il y a très, très longtemps…", style: label }
+    actions: [ { actor: dino, anim: wave, at: start } ]
+    pad_before: 0.4
+    lines:
+      - { actor: dino, emotion: proud, text: "Nous, les dinosaures, on pondait déjà des œufs il y a 190 millions d'années !", emphasis: ["190 millions"] }
+  - id: s07
+    set: prehistoire
+    present: [coco, dino]
+    camera: { shot_type: closeup, target: coco, move: static }
+    lines:
+      - { actor: coco, emotion: excited, text: "190 millions ! Et la poule, elle date de quand ?" }
+  - id: s08
+    set: prehistoire
+    present: [coco, dino]
+    camera: { shot_type: closeup, target: dino, move: push_in }
+    sfx: [ { id: ding, at: 1.6 } ]
+    lines:
+      - { actor: dino, emotion: happy, text: "La poule domestique ? Environ 3 500 ans. Un bébé !", emphasis: ["3 500 ans"] }
+  - id: s09
+    transition: whip
+    camera: { shot_type: closeup, target: poulette, move: shake }
+    lines:
+      - { actor: poulette, emotion: angry, text: "Un bébé ?! Non mais je rêve !" }
+  - id: s10
+    camera: { shot_type: medium, target: coco, move: orbit_left }
+    lines:
+      - { actor: coco, emotion: neutral, text: "D'accord, mais le tout premier œuf de poule, il vient d'où ?", emphasis: ["œuf de poule"] }
+  - id: s11
+    camera: { shot_type: closeup, target: dino, move: pan_right }
+    lines:
+      - { actor: dino, emotion: neutral, text: "L'évolution avance à tout petits pas. Pour simplifier : un jour, une presque poule a pondu un œuf.", emphasis: ["presque poule"] }
+  - id: s12
+    camera: { shot_type: extreme_closeup, target: dino, move: push_in }
+    sfx: [ { id: ding, at: 2.0 } ]
+    lines:
+      - { actor: dino, emotion: excited, text: "Et dedans, avec une minuscule différence : la toute première poule !", emphasis: ["toute première poule"] }
+  - id: s13
+    camera: { shot_type: two_shot, target: [coco, poulette], move: push_in }
+    sfx: [ { id: pop, at: start } ]
+    actions: [ { actor: coco, anim: celebrate, at: start } ]
+    lines:
+      - { actor: coco, emotion: happy, text: "Donc l'œuf était là avant la poule. J'ai gagné !", emphasis: ["avant la poule"] }
+  - id: s14
+    camera: { shot_type: medium, target: dino, move: static }
+    lines:
+      - { actor: dino, emotion: proud, text: "Et le plus beau : les oiseaux descendent des dinosaures. Bonjour, ma petite-fille !", emphasis: ["descendent des dinosaures"] }
+  - id: s15
+    camera: { shot_type: extreme_closeup, target: poulette, move: push_in }
+    sfx: [ { id: ding, at: line:0 } ]
+    actions: [ { actor: poulette, anim: surprised, at: line:0 } ]
+    pad_before: 0.5
+    pad_after: 0.5
+    lines:
+      - { actor: poulette, emotion: surprised, text: "Papi ?!" }
+  - id: s16
+    camera: { shot_type: wide, target: [coco, poulette, dino], move: pull_out }
+    overlay: { text: "ÉQUIPE ŒUF OU POULE ?", style: hook }
+    actions: [ { actor: coco, anim: jump, at: start } ]
+    pad_after: 0.7
+    lines:
+      - { actor: coco, emotion: happy, text: "Et toi, tu étais équipe œuf ou équipe poule ? Dis-le en commentaire !" }

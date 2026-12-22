@@ -1,0 +1,94 @@
+# La banane est une baie, pas la fraise. Sources vérifiées le 2026-12-17 : McGill, Live Science, ScienceABC (définition botanique).
+version: 1
+meta: { title: "On t'a menti sur la fraise", format: story, fps: 24, target_duration: 63, captions: { words_per_screen: 3 }, music: { id: joyeux, volume_db: -23, duck: true } }
+cast:
+  - { id: phil, character: phil, mark: left }
+  - { id: ellie, character: ellie, mark: right }
+  - { id: sprite, character: sprite, mark: stump }
+set: foret_jour
+shots:
+  - id: s01
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    overlay: { text: "ON T'A MENTI", style: hook }
+    pad_before: 0.05
+    lines: [ { actor: ellie, emotion: angry, look: camera, gesture: point, text: "On t'a menti toute ta vie. La fraise n'est pas une baie.", emphasis: ["On t'a menti"] } ]
+  - id: s02
+    present: [phil]
+    transition: whip
+    camera: { shot_type: medium, target: phil, move: push_in }
+    lines: [ { actor: phil, emotion: surprised, look: ellie, gesture: fear, text: "Ah non ! Touche pas à mes fraises !" } ]
+  - id: s03
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in }
+    sfx: [ { id: pop, at: start } ]
+    lines: [ { actor: sprite, emotion: sly, look: phil, gesture: up, text: "Elle a raison. Par contre, la banane, oui.", emphasis: ["la banane"] } ]
+  - id: s04
+    present: [phil]
+    camera: { shot_type: closeup, target: phil, move: static }
+    pad_before: 0.4
+    lines: [ { actor: phil, emotion: surprised, look: camera, gesture: shrug, text: "La banane… est une baie ?" } ]
+  - id: s05
+    camera: { shot_type: wide, target: [phil, ellie, sprite], move: pull_out }
+    lines: [ { actor: ellie, emotion: excited, look: phil, gesture: big, text: "Pour les botanistes, oui ! Et le concombre, la citrouille et la pastèque aussi !", emphasis: ["la pastèque"] } ]
+  - id: s06
+    present: [phil]
+    camera: { shot_type: medium, target: phil, move: push_in }
+    lines: [ { actor: phil, emotion: angry, look: ellie, gesture: open, text: "Une pastèque, c'est une baie géante ?! Je refuse !", emphasis: ["baie géante"] } ]
+  - id: s06b
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    lines: [ { actor: ellie, emotion: sly, look: camera, gesture: give, text: "Et la tomate ? Une baie. L'aubergine ? Une baie. Le piment ? Une baie.", emphasis: ["Une baie"] } ]
+  - id: s06c
+    present: [phil]
+    camera: { shot_type: closeup, target: phil, move: static }
+    lines: [ { actor: phil, emotion: scared, look: ellie, gesture: fear, text: "Arrête ! Ma salade est en train de devenir une confiture !", emphasis: ["une confiture"] } ]
+  - id: s07
+    present: [sprite]
+    camera: { shot_type: medium, target: sprite, move: orbit_left }
+    lines: [ { actor: sprite, emotion: neutral, look: camera, gesture: give, text: "La règle est simple. Une baie naît d'un seul ovaire de la fleur, et elle est charnue.", emphasis: ["un seul ovaire"] } ]
+  - id: s08
+    present: [phil, ellie]
+    camera: { shot_type: two_shot, target: [phil, ellie], move: push_in }
+    lines:
+      - { actor: phil, emotion: neutral, look: ellie, gesture: think, text: "Et ma fraise, alors, c'est quoi ?" }
+      - { actor: ellie, emotion: sly, look: phil, gesture: give, text: "Un faux fruit. Tu manges le support de la fleur.", emphasis: ["Un faux fruit"] }
+  - id: s09
+    present: [phil]
+    camera: { shot_type: extreme_closeup, target: phil, move: push_in }
+    pad_before: 0.4
+    lines: [ { actor: phil, emotion: sad, look: camera, gesture: shrug, text: "Et les petits grains dessus ?" } ]
+  - id: s10
+    present: [sprite]
+    camera: { shot_type: extreme_closeup, target: sprite, move: push_in }
+    sfx: [ { id: ding, at: 0.5 } ]
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Ça, ce sont les vrais fruits. Environ 200 par fraise.", emphasis: ["les vrais fruits"] } ]
+  - id: s11
+    present: [phil]
+    camera: { shot_type: closeup, target: phil, move: static }
+    lines: [ { actor: phil, emotion: excited, look: ellie, gesture: big, text: "Attends. Donc une seule fraise, c'est 200 fruits ?", emphasis: ["200 fruits"] } ]
+  - id: s12
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    lines: [ { actor: ellie, emotion: neutral, look: phil, gesture: think, text: "Techniquement… oui." } ]
+  - id: s12b
+    present: [phil]
+    camera: { shot_type: closeup, target: phil, move: push_in }
+    lines: [ { actor: phil, emotion: surprised, look: ellie, gesture: open, text: "Et la framboise, au moins ? Elle a une tête de baie !" } ]
+  - id: s12c
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: static }
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: think, text: "Non plus. Désolé, pas désolé.", emphasis: ["Non plus"] } ]
+  - id: s13
+    present: [phil]
+    camera: { shot_type: medium, target: phil, move: push_in }
+    lines: [ { actor: phil, emotion: proud, look: camera, gesture: hips, text: "Le docteur me demande 5 fruits par jour. J'en ai mangé 4 000 !", emphasis: ["4 000"] } ]
+  - id: s14
+    camera: { shot_type: wide, target: [phil, ellie, sprite], move: pull_out }
+    react: { phil: happy }
+    lines: [ { actor: ellie, emotion: angry, look: phil, gesture: fists, text: "Phil, ça ne marche pas comme ça !" } ]
+  - id: s15
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in }
+    pad_after: 0.6
+    lines: [ { actor: sprite, emotion: sly, look: camera, gesture: point, text: "Et toi ? Tu savais, pour la banane ? Sois honnête, en commentaire.", emphasis: ["Sois honnête"] } ]

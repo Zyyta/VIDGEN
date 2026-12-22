@@ -1,0 +1,133 @@
+version: 1
+meta:
+  title: "Pourquoi les flamants roses sont roses"
+  format: fact
+  language: fr
+  target_duration: 65
+  fps: 30
+  resolution: [1080, 1920]
+  music: { id: joyeux, volume_db: -20, duck: true }
+  captions: { style: tiktok_bold, words_per_screen: 3 }
+
+cast:
+  - { id: bob, character: bob, voice: voix_bob, mark: left }
+  - { id: lea, character: lea, voice: voix_lea, mark: right }
+
+set: studio_pastel
+
+shots:
+  - id: s1
+    camera: { shot_type: closeup, target: bob, move: push_in }
+    overlay: { text: "ILS NAISSENT GRIS ?!", style: hook }
+    sfx: [ { id: whoosh, at: start } ]
+    actions: [ { actor: bob, anim: surprised, at: start } ]
+    lines:
+      - { actor: bob, emotion: surprised,
+          text: "Les bébés flamants roses naissent tout gris ! Alors, d'où vient leur rose ?",
+          emphasis: ["tout gris"] }
+
+  - id: s2
+    camera: { shot_type: medium, target: lea, move: static }
+    actions: [ { actor: lea, anim: talk, at: line:0, look_at: bob } ]
+    lines:
+      - { actor: lea, emotion: happy,
+          text: "Facile : de leur assiette ! Un flamant devient rose grâce à ce qu'il mange.",
+          emphasis: ["ce qu'il mange"] }
+
+  - id: s3
+    camera: { shot_type: two_shot, target: [bob, lea], move: orbit_right }
+    sfx: [ { id: pop, at: line:0 } ]
+    actions: [ { actor: bob, anim: surprised, at: line:0, look_at: lea } ]
+    lines:
+      - { actor: bob, emotion: excited,
+          text: "Attends… ils mangent des bonbons à la fraise ?" }
+
+  - id: s4
+    camera: { shot_type: closeup, target: lea, move: push_in }
+    actions: [ { actor: lea, anim: talk, at: line:0 } ]
+    lines:
+      - { actor: lea, emotion: neutral,
+          text: "Non ! Des algues et de minuscules crevettes, qui vivent dans des lacs très salés.",
+          emphasis: ["minuscules crevettes"] }
+
+  - id: s5
+    camera: { shot_type: wide, target: [bob, lea], move: pan_right }
+    overlay: { text: "LA TÊTE À L'ENVERS", style: label }
+    actions: [ { actor: lea, anim: point, at: line:0 } ]
+    lines:
+      - { actor: lea, emotion: happy,
+          text: "Ils filtrent l'eau avec leur bec, la tête à l'envers !",
+          emphasis: ["la tête à l'envers"] }
+
+  - id: s6
+    camera: { shot_type: closeup, target: lea, move: push_in }
+    overlay: { text: "CAROTÉNOÏDES", style: label }
+    sfx: [ { id: ding, at: line:0 } ]
+    actions: [ { actor: lea, anim: talk, at: line:0 } ]
+    lines:
+      - { actor: lea, emotion: excited,
+          text: "Ces aliments sont pleins de pigments : les caroténoïdes. La même famille que dans les carottes !",
+          emphasis: ["les caroténoïdes", "les carottes"] }
+
+  - id: s7
+    camera: { shot_type: medium, target: bob, move: static, angle: low }
+    actions: [ { actor: bob, anim: celebrate, at: line:0 } ]
+    lines:
+      - { actor: bob, emotion: excited, text: "Comme les carottes ? Trop fort !" }
+
+  - id: s8
+    camera: { shot_type: two_shot, target: [bob, lea], move: pull_out }
+    actions: [ { actor: lea, anim: point, at: line:0, look_at: bob } ]
+    lines:
+      - { actor: lea, emotion: neutral,
+          text: "Leur corps transforme ces pigments et les dépose dans leurs plumes, leurs pattes et leur bec.",
+          emphasis: ["leurs plumes"] }
+
+  - id: s9
+    camera: { shot_type: closeup, target: bob, move: shake }
+    actions: [ { actor: bob, anim: surprised, at: start } ]
+    lines:
+      - { actor: bob, emotion: surprised, text: "Donc sans ça, ils deviennent tout pâles ?" }
+
+  - id: s10
+    camera: { shot_type: medium, target: lea, move: orbit_left }
+    actions: [ { actor: lea, anim: talk, at: line:0 } ]
+    lines:
+      - { actor: lea, emotion: happy,
+          text: "Exactement ! Dans les zoos, on ajoute ces pigments à leur nourriture pour qu'ils restent bien roses.",
+          emphasis: ["Dans les zoos"] }
+
+  - id: s11
+    camera: { shot_type: closeup, target: lea, move: push_in, angle: high }
+    actions: [ { actor: lea, anim: talk, at: line:0 } ]
+    lines:
+      - { actor: lea, emotion: neutral,
+          text: "Et quand les parents nourrissent leur petit, ils lui donnent des pigments… et pâlissent un peu !",
+          emphasis: ["pâlissent un peu"] }
+
+  - id: s12
+    camera: { shot_type: wide, target: [bob, lea], move: pan_left }
+    actions: [ { actor: bob, anim: point, at: line:0, look_at: lea } ]
+    lines:
+      - { actor: bob, emotion: excited,
+          text: "Et plus un flamant est rose, plus il séduit pour trouver un partenaire !",
+          emphasis: ["plus il séduit"] }
+
+  - id: s13
+    transition: whip
+    camera: { shot_type: medium, target: lea, move: push_in }
+    sfx: [ { id: pop, at: line:0 } ]
+    actions: [ { actor: lea, anim: point, at: line:0 } ]
+    lines:
+      - { actor: lea, emotion: happy,
+          text: "Bonus : toi aussi, trop de carottes peut rendre ta peau orangée !",
+          emphasis: ["peau orangée"] }
+
+  - id: s14
+    camera: { shot_type: two_shot, target: [bob, lea], move: pull_out }
+    actions:
+      - { actor: bob, anim: celebrate, at: line:0 }
+      - { actor: lea, anim: wave, at: line:0 }
+    pad_after: 0.6
+    lines:
+      - { actor: bob, emotion: excited, text: "Abonne-toi pour d'autres secrets d'animaux !" }

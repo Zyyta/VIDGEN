@@ -1,0 +1,96 @@
+# Fourmis zombies. Sources vérifiées le 2026-12-17 : Mangold et al. 2019 (J. Exp. Biol.) : le champignon colonise les muscles
+# des mandibules, pas le cerveau ; Hughes et al. 2011 (BMC Ecology) : morsure d'une feuille près du sol ; tige sortant de la tête.
+# Fossile : feuille de 48 millions d'années (Messel) avec marques de morsure, Hughes et al. 2010, Biology Letters.
+version: 1
+meta: { title: "Le champignon qui fabrique des zombies", format: story, fps: 24, target_duration: 63, captions: { words_per_screen: 3 }, music: { id: mystere, volume_db: -22, duck: true } }
+cast:
+  - { id: sprite, character: sprite, mark: stump }
+  - { id: phil, character: phil, mark: left }
+  - { id: ellie, character: ellie, mark: right }
+set: foret_feu
+shots:
+  - id: s01
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in }
+    overlay: { text: "LES ZOMBIES EXISTENT", style: hook }
+    pad_before: 0.05
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Les zombies existent. Et il y en a peut-être sous cette feuille.", emphasis: ["zombies existent"] } ]
+  - id: s02
+    transition: whip
+    camera: { shot_type: wide, target: [phil, ellie, sprite], move: push_in }
+    react: { ellie: surprised }
+    lines: [ { actor: phil, emotion: scared, look: sprite, gesture: fear, text: "Hein ? Moi, je voulais juste des chamallows !" } ]
+  - id: s03
+    present: [sprite]
+    camera: { shot_type: medium, target: sprite, move: orbit_left }
+    lines: [ { actor: sprite, emotion: neutral, look: phil, gesture: give, text: "Ça commence par une poussière. Une spore, qui tombe sur une fourmi.", emphasis: ["Une spore"] } ]
+  - id: s04
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    lines: [ { actor: ellie, emotion: neutral, look: sprite, gesture: think, text: "Et après, elle tombe malade ?" } ]
+  - id: s05
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in }
+    pad_before: 0.4
+    lines: [ { actor: sprite, emotion: sly, look: camera, gesture: think, text: "Pire. Un champignon grandit à l'intérieur… et il prend les commandes.", emphasis: ["prend les commandes"] } ]
+  - id: s06
+    present: [phil]
+    camera: { shot_type: closeup, target: phil, move: static }
+    lines: [ { actor: phil, emotion: scared, look: sprite, gesture: fear, text: "Il contrôle son cerveau ?!" } ]
+  - id: s07
+    present: [sprite]
+    camera: { shot_type: extreme_closeup, target: sprite, move: push_in }
+    sfx: [ { id: ding, at: 0.4 } ]
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Même pas. Il laisse le cerveau tranquille. Il envahit ses muscles.", emphasis: ["ses muscles"] } ]
+  - id: s08
+    present: [phil, ellie]
+    camera: { shot_type: two_shot, target: [phil, ellie], move: push_in }
+    lines:
+      - { actor: ellie, emotion: scared, look: phil, gesture: open, text: "Donc c'est une marionnette." }
+      - { actor: phil, emotion: sad, look: ellie, gesture: shrug, text: "J'ai plus faim." }
+  - id: s09
+    present: [sprite]
+    camera: { shot_type: medium, target: sprite, move: orbit_right }
+    lines: [ { actor: sprite, emotion: neutral, look: ellie, gesture: up, text: "La fourmi quitte ses sœurs. Elle monte sur une plante… et mord une feuille.", emphasis: ["mord une feuille"] } ]
+  - id: s10
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    lines: [ { actor: ellie, emotion: surprised, look: sprite, gesture: fear, text: "Pourquoi une feuille ?" } ]
+  - id: s11
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in }
+    pad_before: 0.3
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: big, text: "Pour ne plus jamais lâcher. Ses mâchoires se bloquent. C'est l'étreinte de la mort.", emphasis: ["l'étreinte de la mort"] } ]
+  - id: s12
+    present: [phil]
+    camera: { shot_type: medium, target: phil, move: static }
+    lines: [ { actor: phil, emotion: scared, look: sprite, gesture: fear, text: "Dis-moi que c'est la fin de l'histoire…" } ]
+  - id: s13
+    present: [sprite]
+    camera: { shot_type: extreme_closeup, target: sprite, move: push_in }
+    sfx: [ { id: pop, at: 2.2 } ]
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Presque. Une tige lui sort de la tête… et libère de nouvelles spores.", emphasis: ["sort de la tête"] } ]
+  - id: s13b
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: orbit_left }
+    lines: [ { actor: sprite, emotion: neutral, look: camera, gesture: give, text: "Et ça dure depuis au moins 48 millions d'années. On a retrouvé une feuille fossile, avec les morsures.", emphasis: ["48 millions d'années"] } ]
+  - id: s13c
+    present: [phil]
+    camera: { shot_type: closeup, target: phil, move: static }
+    lines: [ { actor: phil, emotion: sad, look: camera, gesture: shrug, text: "48 millions d'années de cauchemar. Super, la soirée." } ]
+  - id: s14
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: static }
+    lines: [ { actor: ellie, emotion: scared, look: sprite, gesture: open, text: "Rassure-moi. Ça n'attaque pas les humains ?" } ]
+  - id: s15
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in }
+    lines: [ { actor: sprite, emotion: sly, look: ellie, gesture: think, text: "Non. Nous sommes bien trop chauds pour lui. Enfin… pour l'instant.", emphasis: ["pour l'instant"] } ]
+  - id: s16
+    present: [phil, ellie]
+    camera: { shot_type: two_shot, target: [phil, ellie], move: push_in }
+    pad_before: 0.3
+    pad_after: 0.5
+    lines:
+      - { actor: phil, emotion: neutral, look: camera, gesture: think, text: "C'est marrant, j'ai très envie de mordre une feuille.", emphasis: ["mordre une feuille"] }
+      - { actor: ellie, emotion: scared, look: phil, gesture: fear, text: "Phil ?!" }

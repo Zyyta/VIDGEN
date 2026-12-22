@@ -1,0 +1,209 @@
+# Catalogue d'assets : SEULS ces identifiants sont autorisés dans les scénarios.
+# Chemins relatifs à la racine du projet.
+
+characters:
+  bob:
+    description: "petit personnage bleu, curieux et enthousiaste (narrateur)"
+    kind: blob            # personnage procédural ; mettre `file: characters/x.glb` pour un modèle importé
+    file: null
+    color: [0.25, 0.55, 1.0]
+    height: 1.5
+    face: default
+    default_voice: voix_bob
+  lea:
+    description: "personnage rose, posée et maligne"
+    kind: blob
+    file: null
+    color: [1.0, 0.45, 0.65]
+    height: 1.45
+    face: default
+    default_voice: voix_lea
+  venus:
+    description: "la planète Vénus qui parle, fière et un peu vaniteuse"
+    kind: blob
+    file: null
+    color: [0.95, 0.62, 0.25]
+    height: 1.3
+    face: default
+    default_voice: voix_venus
+  coco:
+    description: "un œuf qui parle, petit et très sûr de lui"
+    kind: blob
+    file: null
+    color: [0.98, 0.88, 0.70]
+    height: 1.15
+    face: default
+    default_voice: voix_coco
+  poulette:
+    description: "une poule blanche à crête rouge, susceptible et drôle"
+    kind: blob
+    file: null
+    color: [0.97, 0.95, 0.93]
+    height: 1.45
+    accessories: [comb, beak]
+    face: default
+    default_voice: voix_poulette
+  dino:
+    description: "un grand dinosaure vert à piquants, sage et malicieux"
+    kind: blob
+    file: null
+    color: [0.36, 0.74, 0.42]
+    height: 1.95
+    accessories: [spikes, tail]
+    face: default
+    default_voice: voix_dino
+  rex:
+    description: "grand sportif frimeur, sûr de lui, trouillard dès que ça se gâte"
+    kind: studio
+    default_voice: voix_rex
+    credit: "Personnage « Rex » : © Blender Foundation | studio.blender.org (CC BY 4.0)"
+  ellie:
+    description: "jeune campeuse futée, curieuse et ironique"
+    kind: studio
+    default_voice: voix_ellie
+    credit: "Personnage « Ellie » : © Blender Foundation | studio.blender.org (CC BY 4.0)"
+  sprite:
+    description: "lutin de 20 cm à chapeau de champignon, malicieux et inquiétant"
+    kind: studio
+    default_voice: voix_lutin
+    credit: "Personnage « Sprite » : © Blender Foundation | studio.blender.org (CC BY 4.0)"
+  elder:
+    description: "vieux lutin barbu, gardien des légendes"
+    kind: studio
+    default_voice: voix_ancien
+    credit: "Personnage « Elder Sprite » : © Blender Foundation | studio.blender.org (CC BY 4.0)"
+  snail:
+    description: "vieil escargot philosophe à voix grave, susceptible et rancunier"
+    kind: studio
+    default_voice: voix_ancien
+    credit: "Personnage « Snail » : © Blender Foundation | studio.blender.org (CC BY 4.0)"
+  phil:
+    description: "campeur bon vivant, gourmand et lent à la détente"
+    kind: studio
+    default_voice: voix_phil
+    credit: "Personnage « Phil » : © Blender Foundation | studio.blender.org (CC BY 4.0)"
+
+# Voix : toutes figurent sur la liste officielle « Commercial use » de Piper (vérifié le 2026-12-17).
+# `credit` est recopié dans out/<video>/credits.txt : à coller dans la description de la vidéo.
+# fr_FR-mls-medium est volontairement absente : elle dit autre chose que le texte sur les phrases courtes.
+voices:
+  voix_bob:                 # Pierre (masculine), légèrement remontée pour un ton cartoon
+    engine: piper
+    model: assets/voices/fr_FR-upmc-medium.onnx
+    speaker: 1
+    length_scale: 0.95
+    pitch_semitones: 2
+    license: CC BY-SA 4.0
+    credit: &upmc "Voix : Piper fr_FR-upmc, données UPMC Pierre et Jessica / MaryTTS (CC BY-SA 4.0), base Hi-Fi TTS (CC BY 4.0)"
+  voix_lea:                 # Siwis (féminine, claire)
+    engine: piper
+    model: assets/voices/fr_FR-siwis-medium.onnx
+    speaker: null
+    length_scale: 1.0
+    pitch_semitones: 0
+    license: CC BY 4.0
+    credit: "Voix : Piper fr_FR-siwis, corpus SIWIS / Université d'Édimbourg (CC BY 4.0), base Hi-Fi TTS (CC BY 4.0)"
+  voix_venus:               # Jessica (féminine), plus grave et posée
+    engine: piper
+    model: assets/voices/fr_FR-upmc-medium.onnx
+    speaker: 0
+    length_scale: 1.05
+    pitch_semitones: -2
+    license: CC BY-SA 4.0
+    credit: *upmc
+  voix_coco:                # Siwis remontée : petite voix d'œuf
+    engine: piper
+    model: assets/voices/fr_FR-siwis-medium.onnx
+    speaker: null
+    length_scale: 1.05
+    pitch_semitones: 3
+    license: CC BY 4.0
+    credit: &siwis "Voix : Piper fr_FR-siwis, corpus SIWIS / Université d'Édimbourg (CC BY 4.0), base Hi-Fi TTS (CC BY 4.0)"
+  voix_poulette:            # Jessica au naturel
+    engine: piper
+    model: assets/voices/fr_FR-upmc-medium.onnx
+    speaker: 0
+    length_scale: 1.0
+    pitch_semitones: 1
+    license: CC BY-SA 4.0
+    credit: *upmc
+  voix_dino:                # Pierre, plus grave
+    engine: piper
+    model: assets/voices/fr_FR-upmc-medium.onnx
+    speaker: 1
+    length_scale: 1.0
+    pitch_semitones: -3
+    license: CC BY-SA 4.0
+    credit: *upmc
+  voix_rex: { engine: qwen, ref: rex, license: Apache 2.0 }
+  voix_ellie: { engine: qwen, ref: ellie, license: Apache 2.0 }
+  voix_lutin: { engine: qwen, ref: sprite, license: Apache 2.0 }
+  voix_ancien: { engine: qwen, ref: elder, license: Apache 2.0 }
+  voix_phil: { engine: qwen, ref: phil, license: Apache 2.0 }
+
+sets:
+  studio_pastel:
+    file: null
+    background: [0.99, 0.86, 0.74]
+    marks: [left, center, right, front]
+  space_studio:
+    file: null
+    background: [0.16, 0.12, 0.32]
+    marks: [left, center, right, front]
+  ferme:                    # ciel bleu, herbe, collines, barrière, nuages
+    file: null
+    background: [0.55, 0.83, 0.98]
+    props: farm
+    marks: [left, center, right, front, back]
+  prehistoire:              # volcan, palmiers, sable, ciel orangé
+    file: null
+    background: [1.0, 0.78, 0.55]
+    props: prehistory
+    marks: [left, center, right, front, back]
+  foret_jour:                # forêt en relief, moteur film
+    file: assets/sets/foret_jour.blend
+    background: [0.2, 0.3, 0.15]
+    marks: { left: [-0.48, 0.25, sol, 14], right: [0.46, 0.15, sol, -16], center: [0.0, 0.2, sol, 0], front: [0.02, -1.05, sol, 0],
+             stump: [0.0, -0.62, sol, 0], far_left: [-0.95, 0.9, sol, 22], far_right: [0.95, 0.8, sol, -22] }
+  foret_nuit:                # forêt en relief, moteur film
+    file: assets/sets/foret_nuit.blend
+    background: [0.2, 0.3, 0.15]
+    marks: { left: [-0.48, 0.25, sol, 14], right: [0.46, 0.15, sol, -16], center: [0.0, 0.2, sol, 0], front: [0.02, -1.05, sol, 0],
+             stump: [0.0, -0.62, sol, 0], far_left: [-0.95, 0.9, sol, 22], far_right: [0.95, 0.8, sol, -22] }
+  foret_feu:                # forêt en relief, moteur film
+    file: assets/sets/foret_feu.blend
+    background: [0.2, 0.3, 0.15]
+    marks: { left: [-0.48, 0.25, sol, 14], right: [0.46, 0.15, sol, -16], center: [0.0, 0.2, sol, 0], front: [0.02, -1.05, sol, 0],
+             stump: [0.0, -0.62, sol, 0], far_left: [-0.95, 0.9, sol, 22], far_right: [0.95, 0.8, sol, -22] }
+  foret_aube:                # forêt en relief, moteur film
+    file: assets/sets/foret_aube.blend
+    background: [0.2, 0.3, 0.15]
+    marks: { left: [-0.48, 0.25, sol, 14], right: [0.46, 0.15, sol, -16], center: [0.0, 0.2, sol, 0], front: [0.02, -1.05, sol, 0],
+             stump: [0.0, -0.62, sol, 0], far_left: [-0.95, 0.9, sol, 22], far_right: [0.95, 0.8, sol, -22] }
+  foret_soir:                # forêt en relief, moteur film
+    file: assets/sets/foret_soir.blend
+    background: [0.2, 0.3, 0.15]
+    marks: { left: [-0.48, 0.25, sol, 14], right: [0.46, 0.15, sol, -16], center: [0.0, 0.2, sol, 0], front: [0.02, -1.05, sol, 0],
+             stump: [0.0, -0.62, sol, 0], far_left: [-0.95, 0.9, sol, 22], far_right: [0.95, 0.8, sol, -22] }
+
+# Animations procédurales du personnage blob (les clips UAL viendront plus tard).
+animations:
+  idle: idle
+  talk: talk
+  wave: wave
+  surprised: surprised
+  celebrate: celebrate
+  point: point
+  nod: nod            # hoche la tête
+  jump: jump
+  drop: drop          # entrée en scène : tombe du ciel et rebondit
+
+# Boucles originales composées par tools/make_music.py (aucun droit tiers).
+music:
+  joyeux:  { file: assets/music/joyeux.wav,  description: "entraînant, léger", license: original }
+  mystere: { file: assets/music/mystere.wav, description: "lent, intrigant",   license: original }
+
+sfx:
+  whoosh: assets/sfx/whoosh.wav
+  pop: assets/sfx/pop.wav
+  ding: assets/sfx/ding.wav

@@ -1,0 +1,102 @@
+# « Ne touche jamais à ce champignon » — forêt de Malheur (Oregon).
+# Faits vérifiés le 2026-12-17 : Armillaria ostoyae, 965 ha, surtout souterrain, mycélium bioluminescent (Guinness) ;
+# tue les arbres par les racines (US Forest Service) ; âge estimé entre 2 400 et 8 650 ans → « plus de 2 000 ans » ;
+# champignons plus proches des animaux que des plantes (opisthocontes).
+# Ne pas dire « plus grand être vivant » : un herbier marin australien pourrait être plus étendu.
+version: 1
+meta: { title: "Ne touche jamais à ce champignon", format: story, fps: 24, target_duration: 64, music: { id: mystere, volume_db: -23, duck: true }, captions: { words_per_screen: 3 } }
+cast:
+  - { id: rex, character: rex, mark: left }
+  - { id: ellie, character: ellie, mark: right }
+  - { id: sprite, character: sprite, mark: stump }
+set: foret_jour
+shots:
+  - id: s01
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: push_in }
+    overlay: { text: "NE TOUCHE PAS À ÇA", style: hook }
+    pad_before: 0.05
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: up, text: "Si tu touches ce champignon, il va le sentir.", emphasis: ["le sentir"] } ]
+  - id: s02
+    transition: whip
+    present: [rex, ellie]
+    camera: { shot_type: medium, target: rex, move: push_in, angle: low }
+    lines: [ { actor: rex, emotion: proud, look: ellie, gesture: hips, text: "C'est qu'un champignon ! Regarde, je vais shooter dedans." } ]
+  - id: s03
+    camera: { shot_type: closeup, target: sprite, move: push_in, side: left }
+    sfx: [ { id: ding, at: 1.4 } ]
+    lines: [ { actor: sprite, emotion: sly, look: rex, gesture: up, text: "Non. Ça, c'est juste le bout de son doigt.", emphasis: ["son doigt"] } ]
+  - id: s04
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: push_in }
+    pad_before: 0.35
+    lines: [ { actor: rex, emotion: surprised, look: camera, gesture: fear, text: "Le doigt… de qui ?" } ]
+  - id: s05
+    camera: { shot_type: wide, target: [rex, ellie, sprite], move: pull_out }
+    react: { ellie: surprised }
+    lines: [ { actor: sprite, emotion: happy, gesture: big, text: "Baisse les yeux. Tu marches dessus depuis ce matin.", emphasis: ["depuis ce matin"] } ]
+  - id: s06
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    lines: [ { actor: ellie, emotion: excited, look: camera, gesture: open, text: "Attends… c'est lui ? Le plus grand champignon connu au monde ?", emphasis: ["plus grand champignon"] } ]
+  - id: s07
+    camera: { shot_type: medium, target: sprite, move: orbit_left }
+    lines: [ { actor: sprite, emotion: proud, look: camera, gesture: big, text: "Un seul être, caché sous la terre. Plus grand que 1 000 terrains de foot !", emphasis: ["1 000 terrains de foot"] } ]
+  - id: s08
+    present: [rex, ellie]
+    camera: { shot_type: two_shot, target: [rex, ellie], move: push_in }
+    lines:
+      - { actor: rex, emotion: neutral, look: ellie, gesture: shrug, text: "Pff. Ça reste une plante." }
+      - { actor: ellie, emotion: sly, look: rex, gesture: point, text: "Même pas ! Il est plus proche de toi que de cet arbre.", emphasis: ["plus proche de toi"] }
+  - id: s09
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: static }
+    sfx: [ { id: pop, at: line:0 } ]
+    lines: [ { actor: rex, emotion: angry, look: ellie, gesture: chest, text: "Pardon ? Moi, le cousin d'un champignon ?", emphasis: ["cousin"] } ]
+  - id: s10
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: static }
+    lines: [ { actor: ellie, emotion: happy, look: camera, gesture: think, text: "Ça explique beaucoup de choses." } ]
+  - id: s11
+    present: [rex]
+    camera: { shot_type: medium, target: rex, move: orbit_right }
+    lines: [ { actor: rex, emotion: neutral, gesture: down, text: "Et il mange quoi, mon cousin ?" } ]
+  - id: s12
+    present: [sprite]
+    camera: { shot_type: extreme_closeup, target: sprite, move: push_in }
+    pad_before: 0.5
+    lines: [ { actor: sprite, emotion: evil, look: camera, gesture: think, text: "Des arbres. Encore vivants.", emphasis: ["Encore vivants"] } ]
+  - id: s12b
+    present: [ellie]
+    camera: { shot_type: closeup, target: ellie, move: push_in }
+    lines: [ { actor: ellie, emotion: scared, look: sprite, gesture: fear, text: "Il les attrape par les racines… et il les vide de l'intérieur ?", emphasis: ["par les racines"] } ]
+  - id: s12c
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: static, side: right }
+    lines: [ { actor: sprite, emotion: sly, look: ellie, gesture: give, text: "Très, très lentement. Il a tout son temps.", emphasis: ["tout son temps"] } ]
+  - id: s13
+    set: foret_nuit
+    transition: fade
+    camera: { shot_type: wide, target: [rex, ellie, sprite], move: push_in }
+    overlay: { text: "Cette nuit-là…", style: label }
+    react: { ellie: surprised, rex: scared }
+    pad_before: 0.6
+    lines: [ { actor: sprite, emotion: neutral, gesture: big, text: "Il est là depuis plus de 2 000 ans. Et dans le noir, ses filaments brillent.", emphasis: ["2 000 ans", "brillent"] } ]
+  - id: s14
+    set: foret_nuit
+    present: [rex]
+    camera: { shot_type: closeup, target: rex, move: push_in }
+    lines: [ { actor: rex, emotion: scared, look: camera, gesture: fear, text: "Pardon, monsieur le champignon. Je ne shooterai plus jamais." } ]
+  - id: s15
+    set: foret_nuit
+    present: [sprite]
+    camera: { shot_type: closeup, target: sprite, move: static }
+    pad_after: 0.5
+    lines: [ { actor: sprite, emotion: sly, look: camera, gesture: up, text: "C'est bien. Il t'a entendu.", emphasis: ["Il t'a entendu"] } ]
+  - id: s16
+    set: foret_nuit
+    present: [rex]
+    camera: { shot_type: extreme_closeup, target: rex, move: push_in }
+    pad_before: 0.4
+    pad_after: 0.6
+    lines: [ { actor: rex, emotion: scared, look: camera, gesture: fear, text: "Ellie… quelque chose me tient le pied.", emphasis: ["me tient le pied"] } ]

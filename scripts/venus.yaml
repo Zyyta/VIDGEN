@@ -1,0 +1,64 @@
+# Exemple du rapport (§4.3) : environ 30 s, deux personnages dont un objet qui parle.
+version: 1
+meta:
+  title: "Sur Vénus, un jour dure plus qu'un an"
+  format: fact
+  language: fr
+  target_duration: 30
+  fps: 30
+  resolution: [1080, 1920]
+  music: { id: mystere, volume_db: -20, duck: true }
+  captions: { style: tiktok_bold, words_per_screen: 3 }
+
+cast:
+  - { id: lea,   character: lea,   mark: left }
+  - { id: venus, character: venus, mark: right }
+
+set: space_studio
+
+shots:
+  - id: s1
+    camera: { shot_type: closeup, target: lea, move: push_in }
+    overlay: { text: "1 JOUR > 1 AN ?!", style: hook }
+    sfx: [ { id: whoosh, at: start } ]
+    actions: [ { actor: lea, anim: surprised, at: start } ]
+    lines:
+      - { actor: lea, emotion: excited,
+          text: "Sur Vénus, une journée dure plus longtemps qu'une année entière." }
+
+  - id: s2
+    camera: { shot_type: two_shot, target: [lea, venus], move: pull_out }
+    actions: [ { actor: lea, anim: point, at: line:0, look_at: venus } ]
+    lines:
+      - { actor: lea, emotion: neutral,
+          text: "Vénus fait le tour du Soleil en 225 jours terrestres.",
+          emphasis: ["225 jours"] }
+
+  - id: s3
+    camera: { shot_type: closeup, target: venus, move: orbit_left }
+    lines:
+      - { actor: venus, emotion: proud,
+          text: "Mais moi, je tourne sur moi-même super lentement : 243 jours pour un seul tour !",
+          emphasis: ["243 jours"] }
+
+  - id: s4
+    transition: whip
+    camera: { shot_type: medium, target: lea, move: static, angle: low }
+    actions: [ { actor: lea, anim: surprised, at: start } ]
+    lines:
+      - { actor: lea, emotion: surprised, text: "Donc ton jour est plus long que ton année ?" }
+
+  - id: s5
+    camera: { shot_type: closeup, target: venus, move: push_in }
+    sfx: [ { id: ding, at: line:0 } ]
+    lines:
+      - { actor: venus, emotion: happy,
+          text: "Exactement. Et je tourne à l'envers : chez moi, le Soleil se lève à l'ouest !",
+          emphasis: ["à l'envers"] }
+
+  - id: s6
+    camera: { shot_type: two_shot, target: [lea, venus], move: pull_out }
+    actions: [ { actor: lea, anim: celebrate, at: line:0 } ]
+    pad_after: 0.6
+    lines:
+      - { actor: lea, emotion: happy, text: "Abonne-toi pour d'autres secrets de l'espace !" }

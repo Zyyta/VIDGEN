@@ -1,0 +1,818 @@
+{
+ "video_id": "blender_test",
+ "fps": 30,
+ "resolution": [
+  1080,
+  1920
+ ],
+ "duration": 10.0,
+ "total_frames": 300,
+ "set": {
+  "id": "studio_pastel",
+  "file": null,
+  "background": [
+   0.98,
+   0.85,
+   0.75
+  ],
+  "marks": [
+   "left",
+   "center",
+   "right"
+  ]
+ },
+ "cast": [
+  {
+   "id": "bob",
+   "character": "bob",
+   "mark": "left",
+   "spec": {
+    "file": null,
+    "kind": "blob",
+    "color": [
+     0.3,
+     0.6,
+     1.0
+    ],
+    "face": "default",
+    "height": 1.6
+   }
+  },
+  {
+   "id": "venus",
+   "character": "venus",
+   "mark": "right",
+   "spec": {
+    "file": null,
+    "kind": "blob",
+    "color": [
+     1.0,
+     0.62,
+     0.25
+    ],
+    "face": "default",
+    "height": 1.45
+   }
+  }
+ ],
+ "music": {
+  "id": "chill",
+  "file": "assets/music/chill.ogg",
+  "volume_db": -20,
+  "duck": true
+ },
+ "captions": {
+  "style": "tiktok_bold",
+  "words_per_screen": 3
+ },
+ "shots": [
+  {
+   "id": "s1",
+   "index": 0,
+   "start": 0.0,
+   "end": 4.0,
+   "start_frame": 1,
+   "end_frame": 120,
+   "camera": {
+    "shot_type": "closeup",
+    "target": [
+     "bob"
+    ],
+    "move": "push_in",
+    "angle": "eye"
+   },
+   "transition": "cut",
+   "overlay": {
+    "text": "1 JOUR > 1 AN ?!",
+    "style": "hook"
+   },
+   "actions": [
+    {
+     "actor": "bob",
+     "anim": "surprised",
+     "time": 0.2,
+     "frame": 7,
+     "look_at": null
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh",
+     "file": "assets/sfx/whoosh.wav",
+     "time": 0.0
+    }
+   ],
+   "line_indices": [
+    0
+   ]
+  },
+  {
+   "id": "s2",
+   "index": 1,
+   "start": 4.0,
+   "end": 6.4,
+   "start_frame": 121,
+   "end_frame": 192,
+   "camera": {
+    "shot_type": "medium",
+    "target": [
+     "venus"
+    ],
+    "move": "orbit_left",
+    "angle": "low"
+   },
+   "transition": "cut",
+   "overlay": null,
+   "actions": [
+    {
+     "actor": "venus",
+     "anim": "wave",
+     "time": 4.1,
+     "frame": 124,
+     "look_at": null
+    }
+   ],
+   "sfx": [],
+   "line_indices": [
+    1
+   ]
+  },
+  {
+   "id": "s3",
+   "index": 2,
+   "start": 6.4,
+   "end": 10.0,
+   "start_frame": 193,
+   "end_frame": 300,
+   "camera": {
+    "shot_type": "two_shot",
+    "target": [
+     "bob",
+     "venus"
+    ],
+    "move": "pull_out",
+    "angle": "high"
+   },
+   "transition": "cut",
+   "overlay": null,
+   "actions": [
+    {
+     "actor": "bob",
+     "anim": "point",
+     "time": 6.5,
+     "frame": 196,
+     "look_at": null
+    },
+    {
+     "actor": "venus",
+     "anim": "surprised",
+     "time": 8.25,
+     "frame": 249,
+     "look_at": null
+    },
+    {
+     "actor": "bob",
+     "anim": "celebrate",
+     "time": 9.0,
+     "frame": 271,
+     "look_at": null
+    },
+    {
+     "actor": "bob",
+     "anim": "moonwalk",
+     "time": 9.2,
+     "frame": 277,
+     "look_at": null
+    }
+   ],
+   "sfx": [],
+   "line_indices": [
+    2,
+    3
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "index": 0,
+   "shot": "s1",
+   "actor": "bob",
+   "text": "Sur Vénus, 1 jour dure plus longtemps qu'1 an !",
+   "say": "Sur Vénus, un jour dure plus longtemps qu'un an !",
+   "emotion": "excited",
+   "emphasis": [],
+   "wav": "out/test/t.wav",
+   "start": 0.3,
+   "end": 3.86,
+   "duration": 3.56,
+   "start_frame": 10,
+   "end_frame": 117,
+   "mouth_cues": [
+    {
+     "start": 0.0,
+     "end": 0.15,
+     "value": "X"
+    },
+    {
+     "start": 0.15,
+     "end": 0.21,
+     "value": "B"
+    },
+    {
+     "start": 0.21,
+     "end": 0.27,
+     "value": "G"
+    },
+    {
+     "start": 0.27,
+     "end": 0.41,
+     "value": "F"
+    },
+    {
+     "start": 0.41,
+     "end": 0.48,
+     "value": "G"
+    },
+    {
+     "start": 0.48,
+     "end": 1.04,
+     "value": "B"
+    },
+    {
+     "start": 1.04,
+     "end": 1.17,
+     "value": "X"
+    },
+    {
+     "start": 1.17,
+     "end": 1.29,
+     "value": "B"
+    },
+    {
+     "start": 1.29,
+     "end": 1.5,
+     "value": "F"
+    },
+    {
+     "start": 1.5,
+     "end": 1.58,
+     "value": "A"
+    },
+    {
+     "start": 1.58,
+     "end": 1.65,
+     "value": "C"
+    },
+    {
+     "start": 1.65,
+     "end": 1.71,
+     "value": "B"
+    },
+    {
+     "start": 1.71,
+     "end": 1.85,
+     "value": "F"
+    },
+    {
+     "start": 1.85,
+     "end": 2.04,
+     "value": "A"
+    },
+    {
+     "start": 2.04,
+     "end": 2.12,
+     "value": "C"
+    },
+    {
+     "start": 2.12,
+     "end": 2.19,
+     "value": "E"
+    },
+    {
+     "start": 2.19,
+     "end": 2.26,
+     "value": "F"
+    },
+    {
+     "start": 2.26,
+     "end": 2.33,
+     "value": "B"
+    },
+    {
+     "start": 2.33,
+     "end": 2.4,
+     "value": "E"
+    },
+    {
+     "start": 2.4,
+     "end": 2.61,
+     "value": "B"
+    },
+    {
+     "start": 2.61,
+     "end": 2.75,
+     "value": "C"
+    },
+    {
+     "start": 2.75,
+     "end": 2.89,
+     "value": "B"
+    },
+    {
+     "start": 2.89,
+     "end": 2.96,
+     "value": "C"
+    },
+    {
+     "start": 2.96,
+     "end": 3.08,
+     "value": "A"
+    },
+    {
+     "start": 3.08,
+     "end": 3.14,
+     "value": "B"
+    },
+    {
+     "start": 3.14,
+     "end": 3.48,
+     "value": "C"
+    },
+    {
+     "start": 3.48,
+     "end": 3.56,
+     "value": "X"
+    }
+   ],
+   "words": [
+    {
+     "text": "Sur",
+     "start": 0.1,
+     "end": 0.4
+    },
+    {
+     "text": "Vénus,",
+     "start": 0.44,
+     "end": 0.74
+    },
+    {
+     "text": "1",
+     "start": 0.77,
+     "end": 1.07
+    },
+    {
+     "text": "jour",
+     "start": 1.11,
+     "end": 1.41
+    },
+    {
+     "text": "dure",
+     "start": 1.44,
+     "end": 1.75
+    },
+    {
+     "text": "plus",
+     "start": 1.78,
+     "end": 2.08
+    },
+    {
+     "text": "longtemps",
+     "start": 2.12,
+     "end": 2.42
+    },
+    {
+     "text": "qu'1",
+     "start": 2.45,
+     "end": 2.75
+    },
+    {
+     "text": "an",
+     "start": 2.79,
+     "end": 3.09
+    },
+    {
+     "text": "!",
+     "start": 3.12,
+     "end": 3.43
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "shot": "s2",
+   "actor": "venus",
+   "text": "Hé ! C'est de moi que tu parles ?",
+   "say": "Hé ! C'est de moi que tu parles ?",
+   "emotion": "neutral",
+   "emphasis": [],
+   "wav": "out/test/t.wav",
+   "start": 4.1,
+   "end": 6.2,
+   "duration": 2.1,
+   "start_frame": 124,
+   "end_frame": 187,
+   "mouth_cues": [
+    {
+     "start": 0.0,
+     "end": 0.03,
+     "value": "G"
+    },
+    {
+     "start": 0.03,
+     "end": 0.59,
+     "value": "B"
+    },
+    {
+     "start": 0.59,
+     "end": 0.72,
+     "value": "X"
+    },
+    {
+     "start": 0.72,
+     "end": 0.84,
+     "value": "B"
+    },
+    {
+     "start": 0.84,
+     "end": 1.05,
+     "value": "F"
+    },
+    {
+     "start": 1.05,
+     "end": 1.13,
+     "value": "A"
+    },
+    {
+     "start": 1.13,
+     "end": 1.2,
+     "value": "C"
+    },
+    {
+     "start": 1.2,
+     "end": 1.26,
+     "value": "B"
+    },
+    {
+     "start": 1.26,
+     "end": 1.4,
+     "value": "F"
+    },
+    {
+     "start": 1.4,
+     "end": 1.59,
+     "value": "A"
+    },
+    {
+     "start": 1.59,
+     "end": 1.67,
+     "value": "C"
+    },
+    {
+     "start": 1.67,
+     "end": 1.74,
+     "value": "E"
+    },
+    {
+     "start": 1.74,
+     "end": 1.81,
+     "value": "F"
+    },
+    {
+     "start": 1.81,
+     "end": 1.88,
+     "value": "B"
+    },
+    {
+     "start": 1.88,
+     "end": 1.95,
+     "value": "E"
+    },
+    {
+     "start": 1.95,
+     "end": 2.02,
+     "value": "B"
+    },
+    {
+     "start": 2.02,
+     "end": 2.1,
+     "value": "X"
+    }
+   ],
+   "words": [
+    {
+     "text": "Hé",
+     "start": 0.1,
+     "end": 0.29
+    },
+    {
+     "text": "!",
+     "start": 0.31,
+     "end": 0.5
+    },
+    {
+     "text": "C'est",
+     "start": 0.52,
+     "end": 0.71
+    },
+    {
+     "text": "de",
+     "start": 0.73,
+     "end": 0.92
+    },
+    {
+     "text": "moi",
+     "start": 0.94,
+     "end": 1.13
+    },
+    {
+     "text": "que",
+     "start": 1.16,
+     "end": 1.35
+    },
+    {
+     "text": "tu",
+     "start": 1.37,
+     "end": 1.56
+    },
+    {
+     "text": "parles",
+     "start": 1.58,
+     "end": 1.77
+    },
+    {
+     "text": "?",
+     "start": 1.79,
+     "end": 1.98
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "shot": "s3",
+   "actor": "bob",
+   "text": "Oui : 243 jours pour tourner sur toi-même !",
+   "say": "Oui : deux cent quarante-trois jours pour tourner sur toi-même !",
+   "emotion": "happy",
+   "emphasis": [],
+   "wav": "out/test/t.wav",
+   "start": 6.45,
+   "end": 8.05,
+   "duration": 1.6,
+   "start_frame": 195,
+   "end_frame": 243,
+   "mouth_cues": [
+    {
+     "start": 0.0,
+     "end": 0.02,
+     "value": "X"
+    },
+    {
+     "start": 0.02,
+     "end": 0.14,
+     "value": "B"
+    },
+    {
+     "start": 0.14,
+     "end": 0.35,
+     "value": "F"
+    },
+    {
+     "start": 0.35,
+     "end": 0.43,
+     "value": "A"
+    },
+    {
+     "start": 0.43,
+     "end": 0.5,
+     "value": "C"
+    },
+    {
+     "start": 0.5,
+     "end": 0.56,
+     "value": "B"
+    },
+    {
+     "start": 0.56,
+     "end": 0.7,
+     "value": "F"
+    },
+    {
+     "start": 0.7,
+     "end": 0.89,
+     "value": "A"
+    },
+    {
+     "start": 0.89,
+     "end": 0.97,
+     "value": "C"
+    },
+    {
+     "start": 0.97,
+     "end": 1.04,
+     "value": "E"
+    },
+    {
+     "start": 1.04,
+     "end": 1.11,
+     "value": "F"
+    },
+    {
+     "start": 1.11,
+     "end": 1.18,
+     "value": "B"
+    },
+    {
+     "start": 1.18,
+     "end": 1.25,
+     "value": "E"
+    },
+    {
+     "start": 1.25,
+     "end": 1.46,
+     "value": "B"
+    },
+    {
+     "start": 1.46,
+     "end": 1.52,
+     "value": "C"
+    },
+    {
+     "start": 1.52,
+     "end": 1.6,
+     "value": "X"
+    }
+   ],
+   "words": [
+    {
+     "text": "Oui",
+     "start": 0.1,
+     "end": 0.24
+    },
+    {
+     "text": ":",
+     "start": 0.26,
+     "end": 0.4
+    },
+    {
+     "text": "243",
+     "start": 0.41,
+     "end": 0.55
+    },
+    {
+     "text": "jours",
+     "start": 0.57,
+     "end": 0.71
+    },
+    {
+     "text": "pour",
+     "start": 0.72,
+     "end": 0.86
+    },
+    {
+     "text": "tourner",
+     "start": 0.88,
+     "end": 1.02
+    },
+    {
+     "text": "sur",
+     "start": 1.03,
+     "end": 1.17
+    },
+    {
+     "text": "toi-même",
+     "start": 1.19,
+     "end": 1.33
+    },
+    {
+     "text": "!",
+     "start": 1.34,
+     "end": 1.48
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "shot": "s3",
+   "actor": "venus",
+   "text": "Quoi ?! Je suis si lente ?",
+   "say": "Quoi ?! Je suis si lente ?",
+   "emotion": "surprised",
+   "emphasis": [],
+   "wav": "out/test/t.wav",
+   "start": 8.25,
+   "end": 9.7,
+   "duration": 1.45,
+   "start_frame": 249,
+   "end_frame": 292,
+   "mouth_cues": [
+    {
+     "start": 0.0,
+     "end": 0.09,
+     "value": "A"
+    },
+    {
+     "start": 0.09,
+     "end": 0.17,
+     "value": "C"
+    },
+    {
+     "start": 0.17,
+     "end": 0.24,
+     "value": "E"
+    },
+    {
+     "start": 0.24,
+     "end": 0.31,
+     "value": "F"
+    },
+    {
+     "start": 0.31,
+     "end": 0.38,
+     "value": "B"
+    },
+    {
+     "start": 0.38,
+     "end": 0.45,
+     "value": "E"
+    },
+    {
+     "start": 0.45,
+     "end": 0.66,
+     "value": "B"
+    },
+    {
+     "start": 0.66,
+     "end": 0.8,
+     "value": "C"
+    },
+    {
+     "start": 0.8,
+     "end": 0.94,
+     "value": "B"
+    },
+    {
+     "start": 0.94,
+     "end": 1.01,
+     "value": "C"
+    },
+    {
+     "start": 1.01,
+     "end": 1.13,
+     "value": "A"
+    },
+    {
+     "start": 1.13,
+     "end": 1.19,
+     "value": "B"
+    },
+    {
+     "start": 1.19,
+     "end": 1.37,
+     "value": "C"
+    },
+    {
+     "start": 1.37,
+     "end": 1.45,
+     "value": "X"
+    }
+   ],
+   "words": [
+    {
+     "text": "Quoi",
+     "start": 0.1,
+     "end": 0.26
+    },
+    {
+     "text": "?!",
+     "start": 0.28,
+     "end": 0.44
+    },
+    {
+     "text": "Je",
+     "start": 0.46,
+     "end": 0.62
+    },
+    {
+     "text": "suis",
+     "start": 0.64,
+     "end": 0.8
+    },
+    {
+     "text": "si",
+     "start": 0.81,
+     "end": 0.98
+    },
+    {
+     "text": "lente",
+     "start": 0.99,
+     "end": 1.15
+    },
+    {
+     "text": "?",
+     "start": 1.17,
+     "end": 1.33
+    }
+   ]
+  }
+ ]
+}

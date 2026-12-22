@@ -1,0 +1,31 @@
+# Leçons apprises, vidéo par vidéo
+
+## Avant la vidéo 1 (essais)
+- Expressions : les poses Blender Studio contiennent des canaux de regard (`parents_MSTR-TGT-Eyes`) → yeux blancs. Canaux filtrés.
+- Regard : yeux limités à ±11°, c'est la tête qui tourne, jamais à plus de 40° de la caméra.
+- Lutin : bouche figée grande ouverte avec l'émotion « evil » → interpolation entre bouche fermée et ouverte selon le son.
+- Gestes : jamais deux fois le même geste de suite ; un nouveau geste toutes les 1,1 à 1,8 s de parole.
+- Plan large avec le lutin : caméra basse, grand-angle, lutin au premier plan (sinon il est minuscule).
+- Cadrage : visage au tiers haut, buste libre pour les sous-titres.
+- Vitesse : personnages absents vraiment désactivés (pas d'images clés sur `hide_render`), ombre du soleil seule,
+  3 échantillons à 125 % puis réduction : de 19 s à environ 1,9 s par image.
+- Durée : viser plus de 60 s dès l'écriture (TikTok exige plus d'une minute) ; compter 17 à 19 répliques.
+
+## Après la vidéo 1 (« Ne touche jamais à ce champignon »)
+- Plans à deux : le bras de Rex traversait Ellie → bras côté partenaire gardé près du corps ; cadre coupé à la taille (avant : en pied, visages trop petits).
+- Plan moyen sur un petit personnage : la souche prenait la moitié de l'image → cadrage resserré.
+- 60,3 s : juste au-dessus du minimum → viser 65 à 70 s.
+
+## Après la vidéo 2 (« Cet escargot a des milliers de dents »)
+- Répliques de plus de 3,3 s : un seul cadre fatigue → recadrage sec à mi-réplique.
+- Sous-titres agrandis de 18 % (92 → 109 px).
+- L'escargot ne cligne pas des yeux : la commande de paupière bloque Blender, ne pas y toucher.
+- Accroche sur deux lignes : elle couvrait les yeux → 18 caractères au maximum, une seule ligne.
+- Garder les images jusqu'à la validation : corriger un sous-titre ne doit pas obliger à refaire le rendu.
+
+## Pendant la vidéo 3 (« Le champignon qui fabrique des zombies »)
+- Feu de camp : les flammes pleines et trop fortes devenaient des découpes blanches → flammes douces en dégradé, intensité basse.
+- Petits personnages à grosse tête : « réfléchir » et « doigt levé » faisaient passer les doigts dans la bouche → gestes à part (`G_TINY`).
+- Sourire méchant du lutin : mâchoire plus mobile, sinon il semble ne pas parler.
+- Regarder la bouche en gros plan avant le rendu complet : ces défauts ne se voient pas sur une petite planche.
+- Un seul Blender à la fois : des images de contrôle pendant un rendu ont saturé la mémoire et arrêté la file.
