@@ -76,3 +76,16 @@ def test_captions_do_not_spill_into_next_shot():
                     {"shot": "b", "start": 1.65, "words": [{"text": "Non ?", "start": 0, "end": 0.4}]}]}
     ends = [l.split(",")[2] for l in build_ass(tl).splitlines() if l.startswith("Dialogue")]
     assert ends[0] <= "0:00:01.50"
+
+
+def test_word_before_a_pause_keeps_its_time():
+    """« Raté. (pause) C'est un bout… » : whisper donnait 0,04 s à « Raté. » et étirait « C'est » sur la pause."""
+    from vidpipe.words import silences, snap_to_silences
+    w = [{"text": "Raté.", "start": 0.0, "end": .04}, {"text": "C'est", "start": .04, "end": 1.6}, {"text": "un", "start": 1.6, "end": 1.74}]
+    got = snap_to_silences(w, [(.4, 1.26)])
+    assert (got[0]["end"], got[1]["start"], got[2]) == (.4, 1.26, w[2]) and w[0]["end"] == .04
+    good = [{"text": "Non.", "start": 0.0, "end": .42}, {"text": "Si", "start": 1.2, "end": 1.6}]
+    assert snap_to_silences(good, [(.4, 1.26)]) == good
+    import numpy as np
+    x = np.concatenate([np.full(6400, .3), np.zeros(12800), np.full(8000, .3)]).astype("float32")
+    assert silences(x) == [(.4, 1.2)]

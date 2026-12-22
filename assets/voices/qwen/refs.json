@@ -23,5 +23,21 @@
  "elder_happy": "Ha, ha ! Mais c'est génial, ça ! Franchement, je n'aurais jamais cru voir un truc pareil un jour !",
  "elder_scared": "Attends… tu as entendu ? Il y a quelque chose derrière nous. Ne bouge plus, je t'en supplie.",
  "elder_angry": "Non mais tu plaisantes ? C'est absolument hors de question ! Tu m'entends ? Jamais de la vie !",
- "elder_surprised": "Quoi ? Mais non ! C'est pas possible ! Tu es en train de me dire que c'est vrai depuis le début ?"
+ "elder_surprised": "Quoi ? Mais non ! C'est pas possible ! Tu es en train de me dire que c'est vrai depuis le début ?",
+ "inspecteur_neutral": "Écoute-moi bien, parce que je ne vais pas le répéter. Ce que tu vois là, ce n'est que le début de l'histoire.",
+ "inspecteur_angry": "Non mais tu plaisantes ? C'est absolument hors de question ! Tu m'entends ? Jamais de la vie !",
+ "inspecteur_sly": "Tiens, tiens, tiens… Comme c'est intéressant. Et tu pensais vraiment que je n'allais rien remarquer ?",
+ "inspecteur_scared": "Euh… moi ? Non, non, pas du tout. Je ne vois absolument pas de quoi vous voulez parler.",
+ "inspecteur_sad": "Bon… d'accord. C'est vrai. Je ne l'ai jamais dit à personne, et ça me pèse depuis des années.",
+ "inspecteur_proud": "Parfaitement ! Et je vais même vous dire une chose : personne, ici, ne le sait mieux que moi !",
+ "fraise_neutral": "Écoute-moi bien, parce que je ne vais pas le répéter. Ce que tu vois là, ce n'est que le début de l'histoire.",
+ "fraise_angry": "Non mais tu plaisantes ? C'est absolument hors de question ! Tu m'entends ? Jamais de la vie !",
+ "fraise_sly": "Tiens, tiens, tiens… Comme c'est intéressant. Et tu pensais vraiment que je n'allais rien remarquer ?",
+ "fraise_scared": "Euh… moi ? Non, non, pas du tout. Je ne vois absolument pas de quoi vous voulez parler.",
+ "fraise_surprised": "Quoi ? Mais non ! C'est pas possible ! Tu es en train de me dire que c'est vrai depuis le début ?",
+ "fraise_proud": "Parfaitement ! Et je vais même vous dire une chose : personne, ici, ne le sait mieux que moi !",
+ "tomate_neutral": "Écoute-moi bien, parce que je ne vais pas le répéter. Ce que tu vois là, ce n'est que le début de l'histoire.",
+ "tomate_angry": "Non mais tu plaisantes ? C'est absolument hors de question ! Tu m'entends ? Jamais de la vie !",
+ "tomate_sly": "Tiens, tiens, tiens… Comme c'est intéressant. Et tu pensais vraiment que je n'allais rien remarquer ?",
+ "tomate_proud": "Parfaitement ! Et je vais même vous dire une chose : personne, ici, ne le sait mieux que moi !"
 }

@@ -27,7 +27,7 @@ from .run import load_script
 from .schema import GESTURES, Script
 
 PROMPT_FILE = ROOT / "prompts" / "scenario.md"
-EXAMPLES = {"enquete": ROOT / "scripts" / "affaire_fraise.yaml", "studio": ROOT / "scripts" / "chenille.yaml"}
+EXAMPLES = {"enquete": ROOT / "scripts" / "affaire_fraise_v2.yaml", "studio": ROOT / "scripts" / "chenille.yaml"}
 UNIVERS = "enquete"                # interrogatoire ; « studio » = forêt et personnages Blender Studio
 LESSONS_FILE = ROOT / "lecons.md"
 SCRIPTS = ROOT / "scripts"

@@ -1,0 +1,12 @@
+# Textes et miniature de affaire_fraise_v2.yaml, lus par tools/publier.py
+ordre: 8
+style: 2d
+publier: false
+raison: "Premier épisode dessiné en 2D : à valider par Firas."
+titre: "La fraise te ment 🍓 Affaire n° 200"
+description: "Interrogatoire : la fraise est-elle un vrai fruit ? Et l'inspecteur Banane, que cache-t-il ? Coupable ou innocente, à toi de juger."
+hashtags: [fraise, banane, science, lesaviezvous, animation3d]
+sources:
+  - "Définition botanique de la baie (J. Jernstedt, UC Davis, dans Live Science)"
+  - "Environ 200 akènes par fraise, variable selon la variété (UC ANR)"
+miniature: { plan: s04, a: 0.55, texte: "LA FRAISE TE MENT" }

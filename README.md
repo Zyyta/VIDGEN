@@ -27,6 +27,8 @@ bash tools/nuit.sh [--refaire] video1 video2 video3         # plusieurs vidéos 
 uv run python tools/publier.py                              # remplit A_PUBLIER/
 ```
 
+- **Deux styles pour l'interrogatoire** : `--style 3d` (Blender, par défaut, environ 30 min) ou `--style 2d` (dessin animé, `vidpipe/dessin.py`, environ 2 min, sans carte graphique). Même scénario, mêmes voix, même son. `meta.style: 2d` dans un scénario fixe son style habituel ; l'option l'emporte. Les sorties 2D portent le suffixe `_2d` et ne remplacent jamais la 3D. `--live` n'existe qu'en 3D. Les objets `fleur` et `avocat` n'existent qu'en 2D. Pour publier la version dessinée : `style: 2d` dans la fiche `.publication.yaml`.
+- Ajouter un dessin : une fonction dans `PERSONNAGES` ou `OBJETS` (`vidpipe/dessin.py`) et, pour un personnage, une ligne dans `GEO` (`vidpipe/jeu.py`).
 - **Deux univers** : « interrogatoire » (à utiliser : aliments suspects, décor `commissariat`, moteur `blender/enquete.py`, tout est original donc sans crédit de personnage) et « studio » (forêt, `blender/film.py`). Un scénario reste dans un seul univers. Exemple : `scripts/affaire_fraise.yaml`.
 - **Extrait** : `--extrait 12` rend et monte les 12 premières secondes avec le son.
 - Nouveau suspect : une classe avec `corps()` dans `blender/enquete.py`, une ligne dans `KINDS`, une entrée `kind: enquete` dans le catalogue.

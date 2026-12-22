@@ -98,7 +98,11 @@ def form(c, path, base, shade=None, dx=-26, dy=-20, w=10, light=None, tone=True)
 
 
 def limb(c, P, r0, r1, base, shade, w=9):
-    S, T, _ = samples(curve(P, False))[0]; N = np.stack([-T[:, 1], T[:, 0]], 1); r = np.linspace(r0, r1, len(S))[:, None]; form(c, poly(*(S + N * r), *(S - N * r)[::-1]), base, shade, -7, -8, w, tone=False)
+    S, T, _ = samples(curve(P, False))[0]; N = np.stack([-T[:, 1], T[:, 0]], 1); r = np.linspace(r0, r1, len(S))[:, None]; A, B = S + N * r, S - N * r; b = poly(*A, *B[::-1]); c.drawPath(b, fill(base))
+    with dans(c, b): c.drawPath(moins(b, move(b, -7, -8)), fill(shade))
+    for q in (A, B):
+        q = q[np.linalg.norm(q[:, None] - S[None], axis=2).min(1) > r[:, 0] * .96]                      # dans le pli du coude, le bord se recoupe : on l'ôte
+        if len(q) > 3: ink(c, curve([tuple(v) for v in q[::max(1, len(q) // 9)]] + [tuple(q[-1])], False), w, taper=False)          # bouts ouverts : pas de trait à l'épaule
 def cap(x0, y0, x1, y1, r): d = np.array([x1 - x0, y1 - y0], float); n = np.array([-d[1], d[0]]) / np.linalg.norm(d) * r; A, B = np.array([x0, y0]), np.array([x1, y1]); return skia.Op(skia.Op(poly(A + n, B + n, B - n, A - n), oval(x0, y0, r, r), _OU), oval(x1, y1, r, r), _OU)
 @functools.lru_cache(None)
 def police(nom, taille): return skia.Font(skia.Typeface.MakeFromFile(str(ROOT / "assets/fonts" / nom)), taille)
@@ -146,7 +150,7 @@ def brow(c, x, y, l, p, cote, w=28):
 
 def mouth(c, x, y, w, h, p, fond="4A0A1C", dents=5):
     """Bouche calculée : ouverture, largeur, sourire, dents serrées, travers."""
-    F = p["F"]; op, sm, tr = p["op"], F[0], F[8]; serre = F[7] if op < .5 else 0; w = w * p["wide"] * (1 + .06 * max(0, sm)); x = x + tr * w * .16; ouvre = max(op, .30 * serre)
+    F = p["F"]; op, sm, tr = p["op"], F[0], F[8]; serre = 0 if p.get("parle") else F[7]; w = w * p["wide"] * (1 + .06 * max(0, sm)); x = x + tr * w * .16; ouvre = max(op, .30 * serre)
     cg, cd = y - sm * h * .26 + tr * 6, y - sm * h * .26 - tr * 16; m = y + sm * h * .20
     if ouvre < .07:
         ink(c, curve([(x - w, cg), (x - w * .4, m), (x + w * .4, m), (x + w, cd)], False), 13)
@@ -252,10 +256,10 @@ DECORS = {"commissariat"}
 
 def bras(c, kind, p, s, ou):
     """Dessine le bras s s'il appartient à la couche `ou` : derrière le corps, devant, ou la main posée sur la table."""
-    _, k = PERSONNAGES[kind]; g = GEO[kind]; x, y, a, forme, vx, vy = p["mains"][s]; y += p["dy"]; pose = g["table"] and y > g["table"] - 40; croise = abs(x) < g["hw"] * .8 and not pose; couche = "devant" if croise or kind == "inspecteur_banane" and not pose else "derriere"
-    if ou == couche:
+    _, k = PERSONNAGES[kind]; g = GEO[kind]; x, y, a, forme, vx, vy = p["mains"][s]; y += p["dy"]; pose = g["table"] and y > g["table"] - 40; croise = abs(x) < g["hw"] * .8 and not pose; couche = "devant" if croise or kind == "inspecteur_banane" and not pose else "derriere"; coupe = croise and kind != "inspecteur_banane"
+    if ou == couche or coupe and ou == "derriere":
         r = math.radians(p["rot"]); ex, ey = s * k["ep"][0], k["ep"][1] - k["base"]; ep = np.array([ex * math.cos(r) - ey * p["sq"] * math.sin(r) + p["dx"], ex * math.sin(r) + ey * p["sq"] * math.cos(r) + k["base"] + p["dy"]]); m = np.array([x, y]); mil = (ep + m) / 2; u = 1 if g["table"] else .4
-        coude = mil + ((s * 78 if pose else s * 40) * u, (10 if pose else 62) * u); limb(c, [ep, coude, m], *k["r"], *k["col"], 11 if k["r"][0] > 40 else 9)
+        coude = mil + ((s * 78 if pose else s * 104 if coupe else s * 40) * u, (10 if pose else 62) * u); limb(c, [coude, m] if coupe and ou == "devant" else [ep, coude, m], *k["r"], *k["col"], 11 if k["r"][0] > 40 else 9)
     if ou == ("table" if pose else couche):
         v = math.hypot(vx, vy)
         if v > 46:                                                        # traits de vitesse
@@ -314,10 +318,14 @@ def monde(c, film, sh, f):
         p = P[k]; dessin, q = PERSONNAGES[k]; g = GEO[k]; c.save(); c.translate(g["x"], g["y"])
         for s in (-1, 1): bras(c, k, p, s, "derriere")
         c.save(); c.translate(p["dx"], q["base"] + p["dy"]); c.rotate(p["rot"]); c.scale(1 / math.sqrt(p["sq"]), p["sq"]); c.translate(0, -q["base"]); dessin(c, p); c.restore()
-        for s in (-1, 1): bras(c, k, p, s, "devant")
+        if k != "inspecteur_banane": [bras(c, k, p, s, "devant") for s in (-1, 1)]
         c.restore()
     for k in here:
         if k != "temoin_tomate": un(k)
+    if "inspecteur_banane" in here:                                       # ses mains passent devant la suspecte
+        c.save(); c.translate(GEO["inspecteur_banane"]["x"], GEO["inspecteur_banane"]["y"])
+        for s in (-1, 1): bras(c, "inspecteur_banane", P["inspecteur_banane"], s, "devant")
+        c.restore()
     c.drawPicture(table())
     for k in here:
         if k == "temoin_tomate":

@@ -16,13 +16,13 @@ _E = lambda smile=.15, ba=0., bh=0., top=.72, bot=1., tilt=0., rest=0., grit=0.,
 EMO = dict(neutral=_E(), happy=_E(.95, -.05, .02, .85, .62, 0, .25), excited=_E(1., -.05, .05, 1.0, .85, 0, .45), proud=_E(.7, .10, .02, .52, .85, 0, 0, 0, .4),
            surprised=_E(-.05, -.12, .075, 1.08, 1, 0, .55), scared=_E(-.45, -.55, .05, 1.05, 1, 0, .42, 1), angry=_E(-.65, .62, -.03, .62, .85, .22, .18, .6),
            sad=_E(-.85, -.60, .01, .55, .95, -.20, .0), sly=_E(.65, .32, 0, .50, .72, .12, .05, 0, .8), evil=_E(.95, .55, .0, .55, .75, .22, .32, .8))
-SON = dict(A=(0, 1.), B=(.26, 1.02), C=(.58, .96), D=(1., .92), E=(.68, .70), F=(.34, .46), G=(.16, .92), H=(.55, .90))      # Rhubarb : ouverture, largeur
+SON = dict(A=(0, 1.), B=(.32, 1.02), C=(.66, .96), D=(1., .92), E=(.68, .70), F=(.34, .46), G=(.16, .92), H=(.55, .90))      # Rhubarb : ouverture, largeur
 SUITE = dict(neutral=("give", "open", "rest"), happy=("open", "give", "up"), excited=("big", "open", "up"), proud=("chest", "up", "give"), surprised=("fear", "open"), scared=("fear", "chest"),
              angry=("point", "fists", "down"), sad=("rest", "shrug"), sly=("up", "give", "rest"), evil=("up", "fists", "give"))
 LEAN = dict(angry=5., surprised=-5., scared=-5., proud=-3., sly=3., sad=2.)
 # place dans le monde (image de référence 1080×1920) ; hw demi-largeur, by hauteur d'épaule, table bord de table, k taille des gestes
 GEO = {"suspecte_fraise": dict(x=318, y=1030, hw=236, by=40, table=296, yeux=-62, menton=205, k=1., main=1),
-       "inspecteur_banane": dict(x=748, y=870, hw=205, by=290, table=456, yeux=-86, menton=345, k=1., main=-1),
+       "inspecteur_banane": dict(x=748, y=870, hw=205, by=290, table=456, yeux=-86, menton=345, k=1., main=-1, serre=-1),
        "temoin_tomate": dict(x=-60, y=1290, hw=118, by=10, table=None, yeux=-20, menton=78, k=.62, main=1)}
 
 
@@ -41,12 +41,13 @@ def geste(g: dict, nom: str, s: int, t: float, vise: tuple[float, float] | None)
     if nom in ("rest", "hips") or nom in ("give", "point", "up", "wave", "down", "think", "chest") and not un: return repos
     if nom == "point":
         if vise is None: return s * 60 * k, g["menton"] + 60 * k, 0, "viseur"
-        a = math.degrees(math.atan2(vise[0] - s * (hw + 10), -(vise[1] - by - 90 * k))); return s * (hw + 14 * k), by + 100 * k, a, "point"
+        a = math.degrees(math.atan2(vise[0] - s * (hw - 50 * k), -(vise[1] - by - 30 * k))); return s * (hw - 50 * k), by + 30 * k, a, "point"
     x, y, a, f = dict(open=(70, -10, 25, "open"), give=(56, 130, 62, "open"), up=(58, 10, 4, "point"), wave=(66, -40, 20 + 22 * math.sin(t * 11), "open"), fear=(34, 0, 6, "open"),
                       shrug=(74, 110, 68, "open"), fists=(36, 50, 0, "fist"), big=(76, -110, 30, "open"), down=(0, 0, 0, ""), think=(0, 0, 0, ""), chest=(0, 0, 0, ""))[nom]
     if nom == "down": return s * (hw - 40), (g["table"] or 62) - 6, -s * 176, "fist"
     if nom == "think": return s * 90 * k, g["menton"] + 70 * k, -s * 12, "fist"
-    if nom == "chest": return s * 96 * k, g["menton"] + 36 * k, -s * 62, "open"
+    if nom == "chest": return s * 96 * k, g["menton"] + 62 * k, -s * 70, "open"
+    if s == g.get("serre"): return s * min(hw + x * k, 172), by + y * k, s * a * .5, f          # côté voisin : ne pas couvrir son visage
     return s * (hw + x * k), by + y * k, s * a, f
 
 
@@ -100,5 +101,5 @@ def jouer(tl: dict) -> dict[str, dict[int, dict]]:
                     if cut: m.pose(b)
                     p0 = m.x.copy(); X = m.vers(b, dt); M[s] = (float(X[0]), float(X[1]), float(X[2]), forme, float(p0[0] - X[0]), float(p0[1] - X[1]))
                 k = f - sortie; surgit = 0. if k > 12 or kind != "temoin_tomate" or sortie == 1 else 330 * max(0, 1 - k / 6) ** 2 - 70 * math.sin(min(1, k / 12) * math.pi)
-                poses[f] = dict(em=em, F=[float(v) for v in F], rot=float(c[0]), sq=float(c[1]), dx=float(c[2]), dy=float(surgit), lag=float(lag[0]), gx=float(r[0]), gy=float(r[1]), clin=bl, op=float(op), wide=float(wide), mains=M, t=t)
+                poses[f] = dict(em=em, F=[float(v) for v in F], rot=float(c[0]), sq=float(c[1]), dx=float(c[2]), dy=float(surgit), lag=float(lag[0]), gx=float(r[0]), gy=float(r[1]), clin=bl, op=float(op), wide=float(wide), parle=bool(parle), mains=M, t=t)
     return out

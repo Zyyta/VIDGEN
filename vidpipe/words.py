@@ -315,6 +315,28 @@ def transcribe_words(wav: Path, prompt: str | None = None, model_name: str | Non
     return words
 
 
+def silences(x: np.ndarray, sr: int = 16000, min_s: float = 0.3, drop_db: float = 32.0) -> list[tuple[float, float]]:
+    """Pauses nettes (début, fin) à l'intérieur d'une réplique."""
+    h = sr // 100
+    n = len(x) // h
+    if n < 3:
+        return []
+    e = 20 * np.log10(np.sqrt(np.mean(x[:n * h].reshape(n, h) ** 2, axis=1)) + 1e-6)
+    quiet = np.concatenate([[False], e < np.percentile(e, 95) - drop_db, [False]])
+    edge = np.flatnonzero(np.diff(quiet.astype(int)))
+    return [(a / 100, b / 100) for a, b in zip(edge[::2], edge[1::2]) if (b - a) / 100 >= min_s and a > 0 and b < n]
+
+
+def snap_to_silences(words: list[dict], pauses: list[tuple[float, float]]) -> list[dict]:
+    """whisper écrase parfois le mot d'avant une pause et étire le suivant par-dessus : la frontière revient sur la pause."""
+    out = [dict(w) for w in words]
+    for a, b in pauses:
+        for w, nxt in zip(out, out[1:]):
+            if w["text"][-1:] in ".,!?…:;" and w["start"] < a and w["end"] < a - .1 and nxt["start"] < a and nxt["end"] > b:
+                w["end"], nxt["start"] = round(a, 3), round(b, 3)
+    return out
+
+
 def word_times(wav: Path, say: str, text: str) -> list[dict]:
     """``[{text, start, end}]`` pour les mots de ``text``, relatifs au début de la réplique."""
     info = sf.info(str(wav))
@@ -328,7 +350,7 @@ def word_times(wav: Path, say: str, text: str) -> list[dict]:
             return proportional_words(text, duration, say)
         # 2e passage AVEC prompt : oriente l'orthographe vers `say`, pour l'alignement seulement.
         rec = transcribe_words(Path(wav), prompt=say)
-        return align_words(rec, say, text, duration)
+        return snap_to_silences(align_words(rec, say, text, duration), silences(load_16k(Path(wav))))
     except Exception as exc:  # noqa: BLE001 — tout échec → repli
         _LOG.warning("faster-whisper indisponible (%s) : repli proportionnel", exc)
         return proportional_words(text, duration, say)

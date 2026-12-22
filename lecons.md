@@ -36,3 +36,9 @@
 - Ombres : 12 échantillons laissent du grain sur la peau claire → 24 échantillons, 2 rayons d'ombre.
 - Plan à deux : les gestes du suspect se font avec la main extérieure, sinon elle cache la bouche de l'inspecteur.
 - Tampon rouge : illisible sur un personnage rouge → fond papier crème.
+
+## Style 2D (« Affaire n° 200 », version 2)
+- Contours nets et trame de points plutôt qu'encre rugueuse : plus lisible sur téléphone.
+- Les mains de l'inspecteur passent devant la suspecte, sans couvrir son visage.
+- Un personnage effrayé serre les dents au repos, mais ouvre la bouche quand il parle.
+- Montrer l'explication vaut mieux que la dire : la fleur dont le cœur gonfle et devient la fraise.
