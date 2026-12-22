@@ -97,10 +97,11 @@ def test_current_scripts_follow_the_rules(name):
     assert G.estimate_duration(script) > 60
 
 
-def test_interrogation_script_follows_the_rules():
+@pytest.mark.parametrize("name", ["affaire_fraise", "affaire_fraise_v2"])
+def test_interrogation_script_follows_the_rules(name):
     """Estimée à 61,7 s, mais mesurée à 67,0 s avec les voix : seule la règle de durée estimée peut être signalée."""
     cat = load_catalog()
-    script, errors = load_script(ROOT / "scripts" / "affaire_fraise.yaml", cat)
+    script, errors = load_script(ROOT / "scripts" / f"{name}.yaml", cat)
     assert errors == [] and [e for e in G.film_errors(script, cat) if not e.startswith("durée estimée")] == []
 
 

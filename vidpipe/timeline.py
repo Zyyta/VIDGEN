@@ -57,9 +57,8 @@ def _ref_stamp(voice: dict) -> str | None:
     """Empreinte de l'extrait de référence d'une voix Qwen (contenu, et non date : git change les dates)."""
     if voice.get("engine") != "qwen":
         return None
-    from .tts import QWEN_EMOTION, QWEN_REFS
-    emo = voice.get("emotion", "neutral")
-    ref = QWEN_REFS / f"{voice['ref']}_{QWEN_EMOTION.get(emo, emo)}.wav"
+    from .tts import QWEN_REFS, qwen_emotion
+    ref = QWEN_REFS / f"{voice['ref']}_{qwen_emotion(voice)}.wav"
     return f"{ref.stem}:{hashlib.sha1(ref.read_bytes()).hexdigest()[:12]}" if ref.exists() else None
 
 

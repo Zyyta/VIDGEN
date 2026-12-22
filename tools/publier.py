@@ -83,15 +83,16 @@ def publier(racine: Path, vers: Path) -> tuple[list[str], list[str]]:
             avis.append(f"{v} : ignorée, {', '.join(pb)}")
             continue
         o = racine / "out" / v
-        if manque := [n for n in ("final.mp4", "credits.txt") if not (o / n).exists()]:
+        suf = "_2d" if p.get("style") == "2d" else ""       # `style: 2d` dans la fiche : publie la version dessinée
+        if manque := [n for n in (f"final{suf}.mp4", "credits.txt") if not (o / n).exists()]:
             avis.append(f"{v} : ignorée, il manque {', '.join(manque)}")
             continue
         vers.mkdir(parents=True, exist_ok=True)
-        shutil.copy(o / "final.mp4", vers / f"{base}.mp4")
+        shutil.copy(o / f"final{suf}.mp4", vers / f"{base}.mp4")
         mini = vers / f"{base}_miniature.jpg"
-        if not faire(o, p.get("miniature"), mini):
-            if (o / "miniature.jpg").exists():
-                shutil.copy(o / "miniature.jpg", mini)
+        if not faire(o, {**p["miniature"], "style": p.get("style")} if p.get("miniature") else None, mini):
+            if (o / f"miniature{suf}.jpg").exists():
+                shutil.copy(o / f"miniature{suf}.jpg", mini)
                 avis.append(f"{v} : miniature composée impossible, image de la vidéo utilisée")
             else:
                 avis.append(f"{v} : aucune miniature")

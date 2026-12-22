@@ -29,10 +29,11 @@ def trouver_image(video: Path, reglage: dict) -> Path | None:
         return None
     a, b = plan["start_frame"], plan["end_frame"]
     vise = round(a + (b - a) * float(reglage.get("a", .55)))
-    exacte = video / "frames" / f"{vise:05d}.jpg"
+    suf = "_2d" if reglage.get("style") == "2d" else ""
+    exacte = video / f"frames{suf}" / f"{vise:05d}.jpg"
     if exacte.exists():
         return exacte
-    ici = [p for p in (video / "controle").glob("[0-9]*.jpg") if a <= int(p.stem) <= b]
+    ici = [p for p in (video / f"controle{suf}").glob("[0-9]*.jpg") if a <= int(p.stem) <= b]
     return min(ici, key=lambda p: abs(int(p.stem) - vise)) if ici else None
 
 

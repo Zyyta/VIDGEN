@@ -175,10 +175,19 @@ QWEN_EMOTION = {"excited": "happy", "sad": "scared", "proud": "neutral", "sly": 
 _TAKE: dict[str, int] = {}     # prochaine prise à utiliser, par réplique
 
 
+def qwen_emotion(voice: dict) -> str:
+    """Référence à utiliser : celle de l'émotion si elle est enregistrée, sinon la plus proche."""
+    emo = voice.get("emotion", "neutral")
+    for e in (emo, QWEN_EMOTION.get(emo, emo)):
+        if (QWEN_REFS / f"{voice['ref']}_{e}.wav").exists():
+            return e
+    return "neutral"
+
+
 def _qwen_request(text: str, voice: dict, take: int) -> dict:
     import hashlib
     import json
-    emo = QWEN_EMOTION.get(voice.get("emotion", "neutral"), voice.get("emotion", "neutral"))
+    emo = qwen_emotion(voice)
     ref = QWEN_REFS / f"{voice['ref']}_{emo}.wav"
     ref_text = json.loads((QWEN_REFS / "refs.json").read_text(encoding="utf-8"))[ref.stem]
     key = hashlib.sha256(json.dumps([text, ref.stem, ref.stat().st_mtime_ns, take]).encode()).hexdigest()[:16]

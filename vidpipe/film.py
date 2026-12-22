@@ -46,6 +46,10 @@ def _file_hash(p: Path) -> str:
     return _FILES[p]
 
 
+def frames_name(style: str) -> str:
+    return "frames" if style == "3d" else f"frames_{style}"
+
+
 def picture_fields(tl: dict, source: str) -> dict:
     """La timeline réduite aux champs que le moteur lit : ceux dont le nom est cité dans son code source.
     Sous-titres, titre, musique et effets n'y sont pas : les modifier garde les images."""
@@ -74,6 +78,14 @@ def picture_fields(tl: dict, source: str) -> dict:
     return top
 
 
+def fingerprint_2d(tl: dict) -> dict[str, str]:
+    from . import dessin
+    source = "".join((ROOT / "vidpipe" / n).read_text(encoding="utf-8") for n in ("dessin.py", "jeu.py"))
+    sha = lambda x: hashlib.sha1(json.dumps(x, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    return {"scenario": sha(picture_fields(tl, source)), "moteur": sha(source), "decor": sha(sorted({s["set"] for s in tl["shots"]})),
+            "personnages": sha(sorted(c["character"] for c in tl["cast"])), "objets": sha(sorted({p["id"] for s in tl["shots"] for p in s.get("props", [])})), "reglages": "2d"}
+
+
 def fingerprint(tl: dict, catalog: dict, samples: str, percent: str) -> dict[str, str]:
     own = any(catalog["sets"][s["set"]].get("engine") == "enquete" for s in tl["shots"])
     source = "".join(p.read_text(encoding="utf-8") for p in ([ENQUETE, ENQUETE.parent / "design" / "kit.py"] if own else [RENDERER]))
@@ -87,12 +99,12 @@ def fingerprint(tl: dict, catalog: dict, samples: str, percent: str) -> dict[str
             "objets": sha([_file_hash(ROOT / f) for f in props]), "reglages": sha([str(samples), str(percent)])}
 
 
-def prepare_frames(d: Path, now: dict[str, str], redo: bool = False) -> Path:
+def prepare_frames(d: Path, now: dict[str, str], redo: bool = False, name: str = "frames") -> Path:
     """Dossier d'images prêt à compléter. N'efface jamais rien : garde, renomme (``redo``) ou s'arrête."""
-    frames, old_stamp = d / "frames", d / "frames.stamp"
+    frames, old_stamp = d / name, d / f"{name}.stamp"
     n = len(list(frames.glob("[0-9]*.jpg"))) if frames.exists() else 0
     if n and redo:
-        base = f"frames_ancien_{time.strftime('%Y%m%d-%H%M%S')}"
+        base = f"{name}_ancien_{time.strftime('%Y%m%d-%H%M%S')}"
         dst = d / base
         i = 1
         while dst.exists():
@@ -164,6 +176,41 @@ def contact_sheet(files: list[Path], out: Path, w: int = 270, cols: int = 8) -> 
     m.save(out, quality=90)
 
 
+def _main_2d(a, tl: dict, cat: dict, d: Path, t0: float) -> int:
+    """Même suite que la 3D, dessinée par dessin.py ; chaque sortie porte le suffixe _2d."""
+    from . import dessin
+    from .assemble import assemble, build_ffmpeg_cmd, make_thumbnail
+    if missing := dessin.manquants(tl):
+        raise Decision(f"pas encore dessiné en 2D : {', '.join(missing)}. Utiliser --style 3d, ou ajouter le dessin dans vidpipe/dessin.py.")
+    if a.stills:
+        st = d / "controle_2d"
+        shutil.rmtree(st, ignore_errors=True)
+        pick = [int(s["start_frame"] + (s["end_frame"] - s["start_frame"]) * .55) for s in tl["shots"]]
+        dessin.rendre(tl, st, pick)
+        contact_sheet([st / f"{f:05d}.jpg" for f in pick], d / "controle_2d.jpg")
+        print(f"[controle] {d / 'controle_2d.jpg'} en {time.time() - t0:.0f} s", flush=True)
+        return 0
+    if a.extrait:
+        n = min(tl["total_frames"], round(a.extrait * tl["fps"]))
+        shutil.rmtree(d / "extrait_2d", ignore_errors=True)
+        dessin.rendre(tl, d / "extrait_2d", range(1, n + 1))
+        subprocess.run(build_ffmpeg_cmd(tl["fps"], "extrait_2d/%05d.jpg", d / "extrait_2d.mp4", "subs.ass", "../../assets/fonts", "mix.wav"), cwd=d, check=True)
+        print(f"[extrait] {d / 'extrait_2d.mp4'} en {time.time() - t0:.0f} s", flush=True)
+        return 0
+    frames = prepare_frames(d, fingerprint_2d(tl), a.refaire, frames_name("2d"))
+    dessin.rendre(tl, frames, [f for f in range(1, tl["total_frames"] + 1) if not (frames / f"{f:05d}.jpg").exists()])
+    n = len(list(frames.glob("[0-9]*.jpg")))
+    if n != tl["total_frames"]:
+        raise RuntimeError(f"{n} images sur {tl['total_frames']}")
+    assemble(d, tl["fps"], d / "final_2d.mp4", frames_pattern="frames_2d/%05d.jpg")
+    make_thumbnail(d / "final_2d.mp4", d / "miniature_2d.jpg", 1.0)
+    (d / "credits.txt").write_text(film_credits(tl, cat), encoding="utf-8")
+    if a.clean:
+        shutil.rmtree(frames)
+    print(f"[fini] {d / 'final_2d.mp4'} en {time.time() - t0:.0f} s", flush=True)
+    return 0
+
+
 def main() -> int:
     try:
         return _main()
@@ -182,6 +229,7 @@ def _main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("script", type=Path)
     ap.add_argument("--audio", action="store_true")
+    ap.add_argument("--style", choices=["2d", "3d"], help="dessin animé 2D ou rendu 3D (sinon : meta.style du scénario, puis 3d)")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--extrait", type=float, metavar="S", help="seulement les S premières secondes, montées avec le son")
     ap.add_argument("--refaire", action="store_true", help="nouveau rendu complet ; l'ancien dossier d'images est renommé")
@@ -197,6 +245,9 @@ def _main() -> int:
     if errors:
         print("Scénario invalide :", *errors, sep="\n  - ")
         return 2
+    style = a.style or script.meta.style or "3d"
+    if style == "2d" and a.live:
+        raise Decision("--live montre la fenêtre Blender : il n'existe qu'avec --style 3d")
     d = ROOT / "out" / a.script.stem
     d.mkdir(parents=True, exist_ok=True)
     from .mix import mix_audio
@@ -211,6 +262,10 @@ def _main() -> int:
     print(f"[audio] {tl['duration']:.1f} s, {tl['total_frames']} images, {time.time() - t0:.0f} s", flush=True)
     if a.audio:
         return 0
+    if style == "2d":
+        return _main_2d(a, tl, cat, d, t0)
+    if flat := sorted({p["id"] for s in tl["shots"] for p in s.get("props", []) if not p["spec"].get("file")}):
+        raise Decision(f"objets dessinés seulement en 2D : {', '.join(flat)}. Utiliser --style 2d, ou retirer ces objets.")
     if missing := sorted({p["spec"]["file"] for s in tl["shots"] for p in s.get("props", []) if not (ROOT / p["spec"]["file"]).exists()}):
         raise Decision(f"objets absents du disque : {', '.join(missing)}")
     q = ["--samples", a.samples, "--percent", a.percent]

@@ -153,6 +153,9 @@ voices:
   voix_lutin: { engine: qwen, ref: sprite, license: Apache 2.0 }
   voix_ancien: { engine: qwen, ref: elder, license: Apache 2.0 }
   voix_phil: { engine: qwen, ref: phil, license: Apache 2.0 }
+  voix_inspecteur: { engine: qwen, ref: inspecteur, license: Apache 2.0 }      # univers interrogatoire (tools/qwen/voix_affaire.py)
+  voix_fraise: { engine: qwen, ref: fraise, license: Apache 2.0 }
+  voix_tomate: { engine: qwen, ref: tomate, license: Apache 2.0 }
 
 sets:
   studio_pastel:
@@ -211,6 +214,8 @@ props:
   fraise_zoom: { file: assets/props/fraise_zoom.blend, collection: PROP, size: 0.2, description: "fraise en très gros plan, grains bien visibles", license: original }
   tomate:      { file: assets/props/tomate.blend, collection: PROP, size: 0.18, description: "tomate rouge", license: original }
   pasteque:    { file: assets/props/pasteque.blend, collection: PROP, size: 0.3, description: "pastèque", license: original }
+  fleur:       { description: "fleur de fraisier dont le coeur gonfle et devient la fraise (2D seulement)", license: original }
+  avocat:      { description: "avocat (le fruit) en costume d'avocat (2D seulement)", license: original }
   papillon:    { file: assets/studio/forest-animals/forest_creatures/butterfly.blend, collection: CH-butterfly, size: 0.16, description: "papillon", license: CC BY 4.0, credit: "Objet « Butterfly » : © Blender Foundation | studio.blender.org (CC BY 4.0)" }
 
 # Animations procédurales du personnage blob (les clips UAL viendront plus tard).

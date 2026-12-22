@@ -46,7 +46,7 @@ for w in sorted((R/'assets/voices/qwen/_essais').glob('*.wav')):
 import numpy as np, soundfile as sf, shutil
 from vidpipe import words
 E = {k: np.array(v) / np.linalg.norm(v) for k, v in json.loads((TRY / "emb.json").read_text()).items()}
-meta = {}
+meta = json.loads((OUT / "refs.json").read_text(encoding="utf-8")) if (OUT / "refs.json").exists() else {}     # garde les autres voix (voix_affaire.py)
 for w in WHO:
     q = {}
     for e, (_, t) in HOW.items():

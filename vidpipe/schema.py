@@ -154,6 +154,7 @@ class Meta(_Strict):
     format: Literal["fact", "story"] = "fact"
     language: Literal["fr"] = "fr"
     target_duration: float | None = None
+    style: Literal["2d", "3d"] | None = None      # rendu habituel de ce scénario ; `--style` l'emporte, 3d par défaut
     fps: int = 30
     resolution: tuple[int, int] = (1080, 1920)
     music: Music | None = None
