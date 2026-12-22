@@ -117,3 +117,23 @@ def test_mouth_shuts_on_p_b_m():
                     "mouth_cues": [{"start": 0, "end": .8, "value": "D"}, {"start": .8, "end": .86, "value": "A"}, {"start": .86, "end": 2, "value": "D"}]}]}
     op = [p["op"] for f, p in sorted(jeu.jouer(t)["f"].items())]
     assert max(op) > .9 and min(op[6:14]) < .06
+
+
+SERIE = ["baillement", "chanson", "sursaut", "moustique", "honte"]
+
+
+@pytest.mark.parametrize("name", SERIE)
+def test_series_episode_is_fully_drawn(name):
+    """Chaque épisode est valide, et tout ce qu'il demande a un dessin et une place."""
+    script, errors = load_script(ROOT / "scripts" / f"{name}.yaml", CAT)
+    assert errors == [] and script.meta.style == "2d"
+    assert {c.character for c in script.cast} <= set(dessin.PERSONNAGES) & set(jeu.GEO) & set(dessin.VISAGE)
+    assert {p.id for s in script.shots for p in s.props} <= set(dessin.OBJETS)
+
+
+def test_every_2d_only_prop_draws_from_start_to_end():
+    import skia
+    for k, v in CAT["props"].items():
+        if not v.get("file"):
+            for u in (0., .5, 1.):
+                dessin.OBJETS[k](skia.Surface(108, 192).getCanvas(), u, u * 2)

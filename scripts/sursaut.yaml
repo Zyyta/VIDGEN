@@ -1,0 +1,116 @@
+# « Pourquoi tu tombes dans ton lit » : la secousse hypnique. Série « Ton cerveau la nuit », 2D.
+# Faits : environ 60 à 70 % des gens ; cause inconnue, l'idée du cerveau qui prend le relâchement pour une chute reste une hypothèse ; caféine, stress, sport tardif et manque de sommeil favorisent (Sleep Foundation).
+version: 1
+meta: { title: "Pourquoi tu tombes dans ton lit", format: story, style: 2d, fps: 24, target_duration: 66, captions: { style: dossier, words_per_screen: 3 }, music: { id: malicieux, volume_db: -23, duck: true } }
+cast:
+  - { id: cerveau, character: cerveau, mark: gauche, voice: voix_inspecteur }
+  - { id: muscle, character: muscle, mark: droite, voice: voix_rex }
+  - { id: reveil, character: reveil, mark: lit, voice: voix_tomate }
+set: chambre
+shots:
+  - id: s01
+    present: [cerveau]
+    camera: { shot_type: extreme_closeup, target: cerveau, move: shake }
+    overlay: { text: "TU CONNAIS ÇA ?", style: affaire }
+    sfx: [ { id: glisse, at: start } ]
+    props: [ { id: chute, at: 'word:On', duration: 1.7, mode: insert } ]
+    pad_before: 0.35
+    pad_after: 0.5
+    lines: [ { actor: cerveau, emotion: scared, look: camera, gesture: fear, text: "On tombe ! On tombe !", emphasis: ["On tombe"] } ]
+  - id: s02
+    present: [cerveau, muscle]
+    camera: { shot_type: two_shot, target: [cerveau, muscle], move: push_in }
+    sfx: [ { id: boum, at: start } ]
+    react: { cerveau: scared }
+    lines: [ { actor: muscle, emotion: surprised, look: cerveau, gesture: open, text: "Hein ? Mais on est dans le lit, chef !", emphasis: ["dans le lit"] } ]
+  - id: s03
+    camera: { shot_type: wide, target: [reveil, cerveau, muscle], move: push_in }
+    sfx: [ { id: pop, at: start } ]
+    react: { cerveau: sad, muscle: surprised }
+    lines: [ { actor: reveil, emotion: angry, look: cerveau, gesture: big, text: "Minuit douze ! Bravo, tout l'immeuble est réveillé !", emphasis: ["Minuit douze"] } ]
+  - id: s04
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in, angle: high }
+    lines: [ { actor: cerveau, emotion: sad, look: camera, gesture: rest, text: "Je suis ton cerveau. Et je viens de te faire sauter comme une crêpe.", emphasis: ["ton cerveau"] } ]
+  - id: s05
+    present: [muscle]
+    camera: { shot_type: closeup, target: muscle, move: shake }
+    lines: [ { actor: muscle, emotion: angry, look: cerveau, gesture: fists, text: "Moi, je dormais ! C'est toi qui m'as crié de sauter !" } ]
+  - id: s06
+    present: [cerveau, muscle]
+    camera: { shot_type: two_shot, target: [cerveau, muscle], move: push_in }
+    lines: [ { actor: cerveau, emotion: neutral, look: muscle, gesture: shrug, text: "Tu t'es relâché d'un coup. J'ai cru qu'on tombait." } ]
+  - id: s07
+    present: [muscle]
+    camera: { shot_type: closeup, target: muscle, move: push_in }
+    lines: [ { actor: muscle, emotion: happy, look: cerveau, gesture: open, text: "Je me relâche, oui ! Ça s'appelle dormir !", emphasis: ["dormir"] } ]
+  - id: s08
+    present: [cerveau, muscle]
+    camera: { shot_type: two_shot, target: [cerveau, muscle], move: push_in }
+    props: [ { id: alarme, at: 'word:muscles', duration: 2.8, mode: insert } ]
+    pad_after: 0.6
+    lines: [ { actor: cerveau, emotion: sad, look: camera, gesture: think, text: "C'est une hypothèse : je prends des muscles qui lâchent pour une chute.", emphasis: ["une hypothèse"] } ]
+  - id: s09
+    present: [reveil]
+    camera: { shot_type: closeup, target: reveil, move: push_in }
+    lines: [ { actor: reveil, emotion: sly, look: camera, gesture: up, text: "Une hypothèse ? Donc, tu n'en sais rien !" } ]
+  - id: s10
+    present: [cerveau]
+    camera: { shot_type: extreme_closeup, target: cerveau, move: push_in }
+    overlay: { text: "SECOUSSE HYPNIQUE", style: stamp }
+    sfx: [ { id: boum, at: start } ]
+    lines: [ { actor: cerveau, emotion: scared, look: camera, gesture: rest, text: "Personne n'est sûr ! Mais ça a un nom : la secousse hypnique.", emphasis: ["la secousse hypnique"] } ]
+  - id: s11
+    present: [muscle]
+    camera: { shot_type: closeup, target: muscle, move: push_in }
+    lines: [ { actor: muscle, emotion: surprised, look: cerveau, gesture: shrug, text: "Hypnique ? J'ai cru que tu m'insultais.", emphasis: ["tu m'insultais"] } ]
+  - id: s12
+    present: [cerveau, muscle]
+    camera: { shot_type: two_shot, target: [cerveau, muscle], move: push_in }
+    react: { cerveau: neutral }
+    lines: [ { actor: muscle, emotion: scared, look: cerveau, gesture: fear, text: "C'est grave, chef ?" } ]
+  - id: s13
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    props: [ { id: dix, at: 'word:sept', duration: 2.6, mode: insert } ]
+    pad_after: 1.1
+    lines: [ { actor: cerveau, emotion: neutral, look: camera, gesture: give, text: "Non. Ça arrive à environ sept personnes sur dix.", emphasis: ["sept personnes sur dix"] } ]
+  - id: s14
+    present: [muscle]
+    camera: { shot_type: closeup, target: muscle, move: push_in }
+    sfx: [ { id: tada, at: start } ]
+    lines: [ { actor: muscle, emotion: happy, look: camera, gesture: big, text: "Donc on est normaux !" } ]
+  - id: s15
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    lines: [ { actor: cerveau, emotion: sly, look: muscle, gesture: point, text: "Presque. Le café de 18 heures, c'était l'idée de qui ?", say: "Presque. Le café de dix-huit heures, c'était l'idée de qui ?", emphasis: ["18 heures"] } ]
+  - id: s16
+    present: [muscle]
+    camera: { shot_type: extreme_closeup, target: muscle, move: push_in }
+    sfx: [ { id: grillon, at: end } ]
+    pad_after: 0.8
+    lines: [ { actor: muscle, emotion: scared, look: camera, gesture: rest, text: "Euh… du foie ?", emphasis: ["du foie"] } ]
+  - id: s17
+    camera: { shot_type: wide, target: [reveil, cerveau, muscle], move: push_in }
+    props: [ { id: liste, at: 'word:stress', duration: 2.4, mode: insert } ]
+    pad_after: 0.6
+    lines: [ { actor: reveil, emotion: proud, look: cerveau, gesture: up, text: "Café, stress, sport tard le soir : c'est plus fréquent !", emphasis: ["Café, stress, sport"] } ]
+  - id: s18
+    present: [cerveau, muscle]
+    camera: { shot_type: two_shot, target: [cerveau, muscle], move: push_in }
+    overlay: { text: "DOUCEMENT", style: stamp }
+    react: { muscle: happy }
+    pad_after: 0.6
+    lines: [ { actor: cerveau, emotion: proud, look: camera, gesture: give, text: "Alors on ralentit. On respire. On se détend…" } ]
+  - id: s19
+    present: [muscle]
+    camera: { shot_type: extreme_closeup, target: muscle, move: shake }
+    sfx: [ { id: glisse, at: end } ]
+    props: [ { id: chute, at: 'word:marche', duration: 1.4, mode: insert } ]
+    pad_after: 1.1
+    lines: [ { actor: muscle, emotion: surprised, look: camera, gesture: fear, text: "Attention, une marche !", emphasis: ["une marche"] } ]
+  - id: s20
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    pad_after: 0.4
+    lines: [ { actor: cerveau, emotion: angry, look: camera, gesture: point, text: "Et toi, ça t'est déjà arrivé ? Ne mens pas.", emphasis: ["Ne mens pas"] } ]

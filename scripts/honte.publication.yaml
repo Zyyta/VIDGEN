@@ -1,0 +1,11 @@
+# Textes et miniature de honte.yaml, lus par tools/publier.py
+ordre: 14
+style: 2d
+publier: false
+raison: "Série « Ton cerveau la nuit » : à valider par Firas."
+titre: "Pourquoi ta honte revient à 3 h du matin 😳"
+description: "Ce moment gênant que tu rejoues la nuit ? Une expérience avec un t-shirt ridicule va te soulager. Envoie-la à quelqu'un qui pense trop."
+hashtags: [honte, cerveau, psychologie, insomnie, lesaviezvous]
+sources:
+  - "Effet projecteur : Gilovich, Medvec et Savitsky, Journal of Personality and Social Psychology, 2000"
+miniature: { plan: s01, a: 0.55, texte: "TU T'EN SOUVIENS ?" }

@@ -1,0 +1,113 @@
+# « La chanson qui refuse de sortir » : les airs qui tournent en boucle dans la tête. Série « Ton cerveau la nuit », 2D. Refrain original.
+# Faits : air court et répétitif, souvent un fragment, plus fréquent quand l'esprit vagabonde ; mâcher un chewing-gum réduit ces pensées musicales (Beaman, université de Reading, 2015, 98 volontaires). La fin relance le début.
+version: 1
+meta: { title: "La chanson qui refuse de sortir", format: story, style: 2d, fps: 24, target_duration: 66, captions: { style: dossier, words_per_screen: 3 }, music: { id: joyeux, volume_db: -23, duck: true } }
+cast:
+  - { id: cerveau, character: cerveau, mark: gauche, voice: voix_inspecteur }
+  - { id: chanson, character: chanson, mark: droite, voice: voix_lutin }
+  - { id: reveil, character: reveil, mark: lit, voice: voix_tomate }
+set: chambre
+shots:
+  - id: s01
+    present: [chanson]
+    camera: { shot_type: closeup, target: chanson, move: push_in }
+    overlay: { text: "DÉSOLÉE D'AVANCE", style: affaire }
+    sfx: [ { id: pop, at: start } ]
+    pad_before: 0.05
+    lines: [ { actor: chanson, emotion: happy, look: camera, gesture: open, text: "Patate, patate, dans ma savate !", emphasis: ["Patate, patate"] } ]
+  - id: s02
+    present: [cerveau]
+    camera: { shot_type: extreme_closeup, target: cerveau, move: push_in }
+    lines: [ { actor: cerveau, emotion: scared, look: camera, gesture: fear, text: "Non. Pas elle. Pas cette nuit." } ]
+  - id: s03
+    present: [cerveau, chanson]
+    camera: { shot_type: two_shot, target: [cerveau, chanson], move: push_in }
+    react: { cerveau: sad }
+    lines: [ { actor: chanson, emotion: happy, look: cerveau, gesture: big, text: "Patate, patate, dans ma savate !", emphasis: ["dans ma savate"] } ]
+  - id: s04
+    camera: { shot_type: wide, target: [reveil, cerveau, chanson], move: push_in }
+    sfx: [ { id: pop, at: start } ]
+    react: { cerveau: scared, chanson: happy }
+    lines: [ { actor: reveil, emotion: angry, look: cerveau, gesture: point, text: "1 h du matin ! Ça fait 142 fois !", say: "Une heure du matin ! Ça fait cent quarante-deux fois !", emphasis: ["142 fois"] } ]
+  - id: s05
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in, angle: high }
+    lines: [ { actor: cerveau, emotion: sad, look: camera, gesture: rest, text: "Je suis ton cerveau. Et je ne trouve pas le bouton stop.", emphasis: ["ton cerveau"] } ]
+  - id: s06
+    present: [cerveau, chanson]
+    camera: { shot_type: two_shot, target: [cerveau, chanson], move: push_in }
+    lines: [ { actor: chanson, emotion: happy, look: cerveau, gesture: give, text: "Normal ! Je suis courte, simple, et je tourne en boucle !", emphasis: ["en boucle"] } ]
+  - id: s07
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: shake }
+    lines: [ { actor: cerveau, emotion: angry, look: chanson, gesture: fists, text: "Je t'ai entendue une fois ! Au supermarché !", emphasis: ["une fois"] } ]
+  - id: s08
+    present: [cerveau, chanson]
+    camera: { shot_type: two_shot, target: [cerveau, chanson], move: push_in }
+    react: { cerveau: scared }
+    lines: [ { actor: chanson, emotion: happy, look: cerveau, gesture: big, text: "Une fois, ça suffit ! Depuis, j'habite ici !", emphasis: ["j'habite ici"] } ]
+  - id: s09
+    present: [chanson]
+    camera: { shot_type: closeup, target: chanson, move: push_in }
+    lines: [ { actor: chanson, emotion: happy, look: camera, gesture: up, text: "Un petit bout de moi suffit. Tu le rejoues tout seul !", emphasis: ["Un petit bout"] } ]
+  - id: s10
+    present: [cerveau, chanson]
+    camera: { shot_type: two_shot, target: [cerveau, chanson], move: push_in }
+    props: [ { id: douche, at: 'word:douche', duration: 2.1, mode: insert } ]
+    pad_after: 1.2
+    lines: [ { actor: chanson, emotion: happy, look: cerveau, gesture: open, text: "Et j'adore quand tu t'ennuies. Surtout sous la douche !", emphasis: ["la douche"] } ]
+  - id: s11
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    lines: [ { actor: cerveau, emotion: angry, look: camera, gesture: fists, text: "Ça suffit. Je me concentre. Je ne pense pas à la patate.", emphasis: ["la patate"] } ]
+  - id: s12
+    present: [chanson]
+    camera: { shot_type: extreme_closeup, target: chanson, move: push_in }
+    sfx: [ { id: tada, at: end } ]
+    props: [ { id: patate, at: 'word:patate', duration: 2.0, mode: insert } ]
+    pad_after: 1.5
+    lines: [ { actor: chanson, emotion: surprised, look: camera, gesture: rest, text: "Quelle patate ?" } ]
+  - id: s13
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    sfx: [ { id: rate, at: end } ]
+    lines: [ { actor: cerveau, emotion: scared, look: camera, gesture: fear, text: "C'est pire ! Elle est encore plus grosse !" } ]
+  - id: s14
+    camera: { shot_type: wide, target: [reveil, cerveau, chanson], move: push_in }
+    sfx: [ { id: ding, at: start } ]
+    react: { cerveau: surprised, chanson: scared }
+    lines: [ { actor: reveil, emotion: sly, look: cerveau, gesture: up, text: "Mâche un chewing-gum, gros malin !", emphasis: ["un chewing-gum"] } ]
+  - id: s15
+    present: [cerveau, chanson]
+    camera: { shot_type: two_shot, target: [cerveau, chanson], move: push_in }
+    react: { chanson: scared }
+    lines: [ { actor: cerveau, emotion: sly, look: chanson, gesture: think, text: "Un chewing-gum ? Et ça changerait quoi ?" } ]
+  - id: s16
+    present: [reveil]
+    camera: { shot_type: closeup, target: reveil, move: push_in }
+    props: [ { id: gomme, at: 'word:occupée', duration: 2.4, mode: insert } ]
+    lines: [ { actor: reveil, emotion: proud, look: camera, gesture: up, text: "Ta bouche est occupée. Alors dans ta tête, tu chantes moins !", emphasis: ["tu chantes moins"] } ]
+  - id: s17
+    present: [chanson]
+    camera: { shot_type: extreme_closeup, target: chanson, move: shake }
+    sfx: [ { id: scratch, at: start } ]
+    lines: [ { actor: chanson, emotion: scared, look: camera, gesture: fear, text: "Pata… pata… Je perds ma voix !" } ]
+  - id: s18
+    present: [cerveau, chanson]
+    camera: { shot_type: two_shot, target: [cerveau, chanson], move: push_in }
+    overlay: { text: "SILENCE", style: stamp }
+    sfx: [ { id: boum, at: start } ]
+    react: { chanson: sad }
+    lines: [ { actor: cerveau, emotion: proud, look: camera, gesture: chest, text: "Une étude l'a testé : on mâche, et la chanson recule.", emphasis: ["on mâche"] } ]
+  - id: s19
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    sfx: [ { id: grillon, at: end } ]
+    pad_before: 0.4
+    pad_after: 1.3
+    lines: [ { actor: cerveau, emotion: proud, look: camera, gesture: rest, text: "Enfin. Le silence." } ]
+  - id: s20
+    present: [chanson]
+    camera: { shot_type: closeup, target: chanson, move: push_in }
+    pad_after: 0.4
+    lines: [ { actor: chanson, emotion: happy, look: camera, gesture: point, text: "Lui, c'est réglé. Mais toi… patate, patate ?", emphasis: ["Mais toi"] } ]

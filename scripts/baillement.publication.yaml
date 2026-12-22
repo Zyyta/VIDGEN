@@ -1,0 +1,12 @@
+# Textes et miniature de baillement.yaml, lus par tools/publier.py
+ordre: 10
+style: 2d
+publier: false
+raison: "Série « Ton cerveau la nuit » : à valider par Firas."
+titre: "Tu vas bâiller avant la fin (défi) 🥱"
+description: "Une minute sans bâiller, tu tiens ? Ton cerveau affronte le Bâillement : pourquoi c'est contagieux, et l'astuce du nez. Dis la vérité en commentaire."
+hashtags: [baillement, defi, cerveau, science, lesaviezvous]
+sources:
+  - "Retenir un bâillement : université de Nottingham, Current Biology, 2017"
+  - "Front froid et respiration par le nez : Gallup et Gallup, Evolutionary Psychology, 2007 (petits groupes)"
+miniature: { plan: s01, a: 0.55, texte: "NE BÂILLE PAS" }

@@ -1,0 +1,108 @@
+# « Tu vas bâiller avant la fin » : le bâillement contagieux, sous forme de défi. Série « Ton cerveau la nuit », 2D.
+# Faits : se retenir augmente l'envie (Nottingham, Current Biology 2017) ; front froid 9 % contre 41 %, respiration par le nez 0 (Gallup et Gallup 2007, petits groupes) ; fonction exacte discutée ; contagion de l'humain au chien observée.
+version: 1
+meta: { title: "Tu vas bâiller avant la fin", format: story, style: 2d, fps: 24, target_duration: 66, captions: { style: dossier, words_per_screen: 3 }, music: { id: malicieux, volume_db: -23, duck: true } }
+cast:
+  - { id: cerveau, character: cerveau, mark: gauche, voice: voix_inspecteur }
+  - { id: baillement, character: baillement, mark: droite, voice: voix_ancien }
+  - { id: reveil, character: reveil, mark: lit, voice: voix_tomate }
+set: chambre
+shots:
+  - id: s01
+    present: [baillement]
+    camera: { shot_type: closeup, target: baillement, move: push_in }
+    overlay: { text: "NE BÂILLE PAS", style: affaire }
+    sfx: [ { id: boum, at: start } ]
+    pad_before: 0.05
+    lines: [ { actor: baillement, emotion: happy, look: camera, gesture: point, text: "Tu vas bâiller avant la fin de cette vidéo. Promis.", emphasis: ["Tu vas bâiller"] } ]
+  - id: s02
+    present: [cerveau, baillement]
+    camera: { shot_type: two_shot, target: [cerveau, baillement], move: push_in }
+    lines: [ { actor: cerveau, emotion: angry, look: baillement, gesture: point, text: "Ne l'écoute pas ! Pense à autre chose !" } ]
+  - id: s03
+    present: [baillement]
+    camera: { shot_type: extreme_closeup, target: baillement, move: push_in }
+    lines: [ { actor: baillement, emotion: happy, look: camera, gesture: rest, text: "À quoi ? À une mâchoire… qui s'ouvre… lentement ?", emphasis: ["lentement"] } ]
+  - id: s04
+    camera: { shot_type: wide, target: [reveil, cerveau, baillement], move: push_in }
+    overlay: { text: "DÉFI", style: stamp }
+    sfx: [ { id: pop, at: start } ]
+    react: { cerveau: surprised, baillement: happy }
+    lines: [ { actor: reveil, emotion: angry, look: camera, gesture: big, text: "Une minute sans bâiller ! Le chrono est lancé !", emphasis: ["Une minute"] } ]
+  - id: s05
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in, angle: high }
+    lines: [ { actor: cerveau, emotion: sad, look: camera, gesture: rest, text: "Je suis ton cerveau. Et là, je me retiens très fort.", emphasis: ["ton cerveau"] } ]
+  - id: s06
+    present: [cerveau, baillement]
+    camera: { shot_type: two_shot, target: [cerveau, baillement], move: push_in }
+    react: { cerveau: scared }
+    lines: [ { actor: baillement, emotion: happy, look: cerveau, gesture: open, text: "Vas-y, résiste. Plus on me retient, plus l'envie grandit !", emphasis: ["plus l'envie grandit"] } ]
+  - id: s07
+    present: [cerveau]
+    camera: { shot_type: extreme_closeup, target: cerveau, move: push_in }
+    sfx: [ { id: gloups, at: end } ]
+    lines: [ { actor: cerveau, emotion: scared, look: camera, gesture: fear, text: "C'est vrai. Des chercheurs l'ont mesuré." } ]
+  - id: s08
+    present: [cerveau, baillement]
+    camera: { shot_type: two_shot, target: [cerveau, baillement], move: push_in }
+    props: [ { id: domino, at: 'word:bâillement', duration: 2.4, mode: insert } ]
+    pad_after: 0.9
+    lines: [ { actor: baillement, emotion: happy, look: cerveau, gesture: give, text: "Et je suis contagieux. Tu vois un bâillement, tu le copies.", emphasis: ["contagieux"] } ]
+  - id: s09
+    present: [baillement]
+    camera: { shot_type: closeup, target: baillement, move: push_in }
+    props: [ { id: chien, at: 'word:chien', duration: 2.0, mode: insert } ]
+    pad_after: 1.1
+    lines: [ { actor: baillement, emotion: happy, look: camera, gesture: up, text: "Même ton chien peut m'attraper !", emphasis: ["ton chien"] } ]
+  - id: s10
+    camera: { shot_type: wide, target: [reveil, cerveau, baillement], move: push_in }
+    sfx: [ { id: tic_tac, at: start } ]
+    react: { cerveau: scared }
+    lines: [ { actor: reveil, emotion: angry, look: cerveau, gesture: point, text: "30 secondes ! J'en vois un qui ouvre la bouche !", say: "Trente secondes ! J'en vois un qui ouvre la bouche !", emphasis: ["30 secondes"] } ]
+  - id: s11
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: shake }
+    lines: [ { actor: cerveau, emotion: angry, look: baillement, gesture: fists, text: "Mais à quoi tu sers, au juste ?" } ]
+  - id: s12
+    present: [cerveau, baillement]
+    camera: { shot_type: two_shot, target: [cerveau, baillement], move: push_in }
+    react: { cerveau: surprised }
+    lines: [ { actor: baillement, emotion: surprised, look: cerveau, gesture: shrug, text: "On n'est pas sûr. Peut-être à te refroidir, toi.", emphasis: ["te refroidir"] } ]
+  - id: s13
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    props: [ { id: glace, at: 'word:glace', duration: 2.0, mode: insert } ]
+    pad_after: 0.9
+    lines: [ { actor: cerveau, emotion: sly, look: baillement, gesture: up, text: "Me refroidir ? Alors, une poche de glace sur le front !", emphasis: ["glace"] } ]
+  - id: s14
+    present: [baillement]
+    camera: { shot_type: extreme_closeup, target: baillement, move: shake }
+    sfx: [ { id: scratch, at: start } ]
+    lines: [ { actor: baillement, emotion: scared, look: camera, gesture: fear, text: "Arrête, c'est froid ! Dans une étude, ça m'a presque fait disparaître !" } ]
+  - id: s15
+    present: [cerveau, baillement]
+    camera: { shot_type: two_shot, target: [cerveau, baillement], move: push_in }
+    overlay: { text: "PAR LE NEZ", style: stamp }
+    sfx: [ { id: boum, at: start } ]
+    react: { baillement: scared }
+    lines: [ { actor: cerveau, emotion: proud, look: camera, gesture: up, text: "Et en respirant par le nez ? Dans une étude, zéro bâillement !", emphasis: ["par le nez", "zéro bâillement"] } ]
+  - id: s16
+    present: [baillement]
+    camera: { shot_type: closeup, target: baillement, move: push_in }
+    sfx: [ { id: montee, at: end } ]
+    props: [ { id: bouche, at: 'word:dernière', duration: 3.6, mode: insert } ]
+    pad_before: 0.4
+    pad_after: 3.0
+    lines: [ { actor: baillement, emotion: happy, look: camera, gesture: wave, text: "Bien joué. Alors regarde-moi une dernière fois.", emphasis: ["regarde-moi"] } ]
+  - id: s17
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    sfx: [ { id: rate, at: end } ]
+    pad_after: 0.5
+    lines: [ { actor: cerveau, emotion: sad, look: camera, gesture: rest, text: "Bon. Moi, j'ai craqué." } ]
+  - id: s18
+    present: [reveil]
+    camera: { shot_type: closeup, target: reveil, move: push_in }
+    pad_after: 0.5
+    lines: [ { actor: reveil, emotion: sly, look: camera, gesture: point, text: "Et toi, tu as tenu ? Dis la vérité en commentaire.", emphasis: ["la vérité"] } ]

@@ -81,6 +81,31 @@ characters:
     kind: enquete
     flat: true
     default_voice: voix_tomate
+  baillement:
+    description: "oreiller mauve à la bouche immense, lent et ravi, contagieux (2D seulement)"
+    kind: enquete
+    flat: true
+    default_voice: voix_ancien
+  chanson:
+    description: "vieux disque vinyle surexcité, chante toujours le même refrain (2D seulement)"
+    kind: enquete
+    flat: true
+    default_voice: voix_lutin
+  muscle:
+    description: "muscle rouge en bandeau de sport, costaud et naïf, appelle le cerveau « chef » (2D seulement)"
+    kind: enquete
+    flat: true
+    default_voice: voix_rex
+  moustique:
+    description: "moustique femelle, élégante et cruelle, collerette de vampire (2D seulement)"
+    kind: enquete
+    flat: true
+    default_voice: voix_fraise
+  honte:
+    description: "vieil album photo à lunettes, commère qui garde tous les moments gênants (2D seulement)"
+    kind: enquete
+    flat: true
+    default_voice: voix_tomate
   rex:
     description: "grand sportif frimeur, sûr de lui, trouillard dès que ça se gâte"
     kind: studio
@@ -242,6 +267,23 @@ props:
   surprise:    { description: "cadeau mystère et jauge de dopamine qui monte puis retombe (2D seulement)", license: original }
   gris:        { description: "écran coloré qui passe en noir et blanc (2D seulement)", license: original }
   cuisine:     { description: "téléphone qui grelotte face à un grille-pain furieux (2D seulement)", license: original }
+  domino:      { description: "bâillements qui se propagent de tête en tête (2D seulement)", license: original }
+  chien:       { description: "chien qui bâille (2D seulement)", license: original }
+  glace:       { description: "cerveau avec une poche de glace, qui se refroidit (2D seulement)", license: original }
+  bouche:      { description: "énorme bâillement qui remplit l'écran (2D seulement)", license: original }
+  douche:      { description: "cerveau qui chante sous la douche (2D seulement)", license: original }
+  patate:      { description: "patate géante qui chante dans une pantoufle (2D seulement)", license: original }
+  gomme:       { description: "cerveau qui mâche, bulle de chewing-gum qui étouffe la chanson (2D seulement)", license: original }
+  chute:       { description: "cerveau qui tombe dans le vide (2D seulement)", license: original }
+  alarme:      { description: "tableau de bord du cerveau, alerte « chute » (2D seulement)", license: original }
+  dix:         { description: "dix lits, sept dormeurs qui sursautent (2D seulement)", license: original }
+  liste:       { description: "café, stress et sport cochés sur une liste (2D seulement)", license: original }
+  souffle:     { description: "moustique qui remonte une traînée de souffle (2D seulement)", license: original }
+  mari:        { description: "moustique mâle qui boit le nectar d'une fleur (2D seulement)", license: original }
+  ventilateur: { description: "moustique emporté par un ventilateur (2D seulement)", license: original }
+  maman:       { description: "élève qui dit « maman » à la prof, toute la classe rit (2D seulement)", license: original }
+  coucou:      { description: "grand coucou à la mauvaise personne (2D seulement)", license: original }
+  tshirt:      { description: "t-shirt ridicule : la moitié attendue, une personne sur cinq en vrai (2D seulement)", license: original }
   papillon:    { file: assets/studio/forest-animals/forest_creatures/butterfly.blend, collection: CH-butterfly, size: 0.16, description: "papillon", license: CC BY 4.0, credit: "Objet « Butterfly » : © Blender Foundation | studio.blender.org (CC BY 4.0)" }
 
 # Animations procédurales du personnage blob (les clips UAL viendront plus tard).

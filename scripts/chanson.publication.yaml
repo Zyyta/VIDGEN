@@ -1,0 +1,11 @@
+# Textes et miniature de chanson.yaml, lus par tools/publier.py
+ordre: 11
+style: 2d
+publier: false
+raison: "Série « Ton cerveau la nuit » : à valider par Firas."
+titre: "Cette chanson ne sortira plus de ta tête 🥔🎵"
+description: "Pourquoi un air tourne en boucle dans ta tête, et l'astuce surprenante testée par des chercheurs. Désolée d'avance pour la patate."
+hashtags: [chanson, cerveau, musique, astuce, lesaviezvous]
+sources:
+  - "Chewing-gum et airs entêtants : Beaman et coll., université de Reading, 2015"
+miniature: { plan: s01, a: 0.55, texte: "DÉSOLÉE D'AVANCE" }

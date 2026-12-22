@@ -26,6 +26,11 @@ GEO = {"suspecte_fraise": dict(x=318, y=1030, hw=236, by=40, table=296, yeux=-62
        "temoin_tomate": dict(x=-60, y=1290, hw=118, by=10, table=None, yeux=-20, menton=78, k=.62, main=1, role="petit"),
        "cerveau": dict(x=318, y=1030, hw=246, by=60, table=296, yeux=-50, menton=190, k=1., main=1, role="gauche"),
        "telephone": dict(x=748, y=930, hw=205, by=110, table=396, yeux=-90, menton=190, k=1., main=-1, serre=-1, libre=True, role="droite"),
+       "baillement": dict(x=748, y=960, hw=228, by=120, table=366, yeux=-140, menton=230, k=1., main=-1, serre=-1, libre=True, role="droite"),
+       "chanson": dict(x=748, y=1060, hw=238, by=60, table=266, yeux=-44, menton=150, k=1., main=-1, serre=-1, libre=True, role="droite"),
+       "muscle": dict(x=756, y=960, hw=240, by=80, table=366, yeux=-56, menton=200, k=1., main=-1, serre=-1, libre=True, role="droite"),
+       "moustique": dict(x=748, y=940, hw=205, by=130, table=386, yeux=-82, menton=170, k=1., main=-1, serre=-1, libre=True, role="droite"),
+       "honte": dict(x=748, y=930, hw=212, by=110, table=396, yeux=-70, menton=200, k=1., main=-1, serre=-1, libre=True, role="droite"),
        "reveil": dict(x=-60, y=1290, hw=118, by=10, table=None, yeux=-20, menton=78, k=.62, main=1, role="petit")}
 
 

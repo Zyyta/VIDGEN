@@ -80,7 +80,7 @@ def picture_fields(tl: dict, source: str) -> dict:
 
 def fingerprint_2d(tl: dict) -> dict[str, str]:
     from . import dessin
-    source = "".join((ROOT / "vidpipe" / n).read_text(encoding="utf-8") for n in ("dessin.py", "dessin_nuit.py", "jeu.py"))
+    source = "".join((ROOT / "vidpipe" / n).read_text(encoding="utf-8") for n in ("dessin.py", "dessin_nuit.py", "dessin_serie.py", "jeu.py"))
     sha = lambda x: hashlib.sha1(json.dumps(x, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
     return {"scenario": sha(picture_fields(tl, source)), "moteur": sha(source), "decor": sha(sorted({s["set"] for s in tl["shots"]})),
             "personnages": sha(sorted(c["character"] for c in tl["cast"])), "objets": sha(sorted({p["id"] for s in tl["shots"] for p in s.get("props", [])})), "reglages": "2d"}

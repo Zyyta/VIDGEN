@@ -1,0 +1,11 @@
+# Textes et miniature de sursaut.yaml, lus par tools/publier.py
+ordre: 12
+style: 2d
+publier: false
+raison: "Série « Ton cerveau la nuit » : à valider par Firas."
+titre: "Pourquoi tu TOMBES dans ton lit 😱🛏️"
+description: "Tu t'endors, et d'un coup : la chute. Ton cerveau et ton muscle s'expliquent. Ça porte un nom, et c'est normal. Ça t'est déjà arrivé ?"
+hashtags: [sommeil, cerveau, secoussehypnique, science, lesaviezvous]
+sources:
+  - "Secousse hypnique, fréquence, causes supposées et facteurs : Sleep Foundation"
+miniature: { plan: s01, a: 0.55, texte: "TU CONNAIS ÇA ?" }

@@ -1,0 +1,12 @@
+# Textes et miniature de moustique.yaml, lus par tools/publier.py
+ordre: 13
+style: 2d
+publier: false
+raison: "Série « Ton cerveau la nuit » : à valider par Firas."
+titre: "Pourquoi le moustique te choisit TOI 🦟"
+description: "Non, ce n'est pas le « sang sucré ». Ton souffle, ta peau, et l'astuce toute simple qui la perd. À qui tu l'envoies ?"
+hashtags: [moustique, ete, astuce, science, lesaviezvous]
+sources:
+  - "Odeur de la peau et moustiques : De Obaldia, Vosshall et coll., Cell, 2022"
+  - "Ventilateur et moustiques : Hoffmann et Miller, 2003"
+miniature: { plan: s01, a: 0.55, texte: "ELLE T'A CHOISI" }

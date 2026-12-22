@@ -28,7 +28,7 @@ uv run python tools/publier.py                              # remplit A_PUBLIER/
 ```
 
 - **Deux styles pour l'interrogatoire** : `--style 3d` (Blender, par défaut, environ 30 min) ou `--style 2d` (dessin animé, `vidpipe/dessin.py`, environ 2 min, sans carte graphique). Même scénario, mêmes voix, même son. `meta.style: 2d` dans un scénario fixe son style habituel ; l'option l'emporte. Les sorties 2D portent le suffixe `_2d` et ne remplacent jamais la 3D. `--live` ouvre une fenêtre qui joue le film pendant qu'il se dessine (`vidpipe/direct.py`). Les objets `fleur` et `avocat` n'existent qu'en 2D. Pour publier la version dessinée : `style: 2d` dans la fiche `.publication.yaml`.
-- **Univers « chambre »** (2D seulement, `vidpipe/dessin_nuit.py`) : le Cerveau, le Téléphone et le Réveil, la nuit. Épisode : `scripts/une_derniere.yaml`.
+- **Univers « chambre »** (2D seulement, `vidpipe/dessin_nuit.py`) : le Cerveau, le Téléphone et le Réveil, la nuit. Épisode : `scripts/une_derniere.yaml`. Série « Ton cerveau la nuit » (`vidpipe/dessin_serie.py`) : `baillement`, `chanson`, `sursaut`, `moustique`, `honte`.
 - Ajouter un dessin : une fonction dans `PERSONNAGES` ou `OBJETS` (`vidpipe/dessin.py`) et, pour un personnage, une ligne dans `GEO` (`vidpipe/jeu.py`).
 - **Deux univers** : « interrogatoire » (à utiliser : aliments suspects, décor `commissariat`, moteur `blender/enquete.py`, tout est original donc sans crédit de personnage) et « studio » (forêt, `blender/film.py`). Un scénario reste dans un seul univers. Exemple : `scripts/affaire_fraise.yaml`.
 - **Extrait** : `--extrait 12` rend et monte les 12 premières secondes avec le son.

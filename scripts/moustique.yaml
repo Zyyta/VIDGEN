@@ -1,0 +1,110 @@
+# « Pourquoi le moustique te choisit » : ce qui attire les moustiques. Série « Ton cerveau la nuit », 2D.
+# Faits : CO2 du souffle et odeur de la peau ; acides carboxyliques, stables un an ou plus (De Obaldia, Vosshall, Cell 2022) ; seules les femelles piquent, le sang nourrit leurs oeufs ; un ventilateur réduit les captures (Hoffmann et Miller 2003).
+version: 1
+meta: { title: "Pourquoi le moustique te choisit", format: story, style: 2d, fps: 24, target_duration: 66, captions: { style: dossier, words_per_screen: 3 }, music: { id: suspense, volume_db: -23, duck: true } }
+cast:
+  - { id: cerveau, character: cerveau, mark: gauche, voice: voix_inspecteur }
+  - { id: moustique, character: moustique, mark: droite, voice: voix_fraise }
+  - { id: reveil, character: reveil, mark: lit, voice: voix_tomate }
+set: chambre
+shots:
+  - id: s01
+    present: [moustique]
+    camera: { shot_type: closeup, target: moustique, move: push_in }
+    overlay: { text: "ELLE T'A CHOISI", style: affaire }
+    sfx: [ { id: boum, at: start } ]
+    pad_before: 0.05
+    lines: [ { actor: moustique, emotion: sly, look: camera, gesture: point, text: "Parmi tous les gens de cette maison… c'est toi que je choisis.", emphasis: ["c'est toi"] } ]
+  - id: s02
+    present: [cerveau, moustique]
+    camera: { shot_type: two_shot, target: [cerveau, moustique], move: push_in }
+    lines: [ { actor: cerveau, emotion: scared, look: moustique, gesture: fear, text: "Ce bruit… Dis-moi que c'est le frigo.", emphasis: ["le frigo"] } ]
+  - id: s03
+    present: [moustique]
+    camera: { shot_type: extreme_closeup, target: moustique, move: push_in }
+    lines: [ { actor: moustique, emotion: proud, look: cerveau, gesture: rest, text: "Bonsoir, mon buffet.", emphasis: ["mon buffet"] } ]
+  - id: s04
+    camera: { shot_type: wide, target: [reveil, cerveau, moustique], move: push_in }
+    sfx: [ { id: pop, at: start } ]
+    react: { cerveau: scared, moustique: happy }
+    lines: [ { actor: reveil, emotion: angry, look: cerveau, gesture: big, text: "3 h du matin ! Elle a déjà pris l'entrée !", say: "Trois heures du matin ! Elle a déjà pris l'entrée !", emphasis: ["l'entrée"] } ]
+  - id: s05
+    present: [moustique]
+    camera: { shot_type: closeup, target: moustique, move: push_in }
+    lines: [ { actor: moustique, emotion: proud, look: camera, gesture: chest, text: "Une cheville. Tendre, presque sucrée. J'ai adoré.", emphasis: ["Une cheville"] } ]
+  - id: s06
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: shake }
+    lines: [ { actor: cerveau, emotion: angry, look: moustique, gesture: fists, text: "Pourquoi toujours nous ? On a le sang sucré, c'est ça ?", emphasis: ["le sang sucré"] } ]
+  - id: s07
+    present: [moustique]
+    camera: { shot_type: closeup, target: moustique, move: push_in }
+    sfx: [ { id: buzzer, at: start } ]
+    lines: [ { actor: moustique, emotion: sly, look: cerveau, gesture: wave, text: "Le sang sucré ? Quelle adorable légende.", emphasis: ["légende"] } ]
+  - id: s08
+    present: [cerveau, moustique]
+    camera: { shot_type: two_shot, target: [cerveau, moustique], move: push_in }
+    props: [ { id: souffle, at: 'word:souffle', duration: 2.4, mode: insert } ]
+    pad_after: 0.8
+    lines: [ { actor: moustique, emotion: proud, look: cerveau, gesture: up, text: "D'abord, tu respires. Ton souffle me guide jusqu'à toi.", emphasis: ["Ton souffle"] } ]
+  - id: s09
+    present: [cerveau]
+    camera: { shot_type: extreme_closeup, target: cerveau, move: push_in }
+    sfx: [ { id: gloups, at: end } ]
+    lines: [ { actor: cerveau, emotion: scared, look: camera, gesture: rest, text: "Alors j'arrête de respirer ?" } ]
+  - id: s10
+    present: [moustique]
+    camera: { shot_type: closeup, target: moustique, move: push_in }
+    lines: [ { actor: moustique, emotion: sly, look: camera, gesture: give, text: "Essaie, mon chou. J'ai toute la nuit." } ]
+  - id: s11
+    present: [cerveau, moustique]
+    camera: { shot_type: two_shot, target: [cerveau, moustique], move: push_in }
+    react: { cerveau: scared }
+    lines: [ { actor: moustique, emotion: proud, look: cerveau, gesture: open, text: "Ensuite, il y a ta peau. Son odeur me rend folle.", emphasis: ["Son odeur"] } ]
+  - id: s12
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    lines: [ { actor: cerveau, emotion: sly, look: moustique, gesture: up, text: "Facile ! Je me douche, et c'est réglé !" } ]
+  - id: s13
+    present: [moustique]
+    camera: { shot_type: extreme_closeup, target: moustique, move: push_in }
+    sfx: [ { id: rate, at: end } ]
+    lines: [ { actor: moustique, emotion: sly, look: camera, gesture: rest, text: "Dans une étude, cette odeur ne changeait presque pas en un an.", emphasis: ["en un an"] } ]
+  - id: s14
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    lines: [ { actor: cerveau, emotion: angry, look: moustique, gesture: point, text: "Et ton mari, il pique aussi ?", emphasis: ["ton mari"] } ]
+  - id: s15
+    present: [moustique]
+    camera: { shot_type: closeup, target: moustique, move: push_in }
+    props: [ { id: mari, at: 'word:Jamais', duration: 1.9, mode: insert } ]
+    lines: [ { actor: moustique, emotion: proud, look: camera, gesture: chest, text: "Lui ? Jamais ! Seules les femelles piquent, pour leurs œufs.", emphasis: ["Seules les femelles"] } ]
+  - id: s16
+    camera: { shot_type: wide, target: [reveil, cerveau, moustique], move: push_in }
+    sfx: [ { id: ding, at: start } ]
+    react: { cerveau: surprised, moustique: scared }
+    lines: [ { actor: reveil, emotion: proud, look: cerveau, gesture: up, text: "Et ton ventilateur, il sert à quoi, dans le placard ?", emphasis: ["ton ventilateur"] } ]
+  - id: s17
+    present: [moustique]
+    camera: { shot_type: extreme_closeup, target: moustique, move: push_in }
+    lines: [ { actor: moustique, emotion: scared, look: camera, gesture: rest, text: "Un… quoi ?" } ]
+  - id: s18
+    present: [cerveau, moustique]
+    camera: { shot_type: two_shot, target: [cerveau, moustique], move: push_in }
+    sfx: [ { id: whoosh, at: end } ]
+    props: [ { id: ventilateur, at: 'word:vent', duration: 2.8, mode: insert } ]
+    react: { moustique: scared }
+    pad_after: 1.6
+    lines: [ { actor: cerveau, emotion: sly, look: moustique, gesture: down, text: "Avec ce vent, mon souffle se disperse. Elle ne me trouve plus !", emphasis: ["mon souffle se disperse"] } ]
+  - id: s19
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    overlay: { text: "AU LIT", style: stamp }
+    sfx: [ { id: boum, at: start } ]
+    lines: [ { actor: cerveau, emotion: proud, look: camera, gesture: chest, text: "Ventilateur, moustiquaire, et bonne nuit.", emphasis: ["Ventilateur, moustiquaire"] } ]
+  - id: s20
+    present: [moustique]
+    camera: { shot_type: closeup, target: moustique, move: push_in }
+    pad_before: 0.7
+    pad_after: 0.5
+    lines: [ { actor: moustique, emotion: sly, look: camera, gesture: wave, text: "Très malin. Et ta cheville, elle est couverte ?", emphasis: ["ta cheville"] } ]

@@ -1,0 +1,111 @@
+# « Pourquoi ta honte revient à 3 h du matin » : souvenirs gênants et effet projecteur. Série « Ton cerveau la nuit », 2D.
+# Faits : l'émotion renforce la mise en mémoire ; effet projecteur, t-shirt gênant (Gilovich, Medvec, Savitsky, 2000) : environ la moitié attendue, 20 à 25 % en réalité.
+version: 1
+meta: { title: "Pourquoi ta honte revient à 3 h du matin", format: story, style: 2d, fps: 24, target_duration: 66, captions: { style: dossier, words_per_screen: 3 }, music: { id: mystere, volume_db: -23, duck: true } }
+cast:
+  - { id: cerveau, character: cerveau, mark: gauche, voice: voix_inspecteur }
+  - { id: honte, character: honte, mark: droite, voice: voix_tomate }
+set: chambre
+shots:
+  - id: s01
+    present: [honte]
+    camera: { shot_type: closeup, target: honte, move: push_in }
+    overlay: { text: "TU T'EN SOUVIENS ?", style: affaire }
+    sfx: [ { id: boum, at: start } ]
+    pad_before: 0.05
+    lines: [ { actor: honte, emotion: sly, look: camera, gesture: point, text: "Tu dors ? Parce que moi, je repense à 2014.", say: "Tu dors ? Parce que moi, je repense à deux mille quatorze.", emphasis: ["2014"] } ]
+  - id: s02
+    present: [cerveau, honte]
+    camera: { shot_type: two_shot, target: [cerveau, honte], move: push_in }
+    lines: [ { actor: cerveau, emotion: scared, look: honte, gesture: fear, text: "Non. Pas l'album. Pas ce soir !", emphasis: ["l'album"] } ]
+  - id: s03
+    present: [honte]
+    camera: { shot_type: closeup, target: honte, move: push_in }
+    props: [ { id: maman, at: 'word:prof', duration: 2.4, mode: insert } ]
+    pad_after: 1.3
+    lines: [ { actor: honte, emotion: proud, look: camera, gesture: up, text: "Page une ! Le jour où tu as appelé la prof : maman.", emphasis: ["maman"] } ]
+  - id: s04
+    present: [cerveau]
+    camera: { shot_type: extreme_closeup, target: cerveau, move: push_in }
+    sfx: [ { id: gloups, at: end } ]
+    lines: [ { actor: cerveau, emotion: scared, look: camera, gesture: rest, text: "Elle a oublié. Dis-moi qu'elle a oublié." } ]
+  - id: s05
+    present: [cerveau, honte]
+    camera: { shot_type: two_shot, target: [cerveau, honte], move: push_in }
+    props: [ { id: coucou, at: 'word:coucou', duration: 3.2, mode: insert } ]
+    react: { cerveau: scared }
+    pad_after: 0.5
+    lines: [ { actor: honte, emotion: sly, look: cerveau, gesture: open, text: "Page deux ! Ce grand coucou… à quelqu'un qui saluait derrière toi !", emphasis: ["derrière toi"] } ]
+  - id: s06
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in, angle: high }
+    lines: [ { actor: cerveau, emotion: sad, look: camera, gesture: rest, text: "Je suis ton cerveau. Et je garde tout ça en haute définition.", emphasis: ["ton cerveau", "haute définition"] } ]
+  - id: s07
+    present: [cerveau, honte]
+    camera: { shot_type: two_shot, target: [cerveau, honte], move: push_in }
+    lines: [ { actor: honte, emotion: neutral, look: cerveau, gesture: give, text: "Et le code de ta carte bancaire ?" } ]
+  - id: s08
+    present: [cerveau]
+    camera: { shot_type: extreme_closeup, target: cerveau, move: push_in }
+    sfx: [ { id: grillon, at: end } ]
+    pad_after: 1.0
+    lines: [ { actor: cerveau, emotion: scared, look: camera, gesture: rest, text: "Aucune idée.", emphasis: ["Aucune idée"] } ]
+  - id: s09
+    present: [honte]
+    camera: { shot_type: closeup, target: honte, move: push_in }
+    lines: [ { actor: honte, emotion: proud, look: camera, gesture: chest, text: "Forcément ! Une émotion forte, ça grave mieux les souvenirs.", emphasis: ["Une émotion forte"] } ]
+  - id: s10
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: shake }
+    lines: [ { actor: cerveau, emotion: angry, look: honte, gesture: fists, text: "Mais pourquoi tu viens toujours la nuit ?", emphasis: ["la nuit"] } ]
+  - id: s11
+    present: [cerveau, honte]
+    camera: { shot_type: two_shot, target: [cerveau, honte], move: push_in }
+    react: { cerveau: scared }
+    lines: [ { actor: honte, emotion: sly, look: cerveau, gesture: open, text: "Le jour, tu es occupé. La nuit, il n'y a plus que nous deux.", emphasis: ["nous deux"] } ]
+  - id: s12
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    lines: [ { actor: cerveau, emotion: sad, look: camera, gesture: think, text: "Et les autres… ils s'en souviennent tous, hein ?" } ]
+  - id: s13
+    present: [honte]
+    camera: { shot_type: extreme_closeup, target: honte, move: push_in }
+    sfx: [ { id: scratch, at: start } ]
+    lines: [ { actor: honte, emotion: neutral, look: cerveau, gesture: rest, text: "Euh… Là, c'est gênant.", emphasis: ["gênant"] } ]
+  - id: s14
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    pad_before: 0.3
+    lines: [ { actor: cerveau, emotion: sly, look: honte, gesture: point, text: "Parle." } ]
+  - id: s15
+    present: [cerveau, honte]
+    camera: { shot_type: two_shot, target: [cerveau, honte], move: push_in }
+    lines: [ { actor: honte, emotion: angry, look: cerveau, gesture: shrug, text: "Des chercheurs ont fait porter à des étudiants un t-shirt ridicule.", say: "Des chercheurs ont fait porter à des étudiants un ticheurte ridicule.", emphasis: ["un t-shirt ridicule"] } ]
+  - id: s16
+    present: [honte]
+    camera: { shot_type: closeup, target: honte, move: push_in }
+    props: [ { id: tshirt, at: 'word:moitié', duration: 4.4, mode: insert } ]
+    pad_after: 1.0
+    lines: [ { actor: honte, emotion: neutral, look: camera, gesture: give, text: "Ils pensaient que la moitié de la salle le verrait. En vrai ? Une personne sur cinq.", emphasis: ["la moitié", "Une personne sur cinq"] } ]
+  - id: s17
+    present: [cerveau]
+    camera: { shot_type: extreme_closeup, target: cerveau, move: push_in }
+    overlay: { text: "PRESQUE PERSONNE", style: stamp }
+    sfx: [ { id: boum, at: start } ]
+    lines: [ { actor: cerveau, emotion: proud, look: camera, gesture: rest, text: "Donc presque personne ne regardait ?", emphasis: ["presque personne"] } ]
+  - id: s18
+    present: [cerveau, honte]
+    camera: { shot_type: two_shot, target: [cerveau, honte], move: push_in }
+    lines: [ { actor: honte, emotion: angry, look: cerveau, gesture: big, text: "Évidemment ! Ils pensaient tous à leur propre honte !", emphasis: ["leur propre honte"] } ]
+  - id: s19
+    present: [cerveau]
+    camera: { shot_type: closeup, target: cerveau, move: push_in }
+    pad_before: 0.4
+    pad_after: 0.5
+    lines: [ { actor: cerveau, emotion: proud, look: camera, gesture: chest, text: "Chacun relit son album à lui. Et toi, tu n'es pas dedans.", emphasis: ["tu n'es pas dedans"] } ]
+  - id: s20
+    present: [honte]
+    camera: { shot_type: closeup, target: honte, move: push_in }
+    pad_before: 0.5
+    pad_after: 0.5
+    lines: [ { actor: honte, emotion: sly, look: camera, gesture: wave, text: "Bon, je range. Juste une dernière page… celle d'hier.", emphasis: ["celle d'hier"] } ]

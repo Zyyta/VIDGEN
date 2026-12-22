@@ -453,4 +453,4 @@ def rendre(tl: dict, out: Path, frames, workers: int | None = None) -> None:
     print(f"    [2d] fini : {len(frames)} images en {time.time() - t0:.0f} s sur {min(n, len(lots))} processus", flush=True)
 
 
-from . import dessin_nuit  # noqa: E402,F401 — ajoute l'univers « chambre » aux tables ci-dessus
+from . import dessin_nuit, dessin_serie  # noqa: E402,F401 — ajoutent l'univers « chambre » et la série aux tables ci-dessus
