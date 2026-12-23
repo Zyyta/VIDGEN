@@ -313,16 +313,16 @@ def _tache(c): form(c, oval(0, 326, 104, 104), "FFF9EC", w=9, tone=False); c.sav
 
 def obj_tshirt(c, u, t):
     """Effet projecteur : cinq spectateurs sur dix dans sa tête, deux dans la réalité."""
-    vrai = u > .52; rayons(c, 540, 700, *(_T if vrai else _R), rot=t * .1); q = arche(u, .50, .06); ecrit(c, "EN VRAI" if vrai else "IL IMAGINE", 540, 190, 190, "FFFFFF", 30); c.drawPath(poly((430, 260), (650, 260), (930, 1130), (150, 1130)), fill("FFF3C4", .22 if vrai else .5))
-    p = pose("surprised" if vrai else "scared", op=.12 if vrai else .3, t=t, sm=.2 if vrai else -.5, ba=0 if vrai else -.5, top=1.05, bh=.04); c.save(); c.translate(3 * math.sin(t * 40) * (not vrai), 0); bonhomme(c, 540, 560, 1.3, p, "F2B48C" if vrai else "F26A5E", "4A2A1A", "FF6F9F", logo=_tache); c.restore()
-    c.drawRect(skia.Rect.MakeLTRB(0, 1130, W, H), fill("2B2540")); ink(c, curve([(0, 1130), (W, 1130)], False), 14, taper=False); voit = {2, 6} if vrai else {0, 2, 4, 6, 8}; n = 0
+    vrai = u > .52; rayons(c, 540, 700, *(_T if vrai else _R), rot=t * .1); q = arche(u, .50, .06); ecrit(c, "EN VRAI" if vrai else "IL IMAGINE", 540, 190, 190, "FFFFFF", 30); c.drawPath(poly((430, 260), (650, 260), (880, 880), (200, 880)), fill("FFF3C4", .22 if vrai else .5))
+    p = pose("surprised" if vrai else "scared", op=.12 if vrai else .3, t=t, sm=.2 if vrai else -.5, ba=0 if vrai else -.5, top=1.05, bh=.04); c.save(); c.translate(3 * math.sin(t * 40) * (not vrai), 0); bonhomme(c, 540, 485, .95, p, "F2B48C" if vrai else "F26A5E", "4A2A1A", "FF6F9F", logo=_tache); c.restore()
+    c.drawRect(skia.Rect.MakeLTRB(0, 880, W, H), fill("2B2540")); ink(c, curve([(0, 880), (W, 880)], False), 14, taper=False); voit = {2, 6} if vrai else {0, 2, 4, 6, 8}; n = 0
     for i in range(10):
-        x, y = 124 + 208 * (i % 5), 1272 + 290 * (i // 5); v = i in voit and (u - (.55 if vrai else .06)) * 24 > sorted(voit).index(i); n += v; a = GENS[(i * 5 + 1) % 6]; c.save(); c.translate(x, y); form(c, curve([(-40, 70), (40, 70), (92, 110), (98, 170, 1), (-98, 170, 1), (-92, 110)]), a[2] if v else "56628F", INK, -8, -8, 9, tone=False)
+        x, y = 124 + 208 * (i % 5), 1002 + 218 * (i // 5); v = i in voit and (u - (.55 if vrai else .06)) * 24 > sorted(voit).index(i); n += v; a = GENS[(i * 5 + 1) % 6]; c.save(); c.translate(x, y); form(c, curve([(-40, 70), (40, 70), (92, 110), (98, 170, 1), (-98, 170, 1), (-92, 110)]), a[2] if v else "56628F", INK, -8, -8, 9, tone=False)
         if v: c.drawPath(oval(0, 0, 100, 100), fill("FFC928"))
         k = a[0] if v else "7C89A6"; form(c, oval(0, 0, 74, 76), k, melange(k, INK, .35), -12, -10, 10, tone=False); form(c, curve([(-78, -6, 1), (-60, -76), (0, -96), (60, -76), (78, -6, 1), (10, -42)]), a[1] if v else "3A4668", w=8, tone=False); e = pose("surprised", clin=0. if v else 1., gy=-.6, top=1.05)
         for s in (-1, 1): eye(c, s * 28, 4, 21, 25, e, s, k, k, 0.)
         mouth(c, 0, 44, 22, 30, pose(op=.5 if v else 0.), dents=2); c.restore()
-    ecrit(c, f"{n} SUR 10", 540, 1790, 170, "FFC928", 30)
+    ecrit(c, f"{n} SUR 10", 540, 1700, 210, "FFC928", 30)
 
 
 OBJETS.update({k[4:]: v for k, v in list(globals().items()) if k.startswith("obj_")})
