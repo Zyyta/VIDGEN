@@ -54,8 +54,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="ouvre la scène dans Blender et la joue avec le son, sans rendu")
     ap.add_argument("--live", action="store_true", help="rendu final visible image par image dans Blender")
     ap.add_argument("--validate-only", action="store_true")
-    ap.add_argument("--skip-render", action="store_true", help="réutilise les images déjà rendues")
+    ap.add_argument("--skip-render", action="store_true", help="réutilise les images déjà rendues (gardées avec --garder)")
     ap.add_argument("--frames", type=int, nargs=2, metavar=("DEBUT", "FIN"), help="rend seulement ces images")
+    ap.add_argument("--garder", action="store_true", help="garde les images après le montage final")
     ap.add_argument("--out", type=Path, default=ROOT / "out")
     args = ap.parse_args(argv)
 
@@ -121,6 +122,9 @@ def main(argv: list[str] | None = None) -> int:
         if L.get("qa", {}).get("problems"):
             print(f"[⚠ à écouter] réplique {L['index']} « {L['text']} » : {', '.join(L['qa']['problems'])}")
     print(f"[fini] {out_mp4} en {time.time() - t0:.0f} s")
+    if not args.preview and not args.garder:
+        from .menage import nettoyer
+        nettoyer(video_dir, "3d")
     return 0
 
 

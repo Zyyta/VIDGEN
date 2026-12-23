@@ -22,7 +22,7 @@ uv run pytest                                                      # tests autom
 ```bash
 uv run python -m vidpipe.film scripts/foret.yaml --stills   # voix + une image par plan (2 à 5 min) : à regarder d'abord
 uv run python -m vidpipe.film scripts/foret.yaml            # vidéo complète (environ 35 min)
-uv run python -m vidpipe.film scripts/foret.yaml --refaire  # nouveau rendu ; les anciennes images sont renommées, pas effacées
+uv run python -m vidpipe.film scripts/foret.yaml --refaire  # nouveau rendu ; les anciennes images sont supprimées une fois la nouvelle vidéo vérifiée
 bash tools/nuit.sh [--refaire] video1 video2 video3         # plusieurs vidéos à la suite ; affiche OK ou ECHEC
 uv run python tools/publier.py                              # remplit A_PUBLIER/
 ```
@@ -36,11 +36,12 @@ uv run python tools/publier.py                              # remplit A_PUBLIER/
 - Personnages « studio » : `rex`, `ellie`, `phil`, `sprite`, `snail` (Blender Studio, CC BY : crédit obligatoire, écrit dans `credits.txt`).
 - Décors : `foret_jour`, `foret_nuit`, `foret_feu`, `foret_soir`, `foret_aube` (créés par `blender/forest_set.py --mood …`).
 - Voix : Qwen3-TTS (Apache 2.0) dans `tools/qwen/` ; références par émotion dans `assets/voices/qwen/`.
-- **Reprise** : relancer la même commande continue un rendu interrompu. Si le jeu, le moteur, un décor, un personnage ou les réglages ont changé, le programme s'arrête et l'explique : rien n'est effacé, `--refaire` relance de zéro. Modifier un sous-titre, la musique ou un effet sonore garde les images.
+- **Reprise** : relancer la même commande continue un rendu interrompu. Si le jeu, le moteur, un décor, un personnage ou les réglages ont changé, le programme s'arrête et l'explique : rien n'est effacé, `--refaire` relance de zéro. Modifier un sous-titre, la musique ou un effet sonore garde les images (tant que le ménage n'est pas passé).
 - **Un seul Blender à la fois** : un deuxième rendu est refusé (`out/blender.lock`, libéré même après un plantage).
 - **Objets à l'écran** : `props: [{ id: fraise, at: "word:fraise", duration: 1.3, mode: insert }]` dans un plan. `insert` = plan de coupe, `float` = à côté du personnage. `at` accepte `start`, `end`, `line:N`, `word:mot` ou des secondes. Identifiants : section `props` du catalogue.
 - Champs en plus dans le scénario : `look`, `gesture`, `react`, `place`, `present`, `side`. Émotions `scared`, `sly`, `evil`.
-- Les images restent dans `out/<vidéo>/frames` (environ 1,5 Go) : ajoute `--clean` pour les effacer après le montage.
+- **Ménage automatique** (`vidpipe/menage.py`) : à la fin d'un rendu complet, si la vidéo est lisible, complète et sonore, il ne reste dans `out/<vidéo>/` que `final.mp4`, `miniature.jpg` et `credits.txt` (ou leurs versions `_2d`). Images, voix, son, sous-titres et timeline sont supprimés. `--garder` conserve tout : à utiliser si une retouche ou `tools/remix.py` est prévu, car sinon toute modification refait la vidéo entière, voix comprises.
+- `uv run python -m vidpipe.menage` montre ce qui peut partir pour les vidéos déjà faites ; `--supprimer` le supprime.
 - Conseils de réalisation, vidéo après vidéo : `lecons.md`.
 
 ## Arborescence
@@ -52,7 +53,7 @@ uv run python tools/publier.py                              # remplit A_PUBLIER/
 | `vidpipe/` | Pipeline Python : schema, timeline, tts, lipsync, words, subs_ass, mix, assemble, run, generate |
 | `blender/build_scene.py` | Construit la scène dans Blender à partir de `timeline.json` et rend les images |
 | `tools/` | Blender 5.2.5 portable, Rhubarb, générateurs du visage, des effets sonores et de la musique, check_env |
-| `out/<vidéo>/` | Sorties : `audio/`, `timeline.json`, `subs.ass`, `mix.wav`, `frames/`, **`final.mp4`**, `miniature.jpg`, **`credits.txt`** (à coller dans la description) |
+| `out/<vidéo>/` | **`final.mp4`**, `miniature.jpg`, **`credits.txt`** (à coller dans la description) ; pendant le rendu ou avec `--garder` : `audio/`, `timeline.json`, `subs.ass`, `mix.wav`, `frames/` |
 
 ## Fonctionnement
 - **L'audio fixe le temps** : chaque réplique est synthétisée, mesurée, puis les plans sont placés. Le cache (`audio/*.meta.json`) évite de tout refaire quand on modifie une réplique.

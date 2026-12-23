@@ -3,7 +3,8 @@
     uv run python -m vidpipe.film scripts/foret.yaml            # vidéo complète
     uv run python -m vidpipe.film scripts/foret.yaml --audio    # voix + minutage seulement
     uv run python -m vidpipe.film scripts/foret.yaml --stills   # une image par plan (contrôle rapide)
-    uv run python -m vidpipe.film scripts/foret.yaml --refaire  # nouveau rendu ; l'ancien dossier est renommé, pas effacé
+    uv run python -m vidpipe.film scripts/foret.yaml --refaire  # nouveau rendu ; l'ancien dossier est renommé, puis supprimé une fois la nouvelle vidéo vérifiée
+    uv run python -m vidpipe.film scripts/foret.yaml --garder   # garde les images ; sinon vidpipe.menage les supprime à la fin
 
 Codes de sortie : 0 terminé, 1 échec (relancer reprend le rendu), 2 décision à prendre (relancer ne changera rien).
 """
@@ -19,6 +20,7 @@ import sys
 import time
 from pathlib import Path
 
+from . import menage
 from .blender_runner import BLENDER, GPU_GUARD, ROOT, blender_lock
 from .catalog import load_catalog
 from .timeline import ScenarioError, build_timeline, write_timeline
@@ -113,7 +115,7 @@ def prepare_frames(d: Path, now: dict[str, str], redo: bool = False, name: str =
         frames.rename(dst)
         if old_stamp.exists():
             old_stamp.replace(dst / old_stamp.name)
-        print(f"[refaire] {n} anciennes images gardées dans {dst} (environ 1 Mo chacune, à effacer à la main)", flush=True)
+        print(f"[refaire] {n} anciennes images gardées dans {dst} (supprimées quand la nouvelle vidéo sera vérifiée, sauf avec --garder)", flush=True)
         n = 0
     if n:
         end = (f"  Rien n'a été effacé. Pour tout rendre à nouveau : ajouter --refaire ({frames.name}/ sera renommé, pas supprimé).")
@@ -199,6 +201,9 @@ def _main_2d(a, tl: dict, cat: dict, d: Path, t0: float) -> int:
         dessin.rendre(tl, d / "extrait_2d", range(1, n + 1))
         subprocess.run(build_ffmpeg_cmd(tl["fps"], "extrait_2d/%05d.jpg", d / "extrait_2d.mp4", "subs.ass", "../../assets/fonts", "mix.wav"), cwd=d, check=True)
         print(f"[extrait] {d / 'extrait_2d.mp4'} en {time.time() - t0:.0f} s", flush=True)
+        if not a.garder:
+            montre("Extrait terminé", detail=str(d / "extrait_2d.mp4"))
+            menage.effacer_extrait(d, "2d")
         return 0
     frames = prepare_frames(d, fingerprint_2d(tl), a.refaire, frames_name("2d"))
     montre("Film en cours de dessin", dossier=frames, total=tl["total_frames"])
@@ -209,9 +214,10 @@ def _main_2d(a, tl: dict, cat: dict, d: Path, t0: float) -> int:
     assemble(d, tl["fps"], d / "final_2d.mp4", frames_pattern="frames_2d/%05d.jpg")
     make_thumbnail(d / "final_2d.mp4", d / "miniature_2d.jpg", 1.0)
     (d / "credits.txt").write_text(film_credits(tl, cat), encoding="utf-8")
-    if a.clean:
-        shutil.rmtree(frames)
     print(f"[fini] {d / 'final_2d.mp4'} en {time.time() - t0:.0f} s", flush=True)
+    if not a.garder:
+        montre("Film terminé", image=d / "miniature_2d.jpg", detail=str(d / "final_2d.mp4"))      # la fenêtre lâche les images avant le ménage
+        menage.nettoyer(d, "2d")
     return 0
 
 
@@ -238,7 +244,8 @@ def _main() -> int:
     ap.add_argument("--extrait", type=float, metavar="S", help="seulement les S premières secondes, montées avec le son")
     ap.add_argument("--refaire", action="store_true", help="nouveau rendu complet ; l'ancien dossier d'images est renommé")
     ap.add_argument("--live", action="store_true", help="montre le travail en direct : fenêtre Blender en 3D, fenêtre vidpipe.direct en 2D")
-    ap.add_argument("--clean", action="store_true", help="efface les images après le montage")
+    ap.add_argument("--garder", action="store_true", help="garde les images et le son intermédiaire ; par défaut, ils sont supprimés une fois la vidéo vérifiée")
+    ap.add_argument("--clean", action="store_true", help=argparse.SUPPRESS)      # ancien nom de ce qui se fait maintenant par défaut
     ap.add_argument("--samples", default="3")
     ap.add_argument("--percent", default="125")
     a = ap.parse_args()
@@ -300,6 +307,8 @@ def _main() -> int:
                                ["scale={}:{}:flags=lanczos".format(*tl["resolution"])])
         subprocess.run(cmd, cwd=d, check=True)
         print(f"[extrait] {d / 'extrait.mp4'} en {time.time() - t0:.0f} s", flush=True)
+        if not a.garder:
+            menage.effacer_extrait(d, "3d")
         return 0
     frames = prepare_frames(d, fingerprint(tl, cat, a.samples, a.percent), a.refaire)
     for k in sets:
@@ -313,9 +322,9 @@ def _main() -> int:
     assemble(d, tl["fps"], mp4, frames_pattern="frames/%05d.jpg")
     make_thumbnail(mp4, d / "miniature.jpg", 1.0)
     (d / "credits.txt").write_text(film_credits(tl, cat), encoding="utf-8")
-    if a.clean:
-        shutil.rmtree(frames)                                 # environ 1,5 Go par vidéo ; à faire après validation
     print(f"[fini] {mp4} en {time.time() - t0:.0f} s", flush=True)
+    if not a.garder:
+        menage.nettoyer(d, "3d")                              # jusqu'à 1,5 Go d'images par vidéo
     return 0
 
 

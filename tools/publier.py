@@ -93,7 +93,7 @@ def publier(racine: Path, vers: Path) -> tuple[list[str], list[str]]:
         if not faire(o, {**p["miniature"], "style": p.get("style")} if p.get("miniature") else None, mini):
             if (o / f"miniature{suf}.jpg").exists():
                 shutil.copy(o / f"miniature{suf}.jpg", mini)
-                avis.append(f"{v} : miniature composée impossible, image de la vidéo utilisée")
+                avis.append(f"{v} : miniature de la vidéo utilisée telle quelle (déjà composée par le ménage, ou image de la vidéo)")
             else:
                 avis.append(f"{v} : aucune miniature")
         cred = credits((o / "credits.txt").read_text(encoding="utf-8"))
