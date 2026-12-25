@@ -49,8 +49,9 @@ def texte_tiktok(p: dict, cred: str) -> str:
 
 def texte_youtube(p: dict, cred: str) -> str:
     y = p.get("youtube") or {}
+    src, crd = ("Sources:", "Credits:") if p.get("langue") == "en" else ("Sources :", "Crédits :")          # `langue: en` dans la fiche
     return (f"TITRE\n{y.get('titre') or p['titre']}\n\nDESCRIPTION\n{y.get('description') or p['description']}\n\n"
-            f"Sources :\n{sources(p)}\n\nCrédits :\n{cred}\n\n{tags(p)}\n\nRÉGLAGE : {REGLAGE}\n")
+            f"{src}\n{sources(p)}\n\n{crd}\n{cred}\n\n{tags(p)}\n\nRÉGLAGE : {REGLAGE}\n")
 
 
 def tags(p: dict) -> str: return " ".join(f"#{t.lstrip('#')}" for t in p.get("hashtags", []))

@@ -17,6 +17,21 @@ def load_catalog(path: Path = DEFAULT_CATALOG) -> dict:
     return cat
 
 
+LANGUES = {"fr": "French", "en": "English"}       # nom attendu par Qwen
+
+
+def voix_pour(cat: dict, voice_id: str, lang: str = "fr") -> dict:
+    """Entrée du catalogue pour une voix, dans la langue du scénario. En anglais : la jumelle « X_en » (tools/qwen/voix_anglaises.py).
+    Jamais une voix française qui lirait l'anglais : lève une erreur s'il n'y a pas de jumelle."""
+    v = {a: b for a, b in cat["voices"][voice_id].items() if a not in ("license", "credit")}
+    if lang == "fr":
+        return v
+    ref = f"{v.get('ref')}_{lang}"
+    if v.get("engine") != "qwen" or not (ROOT / "assets/voices/qwen" / f"{ref}_neutral.wav").exists():
+        raise ValueError(f"la voix '{voice_id}' n'existe pas en « {lang} » (la créer avec tools/qwen/voix_anglaises.py)")
+    return {**v, "ref": ref, "language": LANGUES[lang]}
+
+
 def catalog_summary(cat: dict) -> str:
     """Résumé lisible des identifiants autorisés (à injecter dans le prompt de Claude)."""
     lines = []

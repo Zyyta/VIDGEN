@@ -38,8 +38,50 @@ def _say_number(int_part: str, dec_part: str | None) -> str:
     return words
 
 
-def to_spoken(text: str) -> str:
+# --- anglais -------------------------------------------------------------------------------------------------
+LEXICON_EN: dict[str, str] = {
+    "km/h": "kilometers per hour", "mph": "miles per hour", "km": "kilometers", "kg": "kilos", "lbs": "pounds",
+    "°C": "degrees Celsius", "°F": "degrees Fahrenheit", "°": "degrees", "%": "percent", "CO2": "C O two", "DNA": "D N A",
+    "etc.": "et cetera", "vs.": "versus", "vs": "versus", "&": "and", "+": "plus",
+}
+_NUM_EN = re.compile(r"(?<![\w])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?")
+
+
+def _lexicon(s: str, lexicon: dict[str, str]) -> str:
+    for k in sorted(lexicon, key=len, reverse=True):
+        if re.match(r"\w", k):
+            s = re.sub(rf"(?<!\w){re.escape(k)}(?![\w])", lexicon[k], s)
+        else:
+            s = s.replace(k, f" {lexicon[k]} ")
+    return s
+
+
+def _hour_en(m: re.Match) -> str:
+    h, mn = int(m[1]), int(m[2])
+    return num2words(h) + (" o'clock" if mn == 0 and not m[3] else "" if mn == 0 else " oh " + num2words(mn) if mn < 10 else " " + num2words(mn))
+
+
+def _number_en(m: re.Match) -> str:
+    n = int(m[1].replace(",", ""))
+    if m[2]:
+        return num2words(n) + " point " + " ".join(num2words(int(d)) for d in m[2])
+    year = "," not in m[1] and len(m[1]) == 4 and 1100 <= n <= 2099          # « 2014 » → « twenty fourteen »
+    return num2words(n, to="year") if year else num2words(n)
+
+
+def _to_spoken_en(s: str) -> str:
+    s = re.sub(r"\b(\d{1,2}):(\d{2})\b(?=(\s*[ap]\.?m\b)?)", _hour_en, s, flags=re.I)
+    s = re.sub(r"\$(\d[\d,]*)(?:\.(\d{2}))?", lambda m: f"{m[1]} dollar{'s' if m[1] != '1' else ''}" + (f" and {int(m[2])} cents" if m[2] and int(m[2]) else ""), s)
+    s = re.sub(r"\b(\d+)(st|nd|rd|th)\b", lambda m: num2words(int(m[1]), to="ordinal"), s)
+    s = _NUM_EN.sub(_number_en, _lexicon(s, LEXICON_EN))
+    s = s.replace(">", " more than ").replace("<", " less than ")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def to_spoken(text: str, lang: str = "fr") -> str:
     """Convertit le texte affiché en texte prononcé. Idempotent sur un texte déjà en lettres."""
+    if lang == "en":
+        return _to_spoken_en(text)
     s = text
     s = _ORD_RE.sub(lambda m: "premier" if m.group(1) == "1" and m.group(2) == "er"
                     else ("première" if m.group(1) == "1" else num2words(int(m.group(1)), lang="fr", to="ordinal")), s)

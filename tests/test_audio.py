@@ -115,7 +115,7 @@ def _check_words(words, text, duration):
     assert [w["text"] for w in words] == W.display_words(text)
     prev = 0.0
     for w in words:
-        assert prev - 1e-9 <= w["start"] < w["end"] <= duration + 1e-9
+        assert prev - 1e-9 <= w["start"] < w["end"] <= duration + 1e-3      # les temps sont arrondis à la milliseconde
         prev = w["end"]
 
 

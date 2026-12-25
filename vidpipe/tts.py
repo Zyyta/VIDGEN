@@ -190,8 +190,8 @@ def _qwen_request(text: str, voice: dict, take: int) -> dict:
     emo = qwen_emotion(voice)
     ref = QWEN_REFS / f"{voice['ref']}_{emo}.wav"
     ref_text = json.loads((QWEN_REFS / "refs.json").read_text(encoding="utf-8"))[ref.stem]
-    key = hashlib.sha256(json.dumps([text, ref.stem, ref.stat().st_mtime_ns, take]).encode()).hexdigest()[:16]
-    return {"out": str(ROOT / "out" / "_voix" / f"{key}.wav"), "text": text, "ref": str(ref), "ref_text": ref_text, "seed": 100 + take}
+    key = hashlib.sha256(json.dumps([text, ref.stem, ref.stat().st_mtime_ns, take]).encode()).hexdigest()[:16]     # la langue est déjà dans ref.stem (« rex_en_happy »)
+    return {"language": voice.get("language", "French"), "out": str(ROOT / "out" / "_voix" / f"{key}.wav"), "text": text, "ref": str(ref), "ref_text": ref_text, "seed": 100 + take}
 
 
 def _qwen_run(reqs: list[dict]) -> None:

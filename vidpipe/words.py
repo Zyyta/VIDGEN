@@ -250,17 +250,19 @@ def align_words(recognized: list[dict], say: str, text: str, duration: float) ->
     return [{"text": w, "start": s, "end": e} for w, (s, e) in zip(disp, word_iv)]
 
 
-def match_quality(recognized: list[dict], say: str) -> float:
+def match_quality(recognized: list[dict], say: str, lang: str = "fr") -> float:
     """Similarité (0..1), au niveau des caractères, entre la transcription et ``say``.
 
     La transcription doit avoir été faite SANS prompt : si l'on souffle ``say`` à Whisper, il
     « reconnaît » la phrase attendue même dans du charabia et le score ne veut plus rien dire.
     Comparer des caractères (et non des mots) tolère les homophones (« deux cœurs » / « de cœur »)."""
-    rec_text = to_spoken(re.sub(r"\b(\d{1,2}) ?h ?(\d{2})?\b", r"\1 heures \2 ", " ".join(str(w.get("word", "")).strip() for w in recognized)))     # « 2h47 »
-    rec, ref = "".join(norm_subtokens(rec_text)), "".join(norm_subtokens(to_spoken(say)))
-    if not rec or not ref:
-        return 0.0
-    return SequenceMatcher(None, rec, ref, autojunk=False).ratio()
+    heard = " ".join(str(w.get("word", "")).strip() for w in recognized)
+    if lang == "fr":
+        heard = re.sub(r"\b(\d{1,2}) ?h ?(\d{2})?\b", r"\1 heures \2 ", heard)     # « 2h47 »
+    ref = "".join(norm_subtokens(to_spoken(say, lang)))
+    readings = [heard] + ([re.sub(r"\b(\d{1,2})([0-5]\d)\b", r"\1:\2", heard)] if lang == "en" else [])     # whisper écrit « 247 » pour « 2:47 »
+    recs = ["".join(norm_subtokens(to_spoken(h, lang))) for h in readings]
+    return max((SequenceMatcher(None, rec, ref, autojunk=False).ratio() for rec in recs if rec and ref), default=0.0)
 
 
 # ---------------------------------------------------------------------------
@@ -292,14 +294,14 @@ def load_16k(wav: Path) -> np.ndarray:
     return np.frombuffer(res.stdout, dtype="<f4").copy()
 
 
-def transcribe_words(wav: Path, prompt: str | None = None, model_name: str | None = None) -> list[dict]:
+def transcribe_words(wav: Path, prompt: str | None = None, model_name: str | None = None, language: str = "fr") -> list[dict]:
     """Mots reconnus par faster-whisper : ``[{word, start, end, probability}]``."""
     name = model_name or os.environ.get("VIDPIPE_WHISPER_MODEL", DEFAULT_MODEL)
     model = _get_model(name)
     t0 = time.perf_counter()
     segments, _info = model.transcribe(
         load_16k(Path(wav)),
-        language="fr",
+        language=language,
         word_timestamps=True,
         beam_size=5,
         vad_filter=False,
@@ -337,19 +339,19 @@ def snap_to_silences(words: list[dict], pauses: list[tuple[float, float]]) -> li
     return out
 
 
-def word_times(wav: Path, say: str, text: str) -> list[dict]:
+def word_times(wav: Path, say: str, text: str, language: str = "fr") -> list[dict]:
     """``[{text, start, end}]`` pour les mots de ``text``, relatifs au début de la réplique."""
     info = sf.info(str(wav))
     duration = info.frames / info.samplerate
     try:
         # 1er passage SANS prompt : juge honnêtement si la voix a bien dit le texte.
-        q = match_quality(transcribe_words(Path(wav)), say)
+        q = match_quality(transcribe_words(Path(wav), language=language), say, language)
         LAST_STATS["match"] = q
         if q < 0.5:
             _LOG.warning("Transcription trop éloignée de say (%.2f) : repli proportionnel", q)
             return proportional_words(text, duration, say)
         # 2e passage AVEC prompt : oriente l'orthographe vers `say`, pour l'alignement seulement.
-        rec = transcribe_words(Path(wav), prompt=say)
+        rec = transcribe_words(Path(wav), prompt=say, language=language)
         return snap_to_silences(align_words(rec, say, text, duration), silences(load_16k(Path(wav))))
     except Exception as exc:  # noqa: BLE001 — tout échec → repli
         _LOG.warning("faster-whisper indisponible (%s) : repli proportionnel", exc)

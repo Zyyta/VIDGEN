@@ -1,0 +1,13 @@
+# Textes et miniature de une_derniere_en.yaml, lus par tools/publier.py
+ordre: 15
+style: 2d
+langue: en
+publier: false
+raison: "Première vidéo en anglais : voix à valider par Firas."
+titre: "Why you ALWAYS watch one more video 📱🧠"
+description: "Your brain vs. your phone at 2:47 AM. The real secret behind endless scrolling, and three ways to break free. Can you make it to the end?"
+hashtags: [phone, brain, sleep, dopamine, didyouknow]
+sources:
+  - "Dopamine and uncertain rewards: Fiorillo, Tobler, Schultz, Science, 2003 (study in monkeys)"
+  - "Grayscale screens and screen time: preregistered field experiment, 112 people, Mobile Media & Communication, 2023"
+miniature: { plan: s01, a: 0.55, texte: "ONE MORE?" }

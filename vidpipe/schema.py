@@ -152,7 +152,7 @@ class Captions(_Strict):
 class Meta(_Strict):
     title: str
     format: Literal["fact", "story"] = "fact"
-    language: Literal["fr"] = "fr"
+    language: Literal["fr", "en"] = "fr"        # voix, contrôle, textes dessinés
     target_duration: float | None = None
     style: Literal["2d", "3d"] | None = None      # rendu habituel de ce scénario ; `--style` l'emporte, 3d par défaut
     fps: int = 30
@@ -201,6 +201,7 @@ class Script(_Strict):
 
 def validate_against_catalog(script: Script, catalog: dict) -> list[str]:
     """Renvoie la liste des erreurs de références au catalogue (vide si tout va bien)."""
+    from .catalog import voix_pour
     errors: list[str] = []
     chars = catalog.get("characters", {})
     voices = catalog.get("voices", {})
@@ -231,6 +232,11 @@ def validate_against_catalog(script: Script, catalog: dict) -> list[str]:
         voice = c.voice or chars[c.character].get("default_voice")
         if voice and voice not in voices:
             errors.append(f"cast {c.id} : voix inconnue '{voice}' (connues : {sorted(voices)})")
+        if voice in voices and script.meta.language != "fr" and any(l.actor == c.id for s in script.shots for l in s.lines):
+            try:
+                voix_pour(catalog, voice, script.meta.language)
+            except ValueError as e:
+                errors.append(f"cast {c.id} : {e}")
         if c.voice is None and voice is None and any(l.actor == c.id for s in script.shots for l in s.lines):
             errors.append(f"cast {c.id} : parle mais n'a pas de voix")
     if script.meta.music and script.meta.music.id not in music:

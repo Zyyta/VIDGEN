@@ -14,3 +14,7 @@ assets/studio/
 assets/nature/
 assets/sets/*.blend
 assets/voices/*.onnx
+tools/voxcpm/.venv/
+tools/voxcpm/models/
+tools/chatterbox/.venv/
+tools/chatterbox/models/

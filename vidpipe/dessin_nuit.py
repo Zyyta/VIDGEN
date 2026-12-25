@@ -8,13 +8,13 @@ import numpy as np
 import skia
 
 from .dessin import (BORD, DECORS, H, INK, OBJETS, PAPIER, PERSONNAGES, RAYONS, TABLE, VISAGE, W, _ET, _OU, _cadre, brow, cap, curve, dans, ease, eye, fill, form, glove,
-                     ink, limb, melange, mouth, move, oval, police, poly, rayons, sueur, trame)
+                     ink, limb, melange, mouth, move, oval, police, poly, rayons, sueur, traduire, trame)
 
 
 def boite(x, y, w, h, r): p = skia.Path(); p.addRoundRect(skia.Rect.MakeLTRB(x - w, y - h, x + w, y + h), r, r); return p
 def ecrit(c, txt, x, y, taille, color=INK, bord=0, nom="Anton.ttf"):
     """Texte centré en (x, y), avec un contour d'encre facultatif."""
-    f = police(nom, taille); g = x - f.measureText(txt) / 2; base = y + taille * .36
+    txt = traduire(txt); f = police(nom, taille); g = x - f.measureText(txt) / 2; base = y + taille * .36
     if bord: q = skia.Paint(Color=skia.ColorSetRGB(21, 16, 28), AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=bord, StrokeJoin=skia.Paint.kRound_Join); c.drawString(txt, g, base, f, q)
     c.drawString(txt, g, base, f, fill(color))
 def coeur(x, y, s): p = curve([(0, 34, 1), (-40, -4), (-30, -34), (0, -18, 1), (30, -34), (40, -4)]); p.transform(skia.Matrix().setScale(s, s)); return move(p, x, y)

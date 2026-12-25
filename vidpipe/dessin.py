@@ -8,6 +8,7 @@ from __future__ import annotations
 import functools
 import math
 import os
+import re
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -104,6 +105,21 @@ def limb(c, P, r0, r1, base, shade, w=9):
         q = q[np.linalg.norm(q[:, None] - S[None], axis=2).min(1) > r[:, 0] * .96]                      # dans le pli du coude, le bord se recoupe : on l'ôte
         if len(q) > 3: ink(c, curve([tuple(v) for v in q[::max(1, len(q) // 9)]] + [tuple(q[-1])], False), w, taper=False)          # bouts ouverts : pas de trait à l'épaule
 def cap(x0, y0, x1, y1, r): d = np.array([x1 - x0, y1 - y0], float); n = np.array([-d[1], d[0]]) / np.linalg.norm(d) * r; A, B = np.array([x0, y0]), np.array([x1, y1]); return skia.Op(skia.Op(poly(A + n, B + n, B - n, A - n), oval(x0, y0, r, r), _OU), oval(x1, y1, r, r), _OU)
+LANGUE, SANS_TRADUCTION = ["fr"], set()          # langue du film en cours (un film par processus) ; textes dessinés sans équivalent anglais
+ANGLAIS = {"DOSSIER N° 200": "CASE FILE 200", "DODO": "SLEEP", "23 H": "11 PM", "(PROMIS)": "(PROMISE)", "JACKPOT !": "JACKPOT!", "ENCORE ?": "AGAIN?", "BOF": "MEH", "BOF.": "MEH.", "HAHA": "HAHA",
+           "ENCORE": "AGAIN", "DOPAMINE": "DOPAMINE", "ENNUYEUX": "BORING", "Z": "Z", "MES HONTES": "MY SHAME", "OUAAAH": "YAAAWN", "PATATE !": "POTATO!", "PATATE…": "POTATO…", "CHUT.": "SHHH.", "POP !": "POP!",
+           "AAAAAH !": "AAAAAH!", "ON TOMBE ?!": "FALLING?!", "(AUCUNE IDÉE)": "(NO IDEA)", "MUSCLES": "MUSCLES", "COUPABLES": "SUSPECTS", "CAFÉ": "COFFEE", "STRESS": "STRESS", "SPORT TARD": "LATE GYM",
+           "CO2": "CO2", "SLURP": "SLURP", "AU REVOIR !": "BYE BYE!", "MAMAN ?": "MOM?", "HA HA": "HA HA", "COUCOU LÉA !": "HI EMMA!", "EN VRAI": "IN REALITY", "IL IMAGINE": "IN HIS HEAD"}
+
+
+def traduire(txt):
+    """Texte dessiné dans l'image, dans la langue du film. Un oubli est noté : tests/test_anglais.py le refuse."""
+    if LANGUE[0] == "fr" or not any(x.isalpha() for x in txt): return txt
+    if m := re.fullmatch(r"(\d+) SUR (\d+)", txt): return f"{m[1]} OUT OF {m[2]}"
+    if txt not in ANGLAIS: SANS_TRADUCTION.add(txt)
+    return ANGLAIS.get(txt, txt)
+
+
 @functools.lru_cache(None)
 def police(nom, taille): return skia.Font(skia.Typeface.MakeFromFile(str(ROOT / "assets/fonts" / nom)), taille)
 
@@ -293,7 +309,7 @@ def table():
     rec = skia.PictureRecorder(); c = rec.beginRecording(skia.Rect.MakeLTRB(-700, 1200, 1800, 2600)); top, front = poly((-700, TABLE), (1800, TABLE), (1800, BORD), (-700, BORD)), poly((-700, BORD), (1800, BORD), (1800, 2600), (-700, 2600))
     c.drawPath(top, fill("B4603A")); trame(c, top, "E99A55", 540, 1560, 540, 1290, 22, .8); c.drawPath(oval(320, 1334, 250, 22), fill("6B2F2C")); c.drawPath(oval(760, 1334, 230, 20), fill("6B2F2C")); c.drawPath(front, fill("5A2C2A")); trame(c, front, "2A1420", 540, 1480, 540, 1900, 24)
     ink(c, curve([(-700, TABLE), (540, TABLE - 3), (1800, TABLE)], False), 11, taper=False); ink(c, curve([(-700, BORD), (540, BORD + 3), (1800, BORD)], False), 15, taper=False)
-    c.save(); c.translate(640, 1440); c.rotate(-5); form(c, poly((-190, -58), (150, -58), (190, 58), (-230, 58)), "E8B25C", "A8682E", -10, -14, 9, tone=False); form(c, poly((-166, -46), (132, -46), (160, 42), (-196, 42)), "FFF3D2", w=6); c.drawString("DOSSIER N° 200", -138, 8, police("SpecialElite.ttf", 34), fill(INK)); c.restore()
+    c.save(); c.translate(640, 1440); c.rotate(-5); form(c, poly((-190, -58), (150, -58), (190, 58), (-230, 58)), "E8B25C", "A8682E", -10, -14, 9, tone=False); form(c, poly((-166, -46), (132, -46), (160, 42), (-196, 42)), "FFF3D2", w=6); c.drawString(traduire("DOSSIER N° 200"), -138, 8, police("SpecialElite.ttf", 34), fill(INK)); c.restore()
     return rec.finishRecordingAsPicture()
 
 
@@ -398,7 +414,7 @@ VISAGE = {"suspecte_fraise": (320, 1040, 1.72, 2.35), "inspecteur_banane": (772,
 
 
 class Film:
-    def __init__(s, tl): s.tl, s.fps, s.cast, s.poses = tl, tl["fps"], {c["id"]: c["character"] for c in tl["cast"]}, jouer(tl); s.plan = {f: sh for sh in tl["shots"] for f in range(sh["start_frame"], sh["end_frame"] + 1)}; s.memo = {}
+    def __init__(s, tl): LANGUE[0] = tl.get("language", "fr"); s.tl, s.fps, s.cast, s.poses = tl, tl["fps"], {c["id"]: c["character"] for c in tl["cast"]}, jouer(tl); s.plan = {f: sh for sh in tl["shots"] for f in range(sh["start_frame"], sh["end_frame"] + 1)}; s.memo = {}
 
 
 def camera(film, sh, f):

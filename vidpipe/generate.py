@@ -28,7 +28,14 @@ from .schema import GESTURES, Script
 
 PROMPT_FILE = ROOT / "prompts" / "scenario.md"
 EXAMPLES = {"enquete": ROOT / "scripts" / "affaire_fraise_v2.yaml", "studio": ROOT / "scripts" / "chenille.yaml"}
+LANGUE_EN = """en anglais
+
+## Langue du fichier : ANGLAIS
+Cette consigne l'emporte sur les autres. Tout ce que le spectateur lit ou entend (`title`, `text`, `say`, `overlay`, `emphasis`, `word:xxx`) est en anglais américain naturel et parlé, pensé en anglais et non traduit mot à mot ; ponctuation anglaise (pas d'espace avant ? et !).
+Mets `language: en` et `style: 2d` dans `meta`. Les identifiants du catalogue et les commentaires `# À VÉRIFIER` restent tels quels, en français.
+Suite de la consigne"""
 UNIVERS = "enquete"                # interrogatoire ; « studio » = forêt et personnages Blender Studio
+EXAMPLE_EN = ROOT / "scripts" / "une_derniere_en.yaml"
 LESSONS_FILE = ROOT / "lecons.md"
 SCRIPTS = ROOT / "scripts"
 FPS = 24
@@ -124,13 +131,13 @@ def recipe(path: Path) -> str:
             f"  - deuxième plan : {desc(sh[1]) if len(sh) > 1 else '-'}\n  - fin : {desc(sh[-1])}")
 
 
-def build_prompt(topic: str, duration: float, catalog: dict, univers: str = UNIVERS) -> str:
+def build_prompt(topic: str, duration: float, catalog: dict, univers: str = UNIVERS, lang: str = "fr") -> str:
     values = {
-        "topic": topic, "duration": f"{duration:.0f}", "words": f"{duration * CHARS_PER_S / CHARS_PER_WORD:.0f}",
+        "topic": topic, "langue": LANGUE_EN if lang == "en" else "en français", "duration": f"{duration:.0f}", "words": f"{duration * CHARS_PER_S / CHARS_PER_WORD:.0f}",
         "catalog": film_summary(catalog, univers), "univers": (ROOT / "prompts" / f"univers_{univers}.md").read_text(encoding="utf-8").strip(), "lessons": LESSONS_FILE.read_text(encoding="utf-8").strip() if LESSONS_FILE.exists() else "(aucune)",
         "recent": "\n".join(recipe(p) for p in recent_scripts(catalog)) or "(aucune)",
         "schema": json.dumps(Script.model_json_schema(), ensure_ascii=False, indent=1),
-        "example": EXAMPLES[univers].read_text(encoding="utf-8").strip(),
+        "example": (EXAMPLE_EN if lang == "en" else EXAMPLES[univers]).read_text(encoding="utf-8").strip(),
     }
     # une seule passe : un texte inséré qui contient « {topic} » n'est pas remplacé à son tour
     return re.sub(r"\{(%s)\}" % "|".join(values), lambda m: values[m[1]], PROMPT_FILE.read_text(encoding="utf-8"))
@@ -157,12 +164,12 @@ def ask_claude(prompt: str, model: str | None = None, timeout: int = 300) -> str
 
 
 def generate(topic: str, duration: float = 67, out: Path | None = None,
-             max_attempts: int = 3, model: str | None = None, force: bool = False) -> Path:
+             max_attempts: int = 3, model: str | None = None, force: bool = False, lang: str = "fr") -> Path:
     catalog = load_catalog()
     out = Path(out) if out else SCRIPTS / f"{slugify(topic)}.yaml"
     if out.exists() and not force:                       # avant l'appel : inutile de payer une réponse qu'on jetterait
         raise FileExistsError(f"{out} existe déjà : choisir un autre nom avec --out, ou ajouter --force pour le remplacer")
-    base = build_prompt(topic, duration, catalog)
+    base = build_prompt(topic, duration, catalog, lang=lang)
     prompt, draft = base, Path(tempfile.mkdtemp(prefix="vidpipe_scenario_")) / out.name
     for attempt in range(1, max_attempts + 1):
         print(f"[claude] essai {attempt}/{max_attempts}…", flush=True)
@@ -171,6 +178,8 @@ def generate(topic: str, duration: float = 67, out: Path | None = None,
         script, errors = load_script(draft, catalog)
         if script is not None:
             errors = film_errors(script, catalog)
+            if script.meta.language != lang:
+                errors.append(f"meta.language : {script.meta.language} au lieu de {lang}")
         if not errors:
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(text, encoding="utf-8", newline="\n")
@@ -190,6 +199,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--duration", type=float, default=67, help="durée visée en s (TikTok Rewards : > 60)")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--model")
+    ap.add_argument("--lang", choices=["fr", "en"], default="fr", help="langue de la vidéo (en : anglais américain, dessin animé 2D)")
     ap.add_argument("--force", action="store_true", help="remplace un scénario existant")
     ap.add_argument("--print-prompt", action="store_true", help="affiche le prompt sans appeler Claude")
     ap.add_argument("--render", action="store_true", help="enchaîne avec les images de contrôle (vidpipe.film --stills)")
@@ -197,10 +207,10 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if args.print_prompt:
-        print(build_prompt(args.topic, args.duration, load_catalog()))
+        print(build_prompt(args.topic, args.duration, load_catalog(), lang=args.lang))
         return 0
     try:
-        path = generate(args.topic, args.duration, args.out, model=args.model, force=args.force)
+        path = generate(args.topic, args.duration, args.out, model=args.model, force=args.force, lang=args.lang)
     except (FileExistsError, FileNotFoundError, RuntimeError) as e:
         print(f"[arrêt] {e}", file=sys.stderr)
         return 1

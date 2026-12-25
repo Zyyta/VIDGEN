@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+from functools import partial
 from pathlib import Path
 from typing import Callable
 
 import soundfile as sf
 
-from .catalog import ROOT
+from .catalog import ROOT, voix_pour
 from .normalize import to_spoken
 from .schema import Script, find_word
 
@@ -178,9 +179,10 @@ def build_timeline(
     if lipsync is None:
         from .lipsync import mouth_cues as lipsync
     quality: Callable[[], float | None] = lambda: None
+    lang = script.meta.language
     if word_times is None:
         from . import words as _words
-        word_times = _words.word_times
+        word_times = _words.word_times if lang == "fr" else partial(_words.word_times, language=lang)
 
         def quality() -> float | None:
             return _words.LAST_STATS.pop("match", NO_CHECK)
@@ -201,10 +203,10 @@ def build_timeline(
     batch = []
     for k, line in enumerate(l for s in script.shots for l in s.lines):
         m = cast_by_id[line.actor]
-        v = {a: b for a, b in voices[m.voice or chars[m.character].get("default_voice")].items() if a not in ("license", "credit")}
+        v = voix_pour(catalog, m.voice or chars[m.character].get("default_voice"), lang)
         if v.get("engine") == "qwen":
             v["emotion"] = line.emotion
-            say = line.say or to_spoken(line.text)
+            say = line.say or to_spoken(line.text, lang)
             if not (audio_dir / f"line_{k:02d}.wav").exists() or _cached_line(audio_dir / f"line_{k:02d}.meta.json", _digest(QA_VERSION, say, v, line.text), v) is None:
                 batch.append((say, v))
     if batch:
@@ -216,10 +218,10 @@ def build_timeline(
         for line in shot.lines:
             member = cast_by_id[line.actor]
             voice_id = member.voice or chars[member.character].get("default_voice")
-            voice = {k: v for k, v in voices[voice_id].items() if k not in ("license", "credit")}
+            voice = voix_pour(catalog, voice_id, lang)
             if voice.get("engine") == "qwen":
                 voice["emotion"] = line.emotion
-            say = line.say or to_spoken(line.text)
+            say = line.say or to_spoken(line.text, lang)
             wav = audio_dir / f"line_{idx:02d}.wav"
             meta_path = audio_dir / f"line_{idx:02d}.meta.json"
             key = _digest(QA_VERSION, say, voice, line.text)
@@ -314,6 +316,7 @@ def build_timeline(
     timeline = {
         "video_id": video_dir.name,
         "title": script.meta.title,
+        "language": lang,
         "fps": fps,
         "resolution": list(script.meta.resolution),
         "duration": round(duration, 4),

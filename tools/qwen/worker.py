@@ -5,6 +5,7 @@
 
 design : [{"out": wav, "text": str, "describe": str, "seed": int}]
 speak  : [{"out": wav, "text": str, "ref": wav, "ref_text": str, "seed": int}]
+« language » est facultatif dans une demande : "French" par défaut, "English" pour l'anglais.
 Toutes les demandes d'un lot passent dans un seul chargement du modèle (4 Go de mémoire vidéo).
 """
 import json, os, sys, time
@@ -23,10 +24,10 @@ for r in reqs:
     t = time.time(); torch.manual_seed(r.get("seed", 0)); torch.cuda.manual_seed_all(r.get("seed", 0))
     limit = 40 + int(len(r["text"]) * 2.2)                 # 12 jetons/s : coupe court à un éventuel babillage sans fin
     if mode == "design":
-        w, sr = m.generate_voice_design(text=r["text"], instruct=r["describe"], language="French", max_new_tokens=limit)
+        w, sr = m.generate_voice_design(text=r["text"], instruct=r["describe"], language=r.get("language", "French"), max_new_tokens=limit)
     else:
         if r["ref"] not in prompts:
             prompts[r["ref"]] = m.create_voice_clone_prompt(ref_audio=r["ref"], ref_text=r["ref_text"])
-        w, sr = m.generate_voice_clone(text=r["text"], language="French", voice_clone_prompt=prompts[r["ref"]], max_new_tokens=limit)
+        w, sr = m.generate_voice_clone(text=r["text"], language=r.get("language", "French"), voice_clone_prompt=prompts[r["ref"]], max_new_tokens=limit)
     a = np.asarray(w[0], dtype=np.float32); Path(r["out"]).parent.mkdir(parents=True, exist_ok=True); sf.write(r["out"], a, sr)
     print(f"[voix] {Path(r['out']).name} {len(a)/sr:.2f}s en {time.time()-t:.1f}s vram {torch.cuda.max_memory_allocated()/1e9:.1f}Go", flush=True)
