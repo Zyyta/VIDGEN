@@ -298,6 +298,7 @@ def test_cutscene_prompt():
     assert "A job interview" in p and "marlo" in menu and "window" in menu and "commissariat" not in menu and "rex" not in menu
     assert "The Bill" in p and '"Gen"' in p
     autre = G.build_prompt("x", 65, CAT)
+    assert "## Style IA" in G.lecons(True) and "## Style IA" not in G.lecons(False) and "## Style 2D" in G.lecons(False)
     assert '"Gen"' not in autre and '"gen"' not in autre and "cutscene" not in autre
 
 

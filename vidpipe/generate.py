@@ -52,6 +52,14 @@ CHARS_PER_WORD = 5.3
 _YAML_BLOCK = re.compile(r"```ya?ml\s*\n(.*?)```", re.S)
 
 
+def lecons(cutscene: bool) -> str:
+    """Leçons pour le prompt. Les parties « ## Style IA » parlent de réglages que les autres univers n'ont pas : gardées pour « cutscene » seulement."""
+    if not LESSONS_FILE.exists():
+        return "(aucune)"
+    parties = re.split(r"(?m)^(?=## )", LESSONS_FILE.read_text(encoding="utf-8"))
+    return "".join(p for p in parties if cutscene or not p.startswith("## Style IA")).strip()
+
+
 def slugify(text: str, max_len: int = 40) -> str:
     s = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     s = re.sub(r"[^a-zA-Z0-9]+", "_", s).strip("_").lower()
@@ -176,7 +184,7 @@ def build_prompt(topic: str, duration: float, catalog: dict, univers: str = UNIV
     recents = recent_scripts(catalog, kinds=("ia",)) if cutscene else recent_scripts(catalog)
     values = {
         "topic": topic, "langue": LANGUE_EN if lang == "en" else "en français", "duration": f"{duration:.0f}", "words": f"{duration * CHARS_PER_S / CHARS_PER_WORD:.0f}",
-        "catalog": film_summary(catalog, univers), "univers": "" if cutscene else (ROOT / "prompts" / f"univers_{univers}.md").read_text(encoding="utf-8").strip(), "lessons": LESSONS_FILE.read_text(encoding="utf-8").strip() if LESSONS_FILE.exists() else "(aucune)",
+        "catalog": film_summary(catalog, univers), "univers": "" if cutscene else (ROOT / "prompts" / f"univers_{univers}.md").read_text(encoding="utf-8").strip(), "lessons": lecons(cutscene),
         "recent": "\n".join(recipe(p) for p in recents) or "(aucune)",
         "schema": json.dumps(schema, ensure_ascii=False, indent=1),
         "example": (EXAMPLE_EN if lang == "en" and not cutscene else EXAMPLES[univers]).read_text(encoding="utf-8").strip(),
