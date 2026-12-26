@@ -17,7 +17,7 @@ import soundfile as sf
 
 from .catalog import ROOT, voix_pour
 from .normalize import to_spoken
-from .schema import Script, find_word
+from .schema import PLAN_IA_MAX, Script, find_word
 
 GAP_BETWEEN_LINES = 0.12  # silence entre deux répliques d'un même plan (s)
 
@@ -300,7 +300,14 @@ def build_timeline(
         })
         if shot.props:
             shots_out[-1]["props"] = _shot_props(shot, catalog, start, end, line_starts, words, fps)
+        if script.meta.style == "ia":               # clés absentes des autres styles : leur empreinte de rendu ne change pas
+            shots_out[-1]["gen"] = shot.gen.model_dump(by_alias=True)
         t = end
+
+    if script.meta.style == "ia":
+        duree = lambda s: (s["end_frame"] - s["start_frame"] + 1) / fps
+        if longs := [f"{s['id']} ({duree(s):.2f} s)" for s in shots_out if duree(s) > PLAN_IA_MAX + 1e-6]:
+            raise ScenarioError(f"plans trop longs pour le moteur ia ({PLAN_IA_MAX} s au plus) : {', '.join(longs)}. Couper ces plans en deux ou raccourcir le texte")
 
     duration = t
     total_frames = shots_out[-1]["end_frame"]
@@ -330,6 +337,8 @@ def build_timeline(
         "shots": shots_out,
         "lines": lines_out,
     }
+    if script.meta.style == "ia":
+        timeline["style"] = "ia"
     return timeline
 
 

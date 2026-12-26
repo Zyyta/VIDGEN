@@ -23,3 +23,4 @@ tools/comfy/*
 !tools/comfy/requirements.lock.txt
 !tools/comfy/start.ps1
 !tools/comfy/stop.ps1
+assets/ia/**/candidats/

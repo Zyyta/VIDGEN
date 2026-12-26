@@ -3,6 +3,7 @@ validation (schéma, catalogue, règles du moteur film) et nouvel essai en renvo
 
     uv run python -m vidpipe.generate "Pourquoi le ciel est bleu"
     uv run python -m vidpipe.generate "..." --render     # enchaîne avec une image de contrôle par plan
+    uv run python -m vidpipe.generate "..." --univers cutscene   # fiction en anglais pour le moteur ia (cinématique de jeu vidéo)
     uv run python -m vidpipe.generate "..." --force      # remplace un scénario existant
 
 Utilise l'abonnement Claude de la session `claude` déjà connectée (pas de clé d'API).
@@ -24,17 +25,22 @@ import yaml
 
 from .catalog import ROOT, load_catalog
 from .run import load_script
-from .schema import GESTURES, Script
+from .schema import GESTURES, PLAN_IA_MAX, Script
 
 PROMPT_FILE = ROOT / "prompts" / "scenario.md"
-EXAMPLES = {"enquete": ROOT / "scripts" / "affaire_fraise_v2.yaml", "studio": ROOT / "scripts" / "chenille.yaml"}
+PROMPT_CUTSCENE = ROOT / "prompts" / "univers_cutscene.md"      # consigne complète : scenario.md demande l'inverse (vertical, faits vrais, accroche écrite)
+EXAMPLES = {"enquete": ROOT / "scripts" / "affaire_fraise_v2.yaml", "studio": ROOT / "scripts" / "chenille.yaml", "cutscene": ROOT / "scripts" / "addition.yaml"}
 LANGUE_EN = """en anglais
 
 ## Langue du fichier : ANGLAIS
 Cette consigne l'emporte sur les autres. Tout ce que le spectateur lit ou entend (`title`, `text`, `say`, `overlay`, `emphasis`, `word:xxx`) est en anglais américain naturel et parlé, pensé en anglais et non traduit mot à mot ; ponctuation anglaise (pas d'espace avant ? et !).
 Mets `language: en` et `style: 2d` dans `meta`. Les identifiants du catalogue et les commentaires `# À VÉRIFIER` restent tels quels, en français.
 Suite de la consigne"""
-UNIVERS = "enquete"                # interrogatoire ; « studio » = forêt et personnages Blender Studio
+UNIVERS = "enquete"                # interrogatoire ; « studio » = forêt et personnages Blender Studio ; « cutscene » = moteur ia
+KINDS = {"cutscene": "ia"}         # `kind` du catalogue quand il ne porte pas le nom de l'univers
+PLANS_MIN, PLANS_MAX = 28, 45      # cutscene : 60 à 70 s de plans de 1 à 4 s
+CUTSCENE_MIN, CUTSCENE_MAX = 62, 75
+MOTS_MAX = 12                      # cutscene : mots par réplique (8 demandés dans la consigne)
 EXAMPLE_EN = ROOT / "scripts" / "une_derniere_en.yaml"
 LESSONS_FILE = ROOT / "lecons.md"
 SCRIPTS = ROOT / "scripts"
@@ -55,14 +61,16 @@ def slugify(text: str, max_len: int = 40) -> str:
 def estimate_duration(script: Script) -> float:
     """Durée probable (s) avant synthèse. Calée sur les 6 vidéos existantes : erreur de 5 % au plus."""
     lines = [l for s in script.shots for l in s.lines]
-    pads = sum(s.pad_before + s.pad_after for s in script.shots)
+    pads = sum(s.pad_before + s.pad_after for s in script.shots if s.lines)          # la timeline ignore ces marges sur un plan muet
     silent = sum(s.duration or 0 for s in script.shots if not s.lines)
     return (sum(len(l.text) for l in lines) * .0625 + len(lines) * .15 + pads) * .915 + silent
 
 
 def film_catalog(catalog: dict, univers: str = "studio") -> dict:
-    """Catalogue réduit à un univers du moteur film : « studio » (forêt) ou « enquete » (interrogatoire)."""
-    chars = {k: v for k, v in catalog["characters"].items() if v.get("kind") == univers}
+    """Catalogue réduit à un univers : « studio » (forêt), « enquete » (interrogatoire) ou « cutscene » (moteur ia)."""
+    chars = {k: v for k, v in catalog["characters"].items() if v.get("kind") == KINDS.get(univers, univers)}
+    if univers == "cutscene":
+        return {**catalog, "characters": chars, "sets": {k: v for k, v in catalog["sets"].items() if v.get("kind") == "ia"}, "props": {}}
     sets = {k: v for k, v in catalog["sets"].items() if (v.get("engine") == "enquete" if univers == "enquete" else v.get("file"))}
     return {**catalog, "characters": chars, "sets": sets}
 
@@ -74,6 +82,10 @@ def universe(cast: list[str], catalog: dict) -> str:
 def film_summary(catalog: dict, univers: str = UNIVERS) -> str:
     cat = film_catalog(catalog, univers)
     name = lambda d: ", ".join(f"{k} ({v['description']})" if isinstance(v, dict) and v.get("description") else k for k, v in d.items())
+    if univers == "cutscene":
+        decors = ", ".join(f"{k} ({v['description']} ; vues `plate` : {', '.join(v['plates'])})" for k, v in cat["sets"].items())
+        return "\n".join([f"- personnages : {name(cat['characters'])}", f"- décors : {decors}", f"- musiques : {name(cat['music'])}",
+                          f"- effets sonores : {', '.join(cat['sfx'])}"])
     sets = ", ".join(f"{k} (repères : {', '.join(v.get('marks', []))})" for k, v in cat["sets"].items())
     return "\n".join([f"- personnages : {name(cat['characters'])}", f"- décors : {sets}", f"- gestes : {', '.join(GESTURES)}",
                       f"- objets (`props`) : {name(cat.get('props', {})) or '(aucun)'}", f"- musiques : {name(cat['music'])}",
@@ -102,9 +114,33 @@ def film_errors(script: Script, catalog: dict) -> list[str]:
     return err
 
 
-def recent_scripts(catalog: dict, n: int = 3, folder: Path | None = None) -> list[Path]:
+def cutscene_errors(script: Script, catalog: dict) -> list[str]:
+    """Règles du format cutscene que le schéma général ne vérifie pas."""
+    m, err = script.meta, []
+    for nom, lu, voulu in (("style", m.style, "ia"), ("language", m.language, "en"), ("fps", m.fps, FPS),
+                           ("resolution", list(m.resolution), [1080, 1080]), ("captions.style", m.captions.style, "cutscene")):
+        if lu != voulu:
+            err.append(f"meta.{nom} : {lu} au lieu de {voulu}")
+    if not PLANS_MIN <= len(script.shots) <= PLANS_MAX:
+        err.append(f"{len(script.shots)} plans, attendu entre {PLANS_MIN} et {PLANS_MAX}")
+    for s in script.shots:
+        d = max(sum(len(l.text) * .0625 + .15 for l in s.lines) + s.pad_before + s.pad_after if s.lines else 0, s.duration or 0)
+        if d > PLAN_IA_MAX:
+            err.append(f"plan {s.id} : environ {d:.1f} s, {PLAN_IA_MAX} s au plus : couper ce plan en deux")
+        err += [f"plan {s.id} : réplique de {n} mots, {MOTS_MAX} au plus" for l in s.lines if (n := len(l.text.split())) > MOTS_MAX]
+        if s.actions or s.props or s.react or s.place or any(l.gesture for l in s.lines):
+            err.append(f"plan {s.id} : `actions`, `props`, `react`, `place` et `gesture` ne servent pas au moteur ia : tout décrire dans `gen`")
+        if s.gen and s.gen.mode == "talk" and s.lines[0].actor not in s.gen.refs:
+            err.append(f"plan {s.id} : gen.refs doit contenir '{s.lines[0].actor}', qui parle à l'image")
+    d = estimate_duration(script)
+    if not CUTSCENE_MIN <= d <= CUTSCENE_MAX:
+        err.append(f"durée estimée {d:.0f} s, attendue entre {CUTSCENE_MIN} et {CUTSCENE_MAX} s : {'allonger' if d < CUTSCENE_MIN else 'raccourcir'} l'histoire")
+    return err
+
+
+def recent_scripts(catalog: dict, n: int = 3, folder: Path | None = None, kinds: tuple[str, ...] = ("studio", "enquete")) -> list[Path]:
     """Les `n` derniers scénarios film. L'ordre vient de publication.yaml ; sans ce fichier, un scénario est plus récent encore."""
-    known = {k for k, v in catalog["characters"].items() if v.get("kind") in ("studio", "enquete")}
+    known = {k for k, v in catalog["characters"].items() if v.get("kind") in kinds}
     found = []
     for p in (folder or SCRIPTS).glob("*.yaml"):
         if p.name.endswith(".publication.yaml"):
@@ -132,15 +168,21 @@ def recipe(path: Path) -> str:
 
 
 def build_prompt(topic: str, duration: float, catalog: dict, univers: str = UNIVERS, lang: str = "fr") -> str:
+    cutscene = univers == "cutscene"
+    schema = Script.model_json_schema()
+    if not cutscene:                                     # `gen` ne concerne que le moteur ia : ne pas le proposer ailleurs
+        schema["$defs"].pop("Gen", None)
+        schema["$defs"]["Shot"]["properties"].pop("gen", None)
+    recents = recent_scripts(catalog, kinds=("ia",)) if cutscene else recent_scripts(catalog)
     values = {
         "topic": topic, "langue": LANGUE_EN if lang == "en" else "en français", "duration": f"{duration:.0f}", "words": f"{duration * CHARS_PER_S / CHARS_PER_WORD:.0f}",
-        "catalog": film_summary(catalog, univers), "univers": (ROOT / "prompts" / f"univers_{univers}.md").read_text(encoding="utf-8").strip(), "lessons": LESSONS_FILE.read_text(encoding="utf-8").strip() if LESSONS_FILE.exists() else "(aucune)",
-        "recent": "\n".join(recipe(p) for p in recent_scripts(catalog)) or "(aucune)",
-        "schema": json.dumps(Script.model_json_schema(), ensure_ascii=False, indent=1),
-        "example": (EXAMPLE_EN if lang == "en" else EXAMPLES[univers]).read_text(encoding="utf-8").strip(),
+        "catalog": film_summary(catalog, univers), "univers": "" if cutscene else (ROOT / "prompts" / f"univers_{univers}.md").read_text(encoding="utf-8").strip(), "lessons": LESSONS_FILE.read_text(encoding="utf-8").strip() if LESSONS_FILE.exists() else "(aucune)",
+        "recent": "\n".join(recipe(p) for p in recents) or "(aucune)",
+        "schema": json.dumps(schema, ensure_ascii=False, indent=1),
+        "example": (EXAMPLE_EN if lang == "en" and not cutscene else EXAMPLES[univers]).read_text(encoding="utf-8").strip(),
     }
     # une seule passe : un texte inséré qui contient « {topic} » n'est pas remplacé à son tour
-    return re.sub(r"\{(%s)\}" % "|".join(values), lambda m: values[m[1]], PROMPT_FILE.read_text(encoding="utf-8"))
+    return re.sub(r"\{(%s)\}" % "|".join(values), lambda m: values[m[1]], (PROMPT_CUTSCENE if cutscene else PROMPT_FILE).read_text(encoding="utf-8"))
 
 
 def extract_yaml(answer: str) -> str:
@@ -164,12 +206,13 @@ def ask_claude(prompt: str, model: str | None = None, timeout: int = 300) -> str
 
 
 def generate(topic: str, duration: float = 67, out: Path | None = None,
-             max_attempts: int = 3, model: str | None = None, force: bool = False, lang: str = "fr") -> Path:
+             max_attempts: int = 3, model: str | None = None, force: bool = False, lang: str = "fr", univers: str = UNIVERS) -> Path:
+    lang = "en" if univers == "cutscene" else lang
     catalog = load_catalog()
     out = Path(out) if out else SCRIPTS / f"{slugify(topic)}.yaml"
     if out.exists() and not force:                       # avant l'appel : inutile de payer une réponse qu'on jetterait
         raise FileExistsError(f"{out} existe déjà : choisir un autre nom avec --out, ou ajouter --force pour le remplacer")
-    base = build_prompt(topic, duration, catalog, lang=lang)
+    base = build_prompt(topic, duration, catalog, univers, lang=lang)
     prompt, draft = base, Path(tempfile.mkdtemp(prefix="vidpipe_scenario_")) / out.name
     for attempt in range(1, max_attempts + 1):
         print(f"[claude] essai {attempt}/{max_attempts}…", flush=True)
@@ -177,7 +220,7 @@ def generate(topic: str, duration: float = 67, out: Path | None = None,
         draft.write_text(text, encoding="utf-8", newline="\n")
         script, errors = load_script(draft, catalog)
         if script is not None:
-            errors = film_errors(script, catalog)
+            errors = (cutscene_errors if univers == "cutscene" else film_errors)(script, catalog)
             if script.meta.language != lang:
                 errors.append(f"meta.language : {script.meta.language} au lieu de {lang}")
         if not errors:
@@ -200,6 +243,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--model")
     ap.add_argument("--lang", choices=["fr", "en"], default="fr", help="langue de la vidéo (en : anglais américain, dessin animé 2D)")
+    ap.add_argument("--univers", choices=sorted(EXAMPLES), default=UNIVERS, help="cutscene : fiction en anglais, format carré, moteur ia")
     ap.add_argument("--force", action="store_true", help="remplace un scénario existant")
     ap.add_argument("--print-prompt", action="store_true", help="affiche le prompt sans appeler Claude")
     ap.add_argument("--render", action="store_true", help="enchaîne avec les images de contrôle (vidpipe.film --stills)")
@@ -207,14 +251,15 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if args.print_prompt:
-        print(build_prompt(args.topic, args.duration, load_catalog(), lang=args.lang))
+        print(build_prompt(args.topic, args.duration, load_catalog(), args.univers, lang=args.lang))
         return 0
     try:
-        path = generate(args.topic, args.duration, args.out, model=args.model, force=args.force, lang=args.lang)
+        path = generate(args.topic, args.duration, args.out, model=args.model, force=args.force, lang=args.lang, univers=args.univers)
     except (FileExistsError, FileNotFoundError, RuntimeError) as e:
         print(f"[arrêt] {e}", file=sys.stderr)
         return 1
-    print("⚠ Relis le scénario et VÉRIFIE LES FAITS (les sources citées en tête n'ont pas été ouvertes).")
+    print("⚠ Relis le scénario avant de lancer les images." if args.univers == "cutscene" else
+          "⚠ Relis le scénario et VÉRIFIE LES FAITS (les sources citées en tête n'ont pas été ouvertes).")
     if args.render:
         return subprocess.run([sys.executable, "-X", "utf8", "-m", "vidpipe.film", str(path), "--stills"], cwd=ROOT).returncode
     return 0

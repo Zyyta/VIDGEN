@@ -36,7 +36,7 @@ tests/
 ## Conventions de temps
 - Toutes les durées en **secondes (float)**, depuis le début de la vidéo (« absolu »), sauf `mouth_cues` et `words` qui sont **relatifs au début de la réplique**.
 - Conversion image : `frame = round(t * fps) + 1` (images 1-based), toujours via `vidpipe.timeline.t2f`.
-- `fps` = 30, résolution 1080×1920 (aperçu : 540×960).
+- `fps` = 30, résolution 1080×1920 (aperçu : 540×960). Style ia : 24 et 1080×1080, à écrire dans `meta`.
 
 ## timeline.json (produit par `timeline.py`, lu par Blender, mix, subs)
 ```json
@@ -75,6 +75,28 @@ tests/
 - `mouth_cues[].value` ∈ `A B C D E F G H X` (formes Rhubarb étendues). Rempli par `lipsync.py` (liste vide si indisponible).
 - `words` : mots du texte **affiché** (`text`), rempli par `words.py`.
 - Chemins (`wav`, `file`) relatifs à la racine du projet.
+
+## Style « ia »
+Clés de `timeline.json` présentes **seulement** si `meta.style` vaut `ia` (les ajouter ailleurs changerait l'empreinte des rendus existants) :
+```json
+{"style": "ia", "fps": 24, "resolution": [1080, 1080],
+ "shots": [{"gen": {"mode": "talk", "image": "close-up of iris", "motion": "Static camera.", "refs": ["iris"], "plate": "window", "from": null, "seed": null}}]}
+```
+- `mode` : `silent`, `talk` (exactement une réplique) ou `hold` (image fixe, zoom lent). `refs` : 2 au plus, dans le cast. `plate` : une des `plates` du décor. `from` : un plan **précédent**, dont on reprend la dernière image montrée. Plan de 4,8 s au plus (`schema.PLAN_IA_MAX`).
+- Catalogue : personnages et décors `kind: ia`, avec `prompt` (description anglaise envoyée au modèle). Pas de mélange avec un autre univers.
+- `assets/ia/cast/<personnage>/{face,q_gauche,q_droit,pied,expr1,expr2}.png` et `assets/ia/sets/<décor>/<plate>.png`.
+- `assets/ia/workflows/{still,edit,edit2,i2v}.json` (et `talk.json` s'il existe), au format API de ComfyUI. Nœuds trouvés par `_meta.title`, unique : `prompt`, `graine`, `taille`, `ref1`, `ref2`, `image`, `audio`, `sortie`.
+- `assets/ia/profils.yaml` : `entrees` (nom de l'entrée à remplir pour chaque titre) et `profils.<nom>` (`largeur`, `hauteur`, `images_max`, `ips`, puis `<workflow>.<titre>.<entrée>: valeur`). `talk.json` ne sert que si le profil contient `parole: talk`.
+
+Sorties, dans `out/<vidéo>/` :
+- `ia/<plan>/<clé>.png|.mp4`, avec `<clé>.json` à côté (demande complète, graine, modèles, durée du calcul). La clé est l'empreinte du workflow rempli ; les images et le son y entrent par leur contenu.
+- `ia/<plan>/etat.json` : `images` et `prises`, empreintes de la demande sans la graine. Un résultat n'est proposé que si son `base` y correspond.
+- `ia/choix.json` : `images` et `prises` (`{plan: {cle, fichier, decalage, vitesse, provisoire?}}`), `rejets`, `en_file`, `anciens`.
+- `frames_ia/%05d.jpg` (exactement `total_frames`), `final_ia.mp4`, `miniature_ia.jpg`, `controle_ia.jpg`. Hors de `ia/`, tout nom propre à ce style contient `_ia` : c'est ce que `menage.py` protège.
+
+Carte graphique : tout travail passe par `vidpipe.gpu.carte(nom, attente)` ou `python -m vidpipe.gpu --nom X -- commande` (verrou `out/gpu.lock`, rendu par Windows si le programme meurt). ComfyUI garde de la mémoire GPU : le démarrer, l'utiliser et l'arrêter sous le même verrou.
+
+Codes de sortie de `vidpipe.film` : 0 terminé, 1 échec (relancer reprend), 2 décision attendue, par exemple un choix à faire.
 
 ## Signatures Python
 ```python

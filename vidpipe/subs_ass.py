@@ -10,6 +10,8 @@
   qui contient tout le groupe : mot actif jaune et agrandi (110 %), mots d'``emphasis``
   en rose quand ils ne sont pas actifs. Le premier évènement d'un groupe porte l'effet
   « pop » (80 → 100 % en 80 ms).
+- Style ``cutscene`` (moteur ia) : la réplique entière d'un coup, sans animation, jaune à contour
+  noir, centrée en bas comme dans un jeu vidéo ; ``emphasis`` et ``words_per_screen`` n'ont pas d'effet.
 - Overlays de plans (``style: hook``) : gros texte noir dans un encadré blanc
   (BorderStyle 3) centré à 18 % de la hauteur, pendant tout le plan.
 """
@@ -18,6 +20,7 @@ from __future__ import annotations
 
 import logging
 import re
+import textwrap
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -182,6 +185,44 @@ def _anton_width(text: str, size: float) -> float:
     return f.getlength(text) * size / (a + d)          # libass : taille = hauteur montante + descendante
 
 
+# Thème « cutscene » (moteur ia) : sous-titre de jeu vidéo, une réplique à la fois
+CUT_YELLOW = "&H0000F2FF"      # #FFF200
+CUT_BASELINE = 0.94            # ligne de base de la dernière ligne / H
+CUT_CHARS = 38                 # caractères par ligne
+CUT_SCALE = 0.060              # taille de police / largeur (38 caractères ≈ 85 % de l'image)
+CUT_WIDTH = 0.92               # largeur maximale du texte / W
+CUT_ASC, CUT_DESC = 1.109, 0.453      # usWinAscent et usWinDescent de Montserrat ExtraBold (em) : c'est avec eux que libass calcule la taille
+CUT_OUTLINE = 0.0050           # contour / largeur
+
+
+def _montserrat_width(text: str, size: float) -> float:
+    from PIL import ImageFont
+
+    from vidpipe.catalog import ROOT
+    f = ImageFont.truetype(str(ROOT / "assets" / "fonts" / "Montserrat-ExtraBold.ttf"), 200)
+    return f.getlength(text) / 200 * size / (CUT_ASC + CUT_DESC)
+
+
+def cutscene_events(timeline: dict, W: int, H: int) -> list[str]:
+    """Un évènement par réplique, tiré de son texte et non des mots horodatés (whisper peut n'en rendre aucun sur un mot isolé)."""
+    size0 = round(CUT_SCALE * W)
+    lines = sorted((L for L in timeline.get("lines", []) if L.get("text", "").strip()), key=lambda L: float(L["start"]))
+    shot_end = {s["id"]: float(s["end"]) for s in timeline.get("shots", []) if "end" in s}
+    out = []
+    for i, L in enumerate(lines):
+        rows = textwrap.wrap(" ".join(display_words(L["text"])), CUT_CHARS, break_long_words=False, break_on_hyphens=False)
+        widest = max(_montserrat_width(r, size0) for r in rows)
+        size = min(size0, int(size0 * CUT_WIDTH * W / widest))
+        end = min(float(L["end"]) + HOLD_S, shot_end.get(L.get("shot"), float("inf")),
+                  float(lines[i + 1]["start"]) if i + 1 < len(lines) else float("inf"))
+        s, e = to_cs(L["start"]), to_cs(end)
+        y = round(CUT_BASELINE * H + size * CUT_DESC / (CUT_ASC + CUT_DESC))      # \an2 pose le bas de la ligne, sous la ligne de base
+        fs = f"\\fs{size}" if size != size0 else ""
+        out.append(f"Dialogue: 0,{ass_time(s)},{ass_time(max(e, s + 1))},cutscene,,0,0,0,,{{\\an2\\q2\\pos({W // 2},{y}){fs}}}"
+                   + "\\N".join(map(ass_escape, rows)))
+    return out
+
+
 def dossier_overlay(ov: dict, title: str, s: int, e: int, W: int, H: int) -> list[str]:
     """Évènements ASS d'un titre d'affaire (numéro + accroche) ou d'un tampon qui claque sur l'image."""
     text = ass_escape(" ".join(display_words(str(ov["text"]).upper())))
@@ -278,8 +319,8 @@ def build_ass(timeline: dict) -> str:
     W, H = (int(x) for x in timeline.get("resolution", [1080, 1920]))
     cap = timeline.get("captions") or {}
     style = cap.get("style", "tiktok_bold")
-    dossier = style == "dossier"
-    if style not in ("tiktok_bold", "dossier"):
+    dossier, cutscene = style == "dossier", style == "cutscene"
+    if style not in ("tiktok_bold", "dossier", "cutscene"):
         _LOG.warning("Style de sous-titres %r inconnu : tiktok_bold utilisé", style)
     per_screen = int(cap.get("words_per_screen", 3))
     uppercase = bool(cap.get("uppercase", False))
@@ -303,12 +344,15 @@ def build_ass(timeline: dict) -> str:
                    _style("stamp", "Anton", round(.082 * H), RED, "&H00080B12", "&H00000000", 1, round(.0022 * H, 1), 0, 0, 0),
                    _style("etiquette", "Special Elite", round(.031 * H), "&H00141B2B", "&H00B0D9E8", "&H00000000", 3, round(.0075 * H, 1), 0, 0, 0)]
 
+    if cutscene:
+        styles.append(_style("cutscene", FONT_MAIN, round(CUT_SCALE * W), CUT_YELLOW, BLACK, SHADOW, 1, round(CUT_OUTLINE * W, 1), 0, 0, 0))
+
     # Mots de toutes les répliques, en temps absolu
     groups: list[Group] = []
     shot_end = {s.get("id"): float(s["end"]) for s in timeline.get("shots", []) if "end" in s}
     tight = {s.get("id") for s in timeline.get("shots", [])
              if (s.get("camera") or {}).get("shot_type") == "extreme_closeup"}
-    for line in timeline.get("lines", []):
+    for line in [] if cutscene else timeline.get("lines", []):
         t0 = float(line.get("start", 0.0))
         lw = line.get("words") or []
         if not lw:
@@ -323,7 +367,7 @@ def build_ass(timeline: dict) -> str:
             g.low = line.get("shot") in tight
         groups += line_groups
 
-    events: list[str] = []
+    events: list[str] = cutscene_events(timeline, W, H) if cutscene else []
     for s, e, txt in caption_events(groups, (W // 2, round((DOSSIER_Y if dossier else CAPTION_Y) * H)), uppercase, dossier):
         events.append(f"Dialogue: 0,{ass_time(s)},{ass_time(e)},tiktok_bold,,0,0,0,,{txt}")
 

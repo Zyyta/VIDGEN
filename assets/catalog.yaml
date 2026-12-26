@@ -106,6 +106,23 @@ characters:
     kind: enquete
     flat: true
     default_voice: voix_tomate
+  # Univers « cutscene » : images et mouvements créés par le moteur ia ; `prompt` est la description envoyée au modèle.
+  # Planches de référence : assets/ia/cast/<id>/
+  marlo:
+    description: "géant en survêtement bordeaux, bague en or, trop sûr de lui, frime puis panique (style ia seulement)"
+    prompt: "huge broad-shouldered man, 45, shaved head, thick grey beard, burgundy velvet tracksuit, large gold ring with a green stone"
+    kind: ia
+    default_voice: marlo
+  iris:
+    description: "grande femme au carré noir et trench argenté, sèche, amusée, a toujours un coup d'avance (style ia seulement)"
+    prompt: "tall woman, 35, sharp black bob haircut, silver trench coat, red gloves, small round earrings"
+    kind: ia
+    default_voice: iris
+  quill:
+    description: "vieux serveur à moustache blanche pointue, poli, imperturbable, humour froid (style ia seulement)"
+    prompt: "thin elderly waiter, 70, pointed white moustache, midnight-blue waistcoat, white shirt, silver tray"
+    kind: ia
+    default_voice: quill
   rex:
     description: "grand sportif frimeur, sûr de lui, trouillard dès que ça se gâte"
     kind: studio
@@ -197,6 +214,9 @@ voices:
   voix_inspecteur: { engine: qwen, ref: inspecteur, license: Apache 2.0 }      # univers interrogatoire (tools/qwen/voix_affaire.py)
   voix_fraise: { engine: qwen, ref: fraise, license: Apache 2.0 }
   voix_tomate: { engine: qwen, ref: tomate, license: Apache 2.0 }
+  marlo: { engine: qwen, ref: marlo, license: Apache 2.0 }      # univers cutscene, en anglais seulement (tools/qwen/voix_cutscene.py)
+  iris: { engine: qwen, ref: iris, license: Apache 2.0 }
+  quill: { engine: qwen, ref: quill, license: Apache 2.0 }
 
 sets:
   studio_pastel:
@@ -226,6 +246,11 @@ sets:
     flat: true
     background: [0.10, 0.09, 0.27]
     marks: [gauche, droite, lit]
+  restaurant:                # restaurant sur un toit au coucher du soleil, moteur ia ; vues dans assets/ia/sets/restaurant/
+    kind: ia
+    description: "restaurant chic sur un toit, au coucher du soleil"
+    prompt: "luxury rooftop restaurant at sunset, round tables with white tablecloths, tall glass walls, city skyline, brass lamps, two small olive trees"
+    plates: [wide, table, window, reverse]
   foret_jour:                # forêt en relief, moteur film
     file: assets/sets/foret_jour.blend
     background: [0.2, 0.3, 0.15]

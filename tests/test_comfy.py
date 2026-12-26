@@ -5,8 +5,10 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+import yaml
 
 from vidpipe import comfy
+from vidpipe.catalog import ROOT
 
 ID = "00000000-0000-4000-8000-000000000001"
 
@@ -124,3 +126,27 @@ def test_envoi_image_et_free(faux, tmp_path):
     assert b'filename="b.png"' in recu[0][2] and b"\x89PNG\r\n" in recu[0][2]
     comfy.free()
     assert json.loads(recu[1][2]) == {"unload_models": True, "free_memory": True}
+
+
+# ---------------------------------------------------------------- workflows et profils (assets/ia)
+CONTRAT = {"still": set(), "edit": {"ref1"}, "edit2": {"ref1", "ref2"}, "i2v": {"image"}}
+
+
+@pytest.mark.parametrize("nom", CONTRAT)
+def test_workflow_conforme_au_contrat(nom):
+    d = ROOT / "assets" / "ia"
+    wf = json.loads((d / "workflows" / f"{nom}.json").read_text(encoding="utf-8"))
+    noeuds = {n["_meta"]["title"]: n["inputs"] for n in wf.values()}
+    assert len(noeuds) == len(wf), "titres en double"
+    assert {"prompt", "graine", "taille", "sortie"} | CONTRAT[nom] <= set(noeuds)
+    assert all(v[0] in wf for n in noeuds.values() for v in n.values() if isinstance(v, list)), "lien cassé"
+
+    cfg = yaml.safe_load((d / "profils.yaml").read_text(encoding="utf-8"))
+    for titre in {"prompt", "graine", "sortie"} | CONTRAT[nom]:
+        assert cfg["entrees"][titre] in noeuds[titre]
+    for p in cfg["profils"].values():
+        assert (p["images_max"] - 1) % 4 == 0 and p["ips"] == 16 and p["largeur"] % 16 == p["hauteur"] % 16 == 0
+        assert all(e in noeuds[t] for t, champs in p[nom].items() for e in champs), "réglage de profil sans nœud"
+    if nom == "i2v":
+        assert (noeuds["taille"]["length"] - 1) % 4 == 0
+        assert noeuds["graine"]["end_at_step"] == noeuds["calcul_bas"]["start_at_step"]

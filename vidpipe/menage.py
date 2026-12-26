@@ -5,7 +5,9 @@
     uv run python -m vidpipe.menage honte --supprimer     # une seule vidéo
 
 `vidpipe.film` et `vidpipe.run` l'appellent à la fin d'un rendu complet (sauf avec --garder).
-Gardé : final.mp4, miniature.jpg (et leurs versions _2d) et credits.txt, dont publier.py a besoin.
+Gardé : final.mp4, miniature.jpg (et leurs versions _2d et _ia) et credits.txt, dont publier.py a besoin.
+Style ia : ce module n'efface jamais rien de lui (ia/, choix.json, tout ce qui porte _ia). Dès qu'une version ia existe, les voix, le son et
+la timeline restent aussi : ses prises en dépendent, et elles coûtent des heures de calcul. Les supprimer se fait à la main.
 Supprimé : tout le reste du dossier (images, voix, son, sous-titres, timeline, contrôles, extraits) et les prises de voix de cette vidéo dans out/_voix.
 Sans vidéo finale lisible, complète et plus récente que les images, rien n'est supprimé.
 """
@@ -22,7 +24,8 @@ from pathlib import Path
 
 from .catalog import ROOT
 
-FINAUX = re.compile(r"(final(_2d)?\.mp4|miniature(_2d)?\.jpg|credits\.txt)")
+FINAUX = re.compile(r"(final(_2d|_ia)?\.mp4|miniature(_2d|_ia)?\.jpg|credits\.txt)")
+IA = re.compile(r"ia|choix\.json|.*_ia(?![a-z0-9]).*", re.I)      # ia/, frames_ia, frames_ia_ancien_…, final_ia.mp4, controle_ia.jpg…
 COMMUNS = {"audio", "lipsync", "timeline.json", "subs.ass", "mix.wav"}      # partagés par la 2D et la 3D
 MARGE = 2                          # -shortest retire parfois la dernière image
 
@@ -62,8 +65,20 @@ def verifier(mp4: Path, im: list[Path], attendu: int) -> str | None:
     return None
 
 
+def version_ia(d: Path) -> bool:
+    """Vrai si ce dossier contient, même en partie, une version du moteur ia."""
+    if any(IA.fullmatch(p.name) for p in d.iterdir()):
+        return True
+    try:
+        return json.loads((d / "timeline.json").read_text(encoding="utf-8")).get("style") == "ia"
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def extrait(d: Path, style: str) -> list[Path]:
     """Images de l'extrait, si l'extrait monté est complet."""
+    if style not in ("2d", "3d"):
+        return []
     nom = "extrait_2d" if style == "2d" else "extrait"
     im = images(d / nom)
     return [d / nom] if im and verifier(d / f"{nom}.mp4", im, len(im)) is None else []
@@ -71,11 +86,15 @@ def extrait(d: Path, style: str) -> list[Path]:
 
 def a_supprimer(d: Path, style: str) -> tuple[list[Path], str | None]:
     """Tout sauf les résultats finaux, et la raison si la vidéo de ce style ne permet pas encore de supprimer."""
+    if style not in ("2d", "3d"):              # ia, ou style inconnu : ne pas appliquer les règles de la 3D
+        return [], None
     suf, autre = ("_2d", "") if style == "2d" else ("", "_2d")
     im, mp4 = images(d / f"frames{suf}"), d / f"final{suf}.mp4"
     if not im and not mp4.exists():
         return extrait(d, style), None
-    jetables = [p for p in sorted(d.iterdir()) if not FINAUX.fullmatch(p.name)]
+    jetables = [p for p in sorted(d.iterdir()) if not FINAUX.fullmatch(p.name) and not IA.fullmatch(p.name)]
+    if version_ia(d):
+        jetables = [p for p in jetables if p.name not in COMMUNS]
     if not jetables:
         return [], None
     if raison := verifier(mp4, im, len(im) or total_prevu(d)):
@@ -104,12 +123,13 @@ def composer_miniature(d: Path) -> None:
 
 def voix_en_cache(d: Path) -> list[Path]:
     """Prises de out/_voix utilisées par cette vidéo seulement : celles des autres vidéos restent."""
-    from .catalog import load_catalog
+    from .catalog import load_catalog, voix_pour
     from .tts import _qwen_request
-    voix, out = load_catalog()["voices"], []
-    for L in json.loads((d / "timeline.json").read_text(encoding="utf-8")).get("lines", []):
-        v = voix.get(L.get("voice"), {})
-        if v.get("engine") == "qwen":
+    cat, out = load_catalog(), []
+    tl = json.loads((d / "timeline.json").read_text(encoding="utf-8"))
+    for L in tl.get("lines", []):
+        if cat["voices"].get(L.get("voice"), {}).get("engine") == "qwen":
+            v = voix_pour(cat, L["voice"], tl.get("language", "fr"))          # en anglais, la prise vient de la voix jumelle « X_en »
             out += [Path(_qwen_request(L["say"], {**v, "emotion": L["emotion"]}, k)["out"]) for k in range(6)]
     return [p for p in dict.fromkeys(out) if p.exists()]
 
@@ -136,8 +156,10 @@ def nettoyer(d: Path, style: str) -> int:
         chemins, raison = a_supprimer(d, style)
         if raison:
             print(f"[ménage] {d.name} : images gardées, {raison}", flush=True)
-        if any(p.name == "timeline.json" for p in chemins):
+        fin = any(p.name == "timeline.json" for p in chemins)
+        if fin or (version_ia(d) and any(p.name.startswith("frames") for p in chemins)):      # avec une version ia, la timeline ne part jamais
             composer_miniature(d)
+        if fin:
             chemins = voix_en_cache(d) + sorted(chemins, key=lambda p: p.name == "timeline.json")      # timeline en dernier : elle permet de relancer un ménage interrompu
         for p in chemins:
             n = taille(p)

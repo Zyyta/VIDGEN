@@ -6,6 +6,12 @@
     uv run python -m vidpipe.film scripts/foret.yaml --refaire  # nouveau rendu ; l'ancien dossier est renommé, puis supprimé une fois la nouvelle vidéo vérifiée
     uv run python -m vidpipe.film scripts/foret.yaml --garder   # garde les images ; sinon vidpipe.menage les supprime à la fin
 
+Style ia (scénarios avec `style: ia`) : images et prises calculées par ComfyUI, puis choisies.
+    uv run python -m vidpipe.film scripts/addition.yaml --stills           # voix + une image par plan (controle_ia.jpg)
+    uv run python -m vidpipe.film scripts/addition.yaml --choisir          # page locale : choisir les images, puis les prises
+    uv run python -m vidpipe.film scripts/addition.yaml --takes 3          # prises, puis final_ia.mp4 si tout est choisi
+    uv run python -m vidpipe.film scripts/addition.yaml --auto --takes 1   # va au bout seul ; choix marqués « provisoire »
+
 Codes de sortie : 0 terminé, 1 échec (relancer reprend le rendu), 2 décision à prendre (relancer ne changera rien).
 """
 from __future__ import annotations
@@ -18,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from . import menage
@@ -169,9 +176,9 @@ def blender(set_id: str, catalog: dict, tl: Path, out: Path, extra: list[str]) -
         raise RuntimeError(f"Blender a échoué (code {p.returncode}) :\n" + "\n".join(tail))
 
 
-def contact_sheet(files: list[Path], out: Path, w: int = 270, cols: int = 8) -> None:
+def contact_sheet(files: list[Path], out: Path, w: int = 270, cols: int = 8, ratio: float = 9 / 16) -> None:
     from PIL import Image
-    h = w * 16 // 9
+    h = int(w / ratio)
     m = Image.new("RGB", (w * min(cols, len(files)), h * ((len(files) + cols - 1) // cols)))
     for i, f in enumerate(files):
         m.paste(Image.open(f).convert("RGB").resize((w, h)), (w * (i % cols), h * (i // cols)))
@@ -221,6 +228,83 @@ def _main_2d(a, tl: dict, cat: dict, d: Path, t0: float) -> int:
     return 0
 
 
+@contextmanager
+def voix_sous_verrou(attente: float, liberer: bool):
+    """Prend la carte autour de chaque lot de voix Qwen vraiment à calculer, et la rend dès que Qwen est arrêté.
+    ``liberer`` : demande d'abord à un ComfyUI déjà ouvert de vider sa mémoire."""
+    from . import comfy, tts
+    from .gpu import carte
+    brut = tts._qwen_run
+
+    def lot(reqs: list[dict]) -> None:
+        if all(Path(r["out"]).exists() for r in reqs):
+            return brut(reqs)
+        with carte("voix Qwen", attente):
+            if liberer:
+                try:
+                    comfy.free()
+                except comfy.ComfyErreur:
+                    pass
+            brut(reqs)
+    tts._qwen_run = lot
+    try:
+        yield
+    finally:
+        tts._qwen_run = brut
+
+
+def _choisir_ia(a, d: Path) -> int:
+    """Ouvre la page de choix sur la timeline déjà écrite. Ne recalcule ni voix ni son : un film peut être en train de s'en servir."""
+    from . import ia, ia_choix
+    tl = ia.lire_json(d / "timeline.json")
+    if tl.get("style") != "ia" or not (d / "ia").is_dir():
+        raise Decision("rien à choisir pour l'instant : lancer d'abord --stills")
+    ia_choix.servir(tl, d, a.port)
+    print("[choix] pour continuer : relancer la même commande sans --choisir", flush=True)
+    return 0
+
+
+def _main_ia(a, tl: dict, cat: dict, d: Path, t0: float) -> int:
+    """Images fixes, prises, montage. N'appelle jamais menage.nettoyer : ces fichiers coûtent des heures de calcul."""
+    from . import ia
+    from .assemble import assemble, make_thumbnail
+    try:
+        with ia.Atelier(f"film ia {d.name}", a.attente) as atelier:
+            film = ia.FilmIa(tl, d, atelier, ia.Profil(a.profil), auto=a.auto, images=a.images, prises=a.takes)
+            images = film.faire_images()
+            vues = [c["fichier"] if c else x[0]["fichier"] for p, c in images.items()
+                    if c or (x := ia.candidats(d / "ia", p, "images", ia.lire_json(d / "ia" / p / "etat.json").get("images"), ia.lire_choix(d / "ia")["rejets"]))]
+            if vues:
+                contact_sheet([d / "ia" / v for v in vues], d / "controle_ia.jpg", cols=5, ratio=tl["resolution"][0] / tl["resolution"][1])
+                print(f"[controle] {d / 'controle_ia.jpg'} en {time.time() - t0:.0f} s", flush=True)
+            attente = {} if a.stills else film.faire_prises()
+        if film.echecs:
+            raise RuntimeError("plans en échec, le reste est gardé (relancer reprend) :\n" + "\n".join(f"  - {p} : {e}" for p, e in film.echecs.items()))
+        if a.stills:
+            if suite := [s["id"] for s in tl["shots"] if s["gen"].get("from")]:
+                print(f"[ia] sans image propre, ils partiront de la dernière image d'un autre plan : {', '.join(suite)}", flush=True)
+            return 0
+        if attente:
+            raise Decision("il reste des choix à faire :\n" + "\n".join(f"  - {p} : {r}" for p, r in attente.items())
+                           + f"\n  Choisir : uv run python -m vidpipe.film {a.script.as_posix()} --choisir   (ou --auto pour un choix provisoire)")
+        film.faire_frames()
+        mp4 = d / "final_ia.mp4"
+        assemble(d, tl["fps"], mp4, frames_pattern="frames_ia/%05d.jpg", exact=True)
+        n, son = menage.lire(mp4)
+        if (n, son) != (tl["total_frames"], True):
+            raise RuntimeError(f"{mp4.name} : {n} images au lieu de {tl['total_frames']}, son {'présent' if son else 'absent'}")
+        make_thumbnail(mp4, d / "miniature_ia.jpg", min(1.0, tl["duration"] / 2))
+        (d / "credits.txt").write_text(film_credits(tl, cat) + "\n".join(ia.credits_modeles(film.modeles_utilises())) + "\n", encoding="utf-8")
+        if p := film.provisoires():
+            print(f"[à vérifier] choix PROVISOIRES, faits par la machine : {', '.join(p)}. Les revoir avec --choisir.", flush=True)
+        print(f"[fini] {mp4} en {time.time() - t0:.0f} s", flush=True)
+        return 0
+    except ia.AChoisir as e:
+        raise Decision(str(e)) from None
+    except ia.FeuilleManquante as e:
+        raise Decision(str(e)) from None
+
+
 def main() -> int:
     try:
         return _main()
@@ -239,13 +323,21 @@ def _main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("script", type=Path)
     ap.add_argument("--audio", action="store_true")
-    ap.add_argument("--style", choices=["2d", "3d"], help="dessin animé 2D ou rendu 3D (sinon : meta.style du scénario, puis 3d)")
+    ap.add_argument("--style", choices=["2d", "3d", "ia"], help="dessin animé 2D, rendu 3D ou images générées (sinon : meta.style du scénario, puis 3d)")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--extrait", type=float, metavar="S", help="seulement les S premières secondes, montées avec le son")
     ap.add_argument("--refaire", action="store_true", help="nouveau rendu complet ; l'ancien dossier d'images est renommé")
     ap.add_argument("--live", action="store_true", help="montre le travail en direct : fenêtre Blender en 3D, fenêtre vidpipe.direct en 2D")
     ap.add_argument("--garder", action="store_true", help="garde les images et le son intermédiaire ; par défaut, ils sont supprimés une fois la vidéo vérifiée")
     ap.add_argument("--clean", action="store_true", help=argparse.SUPPRESS)      # ancien nom de ce qui se fait maintenant par défaut
+    g = ap.add_argument_group("style ia")
+    g.add_argument("--takes", type=int, metavar="N", help="prises par plan (3 par défaut ; un plan déjà choisi n'en refait que si N est donné)")
+    g.add_argument("--images", type=int, metavar="N", help="images fixes par plan (1 par défaut)")
+    g.add_argument("--choisir", action="store_true", help="ouvre la page de choix des images et des prises")
+    g.add_argument("--auto", action="store_true", help="prend un choix provisoire quand rien n'est choisi")
+    g.add_argument("--profil", default="p6", help="profil de assets/ia/profils.yaml")
+    g.add_argument("--port", type=int, default=8765, help="port de la page de choix (0 : libre)")
+    g.add_argument("--attente", type=float, default=7200, help="secondes d'attente si la carte graphique est prise")
     ap.add_argument("--samples", default="3")
     ap.add_argument("--percent", default="125")
     a = ap.parse_args()
@@ -257,6 +349,14 @@ def _main() -> int:
         print("Scénario invalide :", *errors, sep="\n  - ")
         return 2
     style = a.style or script.meta.style or "3d"
+    if (style == "ia") != (script.meta.style == "ia"):
+        raise Decision(f"ce scénario est écrit pour le style {script.meta.style or '2d ou 3d'}, pas pour --style {style}.")
+    if style == "ia" and (non := [n for n in ("extrait", "refaire", "live") if getattr(a, n)]):
+        raise Decision(f"--{non[0]} n'existe pas en style ia. Pour refaire un plan : --choisir, puis R sur l'image ou la prise.")
+    if style != "ia" and (non := [n for n in ("takes", "images", "choisir", "auto") if getattr(a, n)]):
+        raise Decision(f"--{non[0]} n'existe qu'en style ia.")
+    if any(x is not None and x < 1 for x in (a.takes, a.images)):
+        raise Decision("--takes et --images demandent au moins 1.")
     if style == "2d" and a.live:
         from . import direct
         direct.ouvrir()
@@ -264,10 +364,13 @@ def _main() -> int:
     if style == "3d" and flat3d:
         raise Decision(f"dessinés seulement en 2D : {', '.join(flat3d)}. Utiliser --style 2d.")
     d = ROOT / "out" / a.script.stem
+    if a.choisir:
+        return _choisir_ia(a, d)
     d.mkdir(parents=True, exist_ok=True)
     from .mix import mix_audio
     from .subs_ass import write_ass
-    tl = build_timeline(script, cat, d)
+    with voix_sous_verrou(a.attente, style == "ia"):
+        tl = build_timeline(script, cat, d)
     tlp = d / "timeline.json"
     write_timeline(tl, tlp)
     write_ass(tl, d / "subs.ass")
@@ -277,6 +380,8 @@ def _main() -> int:
     print(f"[audio] {tl['duration']:.1f} s, {tl['total_frames']} images, {time.time() - t0:.0f} s", flush=True)
     if a.audio:
         return 0
+    if style == "ia":
+        return _main_ia(a, tl, cat, d, t0)
     if style == "2d":
         return _main_2d(a, tl, cat, d, t0)
     if flat := sorted({p["id"] for s in tl["shots"] for p in s.get("props", []) if not p["spec"].get("file")}):

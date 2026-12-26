@@ -4,6 +4,7 @@
     uv run python -m vidpipe.gpu --nom voix -- commande arguments  # attend la carte, lance, puis la rend
 
 Windows libère le verrou quand le programme qui le tient meurt : un plantage ne bloque donc rien.
+ComfyUI, lui, survit au programme qui l'a lancé : qui prend la carte arrête d'abord celui qu'un film tué a laissé (voir arreter_orphelin).
 Le verrou est réentrant pour les programmes lancés sous lui (variable VIDPIPE_GPU_TENU).
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ from pathlib import Path
 from .catalog import ROOT
 
 VERROU = ROOT / "out" / "gpu.lock"
+COMFY = ROOT / "tools" / "comfy"
 TENU = "VIDPIPE_GPU_TENU"
 
 
@@ -49,6 +51,54 @@ def _note(chemin: Path) -> str:
         return "un autre programme"
 
 
+# --- ComfyUI lancé par le moteur ia : une marque à côté du verrou dit que c'est à nous de l'arrêter ---
+def marque(verrou: Path | None = None) -> Path:
+    return Path(verrou or VERROU).with_name("_ia_comfy.json")
+
+
+def pid_comfy() -> str:
+    """PID écrit par start.ps1, ou « » si aucun."""
+    try:
+        return (COMFY / "comfy.pid").read_text(encoding="utf-8-sig").strip()
+    except OSError:
+        return ""
+
+
+def comfy_a_nous(verrou: Path | None = None) -> bool:
+    """Vrai si le ComfyUI de comfy.pid porte notre marque. Celui d'un autre programme a un autre PID : il n'est jamais à nous."""
+    try:
+        m = json.loads(marque(verrou).read_text(encoding="utf-8"))
+        ecrit = (COMFY / "comfy.pid").stat().st_mtime
+    except (OSError, ValueError):
+        return False
+    if m.get("pid"):
+        return m["pid"] == pid_comfy()
+    return 0 <= ecrit - m.get("debut", 0) + 2 < 60           # tué pendant le démarrage : start.ps1 écrit le PID dans les premières secondes
+
+
+def script_comfy(script: str) -> tuple[int, str]:
+    """Lance un script de tools/comfy. Sortie dans un fichier : ComfyUI hériterait d'un tuyau, et le lire bloquerait pour toujours."""
+    journal = marque().with_name("_ia_comfy.log")
+    journal.parent.mkdir(parents=True, exist_ok=True)
+    with open(journal, "wb") as f:
+        try:
+            code = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(COMFY / script)],
+                                  stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, timeout=300).returncode
+        except subprocess.TimeoutExpired:
+            code = 1
+    return code, journal.read_text(encoding="utf-8", errors="replace").strip()
+
+
+def arreter_orphelin(verrou: Path | None = None) -> None:
+    """À appeler en tenant la carte : si un film tué a laissé son ComfyUI, l'arrêter (stop.ps1 revérifie que le PID est bien un ComfyUI)."""
+    if comfy_a_nous(verrou):
+        print("[gpu] un film interrompu a laissé son ComfyUI allumé : arrêt", flush=True)
+        code, texte = script_comfy("stop.ps1")
+        if code:
+            raise CarteOccupee(f"un ancien ComfyUI occupe encore la carte et refuse de s'arrêter : {texte}")
+    marque(verrou).unlink(missing_ok=True)
+
+
 @contextmanager
 def carte(nom: str, attente: float = 0, chemin: Path | None = None, pause: float = 2.0):
     """Tient la carte le temps du bloc. ``attente`` : secondes à patienter si elle est prise."""
@@ -69,6 +119,7 @@ def carte(nom: str, attente: float = 0, chemin: Path | None = None, pause: float
             time.sleep(pause)
         os.lseek(fd, 0, os.SEEK_SET)
         os.write(fd, json.dumps({"nom": nom[:200], "pid": os.getpid(), "heure": time.strftime("%H:%M:%S")}).encode().ljust(900))
+        arreter_orphelin(chemin)
         os.environ[TENU] = nom
         try:
             yield

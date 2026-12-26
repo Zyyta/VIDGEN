@@ -137,3 +137,14 @@ def test_film_cleans_at_the_end(monkeypatch, tmp_path, option, appels):
     monkeypatch.setattr(menage, "nettoyer", lambda d, style: vu.append(style))
     monkeypatch.setattr(sys, "argv", ["film", str(root / "scripts" / "honte.yaml"), "--style", "2d", *option])
     assert film.main() == 0 and vu == appels
+
+
+def test_prises_de_voix_en_anglais(tmp_path, monkeypatch):
+    """La prise d'une vidéo en anglais vient de la voix jumelle « X_en » : marlo n'a même pas de référence française."""
+    from vidpipe import tts
+    demandes = []
+    monkeypatch.setattr(tts, "_qwen_request", lambda texte, voix, prise: demandes.append(voix) or {"out": str(tmp_path / f"{prise}.wav")})
+    (tmp_path / "0.wav").write_bytes(b"x")
+    (tmp_path / "timeline.json").write_text(json.dumps({"language": "en", "lines": [{"voice": "marlo", "say": "Hi.", "emotion": "proud"}]}), encoding="utf-8")
+    assert menage.voix_en_cache(tmp_path) == [tmp_path / "0.wav"]
+    assert {(v["ref"], v["language"], v["emotion"]) for v in demandes} == {("marlo_en", "English", "proud")}

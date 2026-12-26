@@ -19,6 +19,8 @@ Transition = Literal["cut", "whip", "fade"]
 
 GESTURES = ("rest", "hips", "open", "give", "point", "up", "think", "fear", "shrug", "fists", "wave", "down", "big", "chest")
 
+PLAN_IA_MAX = 4.8     # moteur ia (s) : 81 images à 16 ips au plus par prise ; au-delà, couper le plan en deux
+
 _AT_RE = re.compile(r"^(start|end|line:\d+|word:.+|\d+(\.\d+)?)$")
 
 
@@ -101,6 +103,17 @@ class Overlay(_Strict):
     style: Literal["hook", "label", "affaire", "stamp"] = "hook"
 
 
+class Gen(_Strict):
+    """Consignes du moteur ia pour un plan (les autres moteurs ne les lisent pas)."""
+    mode: Literal["silent", "talk", "hold"] = "silent"      # hold : image fixe avec un zoom lent
+    image: str = Field(min_length=1, max_length=600)
+    motion: str = Field(default="", max_length=200)
+    refs: list[str] = Field(default=[], max_length=2)       # personnages dont la planche sert de référence
+    plate: str | None = None                                # angle du décor
+    from_: str | None = Field(default=None, alias="from")   # part de la dernière image d'un plan précédent
+    seed: int | None = None
+
+
 class Shot(_Strict):
     id: str
     set: str | None = None  # surcharge du décor global (format story)
@@ -113,6 +126,7 @@ class Shot(_Strict):
     actions: list[Action] = []
     sfx: list[Sfx] = []
     props: list[Prop] = []       # moteur film : objets montrés pendant le plan
+    gen: Gen | None = None       # moteur ia : image, mouvement et références du plan
     lines: list[Line] = []
     duration: float | None = Field(default=None, gt=0, le=15)  # obligatoire si plan muet
     pad_before: float = Field(default=0.15, ge=0, le=3)
@@ -123,6 +137,8 @@ class Shot(_Strict):
         if not self.lines and self.duration is None:
             raise ValueError(f"plan {self.id} : plan muet sans 'duration'")
         n = len(self.lines)
+        if self.gen and self.gen.mode == "talk" and n != 1:
+            raise ValueError(f"plan {self.id} : gen.mode talk demande exactement une réplique ({n} ici)")
         for a in [*self.actions, *self.sfx, *self.props]:
             if isinstance(a.at, str) and a.at.startswith("word:") and find_word(a.at[5:], [l.text for l in self.lines]) is None:
                 raise ValueError(f"plan {self.id} : ancrage {a.at!r} : mot absent des répliques de ce plan")
@@ -154,7 +170,7 @@ class Meta(_Strict):
     format: Literal["fact", "story"] = "fact"
     language: Literal["fr", "en"] = "fr"        # voix, contrôle, textes dessinés
     target_duration: float | None = None
-    style: Literal["2d", "3d"] | None = None      # rendu habituel de ce scénario ; `--style` l'emporte, 3d par défaut
+    style: Literal["2d", "3d", "ia"] | None = None      # rendu habituel de ce scénario ; `--style` l'emporte, 3d par défaut
     fps: int = 30
     resolution: tuple[int, int] = (1080, 1920)
     music: Music | None = None
@@ -177,7 +193,18 @@ class Script(_Strict):
         if len(shot_ids) != len(set(shot_ids)):
             raise ValueError("identifiants de plan en double")
         known = set(ids)
-        for s in self.shots:
+        for i, s in enumerate(self.shots):
+            if self.meta.style == "ia":
+                if s.gen is None:
+                    raise ValueError(f"plan {s.id} : 'gen' est obligatoire avec le style ia")
+                if s.duration and s.duration > PLAN_IA_MAX:
+                    raise ValueError(f"plan {s.id} : {s.duration:g} s, {PLAN_IA_MAX} s au plus avec le style ia : couper ce plan en deux")
+            if s.gen:
+                for r in s.gen.refs:
+                    if r not in known:
+                        raise ValueError(f"plan {s.id} : gen.refs inconnu '{r}' (connus : {sorted(known)})")
+                if s.gen.from_ is not None and s.gen.from_ not in shot_ids[:i]:
+                    raise ValueError(f"plan {s.id} : gen.from '{s.gen.from_}' doit être un plan précédent")
             if s.present is not None:
                 seen = {*s.camera.targets, *(l.actor for l in s.lines), *(a.actor for a in s.actions)}
                 for t in s.present:
@@ -212,11 +239,20 @@ def validate_against_catalog(script: Script, catalog: dict) -> list[str]:
     props = catalog.get("props", {})
     cast_ids = {c.id for c in script.cast}
     kinds = {chars.get(c.character, {}).get("kind") for c in script.cast}
-    film, enquete = "studio" in kinds, "enquete" in kinds
+    film, enquete, ia = "studio" in kinds, "enquete" in kinds, "ia" in kinds
+    if ia and (autres := sorted(c.id for c in script.cast if chars.get(c.character, {}).get("kind") not in ("ia", None))):
+        errors.append(f"cast : {autres} n'appartiennent pas à l'univers ia : ne pas mélanger les univers")
+    if ia and script.meta.style != "ia":
+        errors.append("meta.style : ces personnages n'existent que pour le moteur ia, mettre `style: ia`")
+    if script.meta.style == "ia" and not ia and kinds != {None}:
+        errors.append(f"meta.style ia : aucun personnage de cet univers (possibles : {sorted(k for k, v in chars.items() if v.get('kind') == 'ia')})")
 
     def check_set(set_id: str, where: str) -> None:
         if set_id not in sets:
             errors.append(f"{where} : décor inconnu '{set_id}' (connus : {sorted(sets)})")
+        elif ia != (sets[set_id].get("kind") == "ia"):
+            errors.append(f"{where} : le décor '{set_id}' et les personnages ne sont pas du même univers (décors ia : "
+                          f"{sorted(k for k, v in sets.items() if v.get('kind') == 'ia')})")
         elif enquete != (sets[set_id].get("engine") == "enquete"):
             errors.append(f"{where} : le décor '{set_id}' et les personnages ne sont pas du même univers (décors d'enquête : "
                           f"{sorted(k for k, v in sets.items() if v.get('engine') == 'enquete')})")
@@ -245,6 +281,9 @@ def validate_against_catalog(script: Script, catalog: dict) -> list[str]:
         set_id = s.set or script.set
         if s.set:
             check_set(s.set, f"plan {s.id}")
+        plates = sets.get(set_id, {}).get("plates", [])
+        if s.gen and s.gen.plate is not None and s.gen.plate not in plates:
+            errors.append(f"plan {s.id} : gen.plate '{s.gen.plate}' absent du décor '{set_id}' (connus : {plates})")
         marks = sets.get(set_id, {}).get("marks", [])
         for who, m in s.place.items():
             if who not in cast_ids or m not in marks:

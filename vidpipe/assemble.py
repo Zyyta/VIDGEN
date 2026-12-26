@@ -74,8 +74,9 @@ def make_thumbnail(video: Path, out_jpg: Path, at: float) -> None:
 
 def build_ffmpeg_cmd(fps: int, frames_pattern: str, out_mp4: Path,
                      subs: str | None, fontsdir: str | None, audio: str | None,
-                     extra_vf: list[str] | None = None) -> list[str]:
-    """Ligne de commande ffmpeg (fonction pure, chemins déjà calculés)."""
+                     extra_vf: list[str] | None = None, exact: bool = False) -> list[str]:
+    """Ligne de commande ffmpeg (fonction pure, chemins déjà calculés).
+    ``exact`` : le son est complété par du silence, sinon -shortest retire parfois la dernière image."""
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostats", "-y",
            "-framerate", str(fps), "-start_number", "1", "-i", frames_pattern]
     if audio:
@@ -86,6 +87,8 @@ def build_ffmpeg_cmd(fps: int, frames_pattern: str, out_mp4: Path,
     if vf:
         cmd += ["-vf", ",".join(vf)]
     cmd += ["-c:v", "libx264", "-crf", "18", "-preset", "slow", "-pix_fmt", "yuv420p", "-r", str(fps)]
+    if audio and exact:
+        cmd += ["-af", "apad"]
     if audio:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest"]
     cmd += ["-movflags", "+faststart", str(out_mp4)]
@@ -114,7 +117,7 @@ def probe(path: Path) -> dict:
 
 
 def assemble(video_dir: Path, fps: int, out_mp4: Path, frames_pattern: str = "frames/%04d.png",
-             fonts_dir: Path = Path("assets/fonts")) -> None:
+             fonts_dir: Path = Path("assets/fonts"), exact: bool = False) -> None:
     """Encode ``video_dir/frames`` + ``mix.wav`` + ``subs.ass`` dans ``out_mp4``."""
     video_dir = resolve(video_dir)
     out_mp4 = resolve(out_mp4)            # hors du filtre : un chemin absolu ne pose pas problème
@@ -153,7 +156,7 @@ def assemble(video_dir: Path, fps: int, out_mp4: Path, frames_pattern: str = "fr
     if tl and w > tl["resolution"][0]:           # images calculées en plus grand : réduction = lissage
         extra.insert(0, scale_filter(tl))
         w, h = tl["resolution"]
-    cmd = build_ffmpeg_cmd(fps, frames_pattern, out_mp4, subs, fontsdir, audio, extra)
+    cmd = build_ffmpeg_cmd(fps, frames_pattern, out_mp4, subs, fontsdir, audio, extra, exact)
     _LOG.info("ffmpeg (cwd=%s) : %s", video_dir, " ".join(cmd))
     res = subprocess.run(cmd, cwd=video_dir, capture_output=True, text=True,
                          encoding="utf-8", errors="replace")

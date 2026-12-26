@@ -77,9 +77,9 @@ sqlalchemy==2.1.10
 sympy==1.14.0
 tokenizers==0.23.3
 tomlkit==0.15.3
-torch==2.14.1+cu126
+torch==2.14.1+cu130
 torchsde==0.2.6
-torchvision==0.29.1+cu126
+torchvision==0.29.1+cu130
 tqdm==4.70.2
 trampoline==0.1.2
 transformers==5.27.1

@@ -45,6 +45,33 @@ uv run python tools/publier.py                              # remplit A_PUBLIER/
 - `uv run python -m vidpipe.menage` montre ce qui peut partir pour les vidéos déjà faites ; `--supprimer` le supprime.
 - Conseils de réalisation, vidéo après vidéo : `lecons.md`.
 
+## Style « ia » : cinématique de jeu vidéo
+
+Fiction en anglais, format carré 1080×1080, 24 images par seconde, sous-titres jaunes. Les images et les mouvements sont calculés sur ce PC par ComfyUI (`tools/comfy/`, à part), puis **c'est toi qui choisis** les meilleurs. Plan d'origine : `PLAN_CUTSCENE_AI.md`.
+
+Une fois : installer ComfyUI (`tools/comfy/VERSIONS.md`), télécharger les modèles (git ne les contient pas ; `uv run python tools/check_env.py` liste ceux qui manquent), puis fabriquer les feuilles de personnages et les vues du décor.
+```bash
+uv run python -m vidpipe.ia feuilles                        # 3 candidats par vue manquante ; à regarder : candidats/planche.jpg
+uv run python -m vidpipe.ia choisir marlo face 2            # prend le candidat n° 2, puis relancer « feuilles » pour la suite
+uv run python -m vidpipe.ia feuilles --auto                 # ou : choix provisoires, sans attendre
+```
+Pour chaque vidéo :
+```bash
+uv run python -m vidpipe.film scripts/addition.yaml --stills    # voix, puis une image par plan : controle_ia.jpg
+uv run python -m vidpipe.film scripts/addition.yaml --choisir   # page locale : choisir les images
+uv run python -m vidpipe.film scripts/addition.yaml             # prises des plans dont l'image est choisie (3 par plan)
+uv run python -m vidpipe.film scripts/addition.yaml --choisir   # choisir les prises
+uv run python -m vidpipe.film scripts/addition.yaml             # montage : out/addition/final_ia.mp4
+```
+- **Options** : `--takes N` (prises par plan), `--images N` (images par plan), `--auto` (va au bout seul ; ses choix sont marqués « provisoire » et se revoient avec `--choisir`), `--profil p6_mini` (clips plus petits si la mémoire manque), `--port`, `--attente S` (patience si la carte est prise). `--extrait`, `--refaire` et `--live` n'existent pas dans ce style.
+- **Page de choix** : `1` `2` `3` choisir, `Entrée` plan suivant, `Espace` rejouer avec le son, `+` `-` décaler le début de la prise, `R` rejeter et demander une autre graine, calculée au lancement suivant. Chaque choix est enregistré aussitôt. La page n'utilise pas la carte graphique. Ne pas choisir pendant qu'un lancement `--auto` tourne : les deux écrivent le même fichier.
+- **Carte graphique** : un seul travail à la fois. Le programme attend son tour, démarre ComfyUI, l'arrête et rend la carte ; rien à lancer à la main. `uv run python -m vidpipe.gpu` dit qui l'utilise. Pour lancer soi-même un autre travail lourd : `uv run python -m vidpipe.gpu --nom essai -- commande`.
+- **Reprise** : relancer la même commande continue. Un résultat déjà calculé n'est jamais refait tant que la demande est la même (texte, modèle, graine, images de départ, durée). Un arrêt perd au plus le travail en cours.
+- **Ménage** : rien n'est jamais supprimé automatiquement. `out/<vidéo>/ia/` (toutes les prises et `choix.json`), les voix et la timeline restent, même après `vidpipe.menage --supprimer`. Pour faire de la place, supprimer le dossier de la vidéo à la main.
+- **Écrire un scénario** : chaque plan a un bloc `gen` (`mode` : `silent`, `talk` ou `hold` ; `image`, `motion`, `refs`, `plate`, `from`, `seed`) et dure 4,8 s au plus. Exemple : `scripts/addition.yaml`. Avec Claude : `uv run python -m vidpipe.generate "sujet" --univers cutscene`.
+- **Du mini-film à l'histoire entière** : `scripts/addition_complete.yaml` (brouillon) reprend les dix plans de `addition.yaml`. Copier `out/addition/ia/` dans `out/addition_complete/ia/` avant le premier lancement garde leurs images, leurs prises et les choix.
+- **Publier** : `style: ia` dans la fiche `.publication.yaml`. Activer l'étiquette « contenu généré par l'IA » de TikTok ; `credits.txt` cite les modèles et leurs licences.
+
 ## Arborescence
 | Chemin | Rôle |
 |---|---|
@@ -54,6 +81,7 @@ uv run python tools/publier.py                              # remplit A_PUBLIER/
 | `vidpipe/` | Pipeline Python : schema, timeline, tts, lipsync, words, subs_ass, mix, assemble, run, generate |
 | `blender/build_scene.py` | Construit la scène dans Blender à partir de `timeline.json` et rend les images |
 | `tools/` | Blender 5.2.5 portable, Rhubarb, générateurs du visage, des effets sonores et de la musique, check_env |
+| `assets/ia/` | Style ia : workflows ComfyUI, `profils.yaml`, feuilles des personnages (`cast/`) et vues des décors (`sets/`) |
 | `out/<vidéo>/` | **`final.mp4`**, `miniature.jpg`, **`credits.txt`** (à coller dans la description) ; pendant le rendu ou avec `--garder` : `audio/`, `timeline.json`, `subs.ass`, `mix.wav`, `frames/` |
 
 ## Fonctionnement

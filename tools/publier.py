@@ -16,7 +16,7 @@ import yaml
 
 R = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from miniature import faire  # noqa: E402
+from miniature import SUFFIXES, faire  # noqa: E402
 
 LICENCE = "https://creativecommons.org/licenses/by/4.0/"
 PAGE = "https://studio.blender.org/characters/{}/v1/"
@@ -24,6 +24,7 @@ PAGE = "https://studio.blender.org/characters/{}/v1/"
 PAGES = {"Phil": "phil", "Rex": "rex", "Ellie": "ellie", "Sprite": "sprite", "Elder Sprite": "elder-sprite",
          "Snail": "forest-animals", "Butterfly": "forest-animals"}
 REGLAGE = "cocher « contenu généré par l'IA » (voix de synthèse)."
+REGLAGE_IA = "cocher « contenu généré par l'IA » (images, mouvements et voix de synthèse)."
 YOUTUBE_TITRE_MAX = 100
 
 
@@ -44,22 +45,24 @@ def credits(texte: str) -> str:
 
 def texte_tiktok(p: dict, cred: str) -> str:
     leg = (p.get("tiktok") or {}).get("legende") or f"{p['titre']}\n{p['description']}"
-    return f"LÉGENDE\n{leg}\n{tags(p)}\n\n{cred}\n\nSOURCES (à mettre en commentaire épinglé)\n{sources(p)}\n\nRÉGLAGE : {REGLAGE}\n"
+    src = f"SOURCES (à mettre en commentaire épinglé)\n{sources(p)}\n\n" if p.get("sources") else ""      # une fiction n'en a pas
+    return f"LÉGENDE\n{leg}\n{tags(p)}\n\n{cred}\n\n{src}RÉGLAGE : {reglage(p)}\n"
 
 
 def texte_youtube(p: dict, cred: str) -> str:
     y = p.get("youtube") or {}
     src, crd = ("Sources:", "Credits:") if p.get("langue") == "en" else ("Sources :", "Crédits :")          # `langue: en` dans la fiche
     return (f"TITRE\n{y.get('titre') or p['titre']}\n\nDESCRIPTION\n{y.get('description') or p['description']}\n\n"
-            f"{src}\n{sources(p)}\n\n{crd}\n{cred}\n\n{tags(p)}\n\nRÉGLAGE : {REGLAGE}\n")
+            + (f"{src}\n{sources(p)}\n\n" if p.get("sources") else "") + f"{crd}\n{cred}\n\n{tags(p)}\n\nRÉGLAGE : {reglage(p)}\n")
 
 
 def tags(p: dict) -> str: return " ".join(f"#{t.lstrip('#')}" for t in p.get("hashtags", []))
+def reglage(p: dict) -> str: return REGLAGE_IA if p.get("style") == "ia" else REGLAGE
 def sources(p: dict) -> str: return "\n".join(f"- {s}" for s in p.get("sources", []))
 
 
 def defauts(p: dict) -> list[str]:
-    e = [f"champ « {k} » absent" for k in ("ordre", "titre", "description", "sources") if not p.get(k)]
+    e = [f"champ « {k} » absent" for k in ("ordre", "titre", "description", "sources") if not p.get(k) and not (k == "sources" and p.get("style") == "ia")]
     t = (p.get("youtube") or {}).get("titre") or p.get("titre") or ""
     return e + ([f"titre YouTube de {len(t)} caractères ({YOUTUBE_TITRE_MAX} au plus)"] if len(t) > YOUTUBE_TITRE_MAX else [])
 
@@ -72,6 +75,9 @@ def publier(racine: Path, vers: Path) -> tuple[list[str], list[str]]:
         v = mp4.parent.name
         if v not in pubs and (mp4.parent / "credits.txt").exists() and "Blender Foundation" in (mp4.parent / "credits.txt").read_text(encoding="utf-8"):
             avis.append(f"{v} : vidéo terminée sans scripts/{v}.publication.yaml, ignorée")
+    for mp4 in sorted((racine / "out").glob("*/final_ia.mp4")):
+        if (v := mp4.parent.name) not in pubs:
+            avis.append(f"{v} : version ia terminée sans scripts/{v}.publication.yaml, ignorée")
     lus = {v: yaml.safe_load(f.read_text(encoding="utf-8")) or {} for v, f in pubs.items()}
     for v, p in sorted(lus.items(), key=lambda x: (x[1].get("ordre") or 999, x[0])):
         base = f"{p.get('ordre')}_{v}"
@@ -84,7 +90,7 @@ def publier(racine: Path, vers: Path) -> tuple[list[str], list[str]]:
             avis.append(f"{v} : ignorée, {', '.join(pb)}")
             continue
         o = racine / "out" / v
-        suf = "_2d" if p.get("style") == "2d" else ""       # `style: 2d` dans la fiche : publie la version dessinée
+        suf = SUFFIXES.get(p.get("style"), "")       # `style: 2d` ou `ia` dans la fiche : publie cette version
         if manque := [n for n in (f"final{suf}.mp4", "credits.txt") if not (o / n).exists()]:
             avis.append(f"{v} : ignorée, il manque {', '.join(manque)}")
             continue
