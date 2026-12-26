@@ -24,3 +24,4 @@ tools/comfy/*
 !tools/comfy/start.ps1
 !tools/comfy/stop.ps1
 assets/ia/**/candidats/
+!tools/comfy/telecharger.sh

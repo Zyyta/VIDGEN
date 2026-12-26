@@ -94,6 +94,8 @@ class Surveille:
     def __exit__(self, *_):
         self.fin.set()
         self.t.join(5)
+        if not self.pics["vram_pic_mo"]:                                                # mieux vaut rien qu'un faux zéro
+            self.pics.update(dict.fromkeys(self.pics), note="pics non mesurés")
 
 
 def _ps(script: str, *args: str) -> tuple[int, str]:
