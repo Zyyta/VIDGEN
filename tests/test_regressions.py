@@ -32,7 +32,7 @@ def test_quality_is_measured_without_prompt(tmp_path, monkeypatch):
     wav = tmp_path / "a.wav"
     sf.write(wav, np.zeros(22050, dtype="float32"), 22050)
     monkeypatch.setattr(words, "transcribe_words",
-                        lambda w, prompt=None, model_name=None: _rec(prompt or "un un une un"))
+                        lambda w, prompt=None, model_name=None, language="fr": _rec(prompt or "un un une un"))
     words.word_times(wav, "Leur sang est bleu", "Leur sang est bleu")
     assert words.LAST_STATS["match"] < 0.5
 

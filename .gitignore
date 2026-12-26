@@ -18,3 +18,8 @@ tools/voxcpm/.venv/
 tools/voxcpm/models/
 tools/chatterbox/.venv/
 tools/chatterbox/models/
+tools/comfy/*
+!tools/comfy/VERSIONS.md
+!tools/comfy/requirements.lock.txt
+!tools/comfy/start.ps1
+!tools/comfy/stop.ps1
