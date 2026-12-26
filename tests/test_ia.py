@@ -121,6 +121,9 @@ def monde(tmp_path, monkeypatch):
     monkeypatch.setattr(ia, "PAUSE", .005)
     monkeypatch.setattr(ia, "PAUSE_ERREUR", 0)
     monkeypatch.setattr(ia, "PAUSE_PARTAGE", 0)
+    monkeypatch.setattr(ia, "PAUSE_PLACE", 0)
+    monkeypatch.setattr(ia, "ATTENTE_PLACE", .05)
+    monkeypatch.setattr(ia, "espace_libre", lambda d: 100.0)            # les tests ne dépendent pas du vrai disque
     faux.demarrages, faux.arrets = [], []
     monkeypatch.setattr(ia, "demarrer_comfy", lambda: faux.demarrages.append(1) or True)
     monkeypatch.setattr(ia, "arreter_comfy", lambda: faux.arrets.append(1))
@@ -197,8 +200,12 @@ def test_etapes_troisieme_personnage(monde):
     f = _film(monde)
     e = f.etapes(monde.tl["shots"][0])
     assert [(x["wf"], [i and i.parent.name for i in x["images"]]) for x in e] == [("edit2", ["resto", "a"]), ("edit2", [None, "b"]), ("edit2", [None, "c"])]
-    assert "low camera angle" in e[0]["prompt"] and "Leave empty space for the tall woman and the old waiter" in e[0]["prompt"]
+    assert "low camera angle" in e[0]["prompt"] and "Exactly 1 person" in e[0]["prompt"]
+    assert "waiter" not in e[0]["prompt"] + e[1]["prompt"] and "woman" not in e[0]["prompt"]      # un absent cité serait dessiné
     assert "The old waiter serves the big man and the tall woman".lower() in e[2]["prompt"].lower() and ia.STYLE in e[2]["prompt"]
+    monde.tl["shots"][0]["gen"]["image"] = "a sits on the left | b sits on the right | c serves a and b"
+    e = [x["prompt"] for x in f.etapes(monde.tl["shots"][0])]
+    assert "The big man sits on the left." in e[0] and "The tall woman sits on the right." in e[1] and "sits" not in e[2] and "Exactly 3 people" in e[2]
     assert [x["wf"] for x in f.etapes(monde.tl["shots"][1])] == ["edit"]
     assert [x["wf"] for x in f.etapes(monde.tl["shots"][3])] == ["still"]
 
@@ -256,14 +263,14 @@ def test_bout_en_bout_puis_rien_a_refaire(monde, capsys, monkeypatch):
     credits = (m.d / "credits.txt").read_text(encoding="utf-8")
     assert "FLUX.2 Klein 4B" in credits and "Wan 2.1 / 2.2" in credits
     assert (m.d / "miniature_ia.jpg").exists() and (m.d / "controle_ia.jpg").exists() and "PROVISOIRES" in capsys.readouterr().out
-    assert (len(m.faux.demarrages), len(m.faux.arrets)) == (1, 1)
+    assert (len(m.faux.demarrages), len(m.faux.arrets)) == (2, 2)           # un redémarrage après 4 prises
     with gpu.carte("libre", 0):                                 # la carte est rendue
         # deuxième lancement : ni travail, ni ComfyUI, ni carte (prise ici par un autre)
         monkeypatch.delenv(gpu.TENU)
         dates = {f: f.stat().st_mtime_ns for f in (m.d / "frames_ia").glob("*.jpg")}
         assert _lancer(m, auto=True, takes=2) == 0
         monkeypatch.setenv(gpu.TENU, "libre")
-    assert len(m.faux.recus) == 11 and len(m.faux.demarrages) == 1
+    assert len(m.faux.recus) == 11 and len(m.faux.demarrages) == 2
     assert dates == {f: f.stat().st_mtime_ns for f in (m.d / "frames_ia").glob("*.jpg")}
 
 
@@ -736,3 +743,156 @@ def test_plan_from_un_plan_fixe(monde):
     m.tl["shots"][2]["gen"]["from"] = "s4"                        # l'ordre n'est pas vérifié ici : c'est le rôle du schéma
     assert _lancer(m, auto=True, takes=1) == 0
     assert len(list((m.ia / "s3").glob("depart_*.png"))) == 1 and s[2]["gen"]["from"] == "s1"
+
+
+def test_raison_du_choix_gardee(tmp_path):
+    """La raison d'un choix provisoire reste dans choix.json ; un choix sans raison n'écrit pas de champ vide."""
+    ia.choisir(tmp_path, "s1", "prises", "a", provisoire=True, raison="bouche plus vive")
+    ia.choisir(tmp_path, "s2", "prises", "b")
+    ch = ia.lire_choix(tmp_path)["prises"]
+    assert ch["s1"]["raison"] == "bouche plus vive" and ch["s1"]["provisoire"] and "raison" not in ch["s2"]
+
+
+# --- disque presque plein ---------------------------------------------------------------------------------------
+def _disque(monkeypatch, valeurs):
+    """Espace libre à chaque contrôle ; la dernière valeur dure."""
+    reste = list(valeurs)
+    monkeypatch.setattr(ia, "espace_libre", lambda d: reste.pop(0) if len(reste) > 1 else reste[0])
+
+
+def _prises_prevues(m, takes):
+    """Images déjà faites : il ne reste que des prises à calculer."""
+    assert _lancer(m, stills=True, auto=True) == 0
+    m.faux.recus.clear(), m.faux.demarrages.clear(), m.faux.arrets.clear()
+    return {"auto": True, "takes": takes}
+
+
+def test_disque_plein_avant_un_travail_ne_demarre_rien(monde, monkeypatch, capsys):
+    m = monde
+    _disque(monkeypatch, [7.9])
+    with pytest.raises(ia.DisquePlein, match="7.9 Go libres, il en faut 17"):
+        _lancer(m, stills=True)
+    assert not m.faux.recus and not m.faux.demarrages and not os.environ.get(gpu.TENU)
+    assert issubclass(ia.DisquePlein, RuntimeError) and not issubclass(ia.DisquePlein, film.Decision)      # donc code 1
+
+
+def test_disque_plein_rend_le_code_1(monkeypatch, capsys):
+    def plein():
+        raise ia.DisquePlein("disque presque plein")
+    monkeypatch.setattr(film, "_main", plein)
+    assert film.main() == 1 and "disque presque plein" in capsys.readouterr().out
+
+
+def test_disque_bas_pendant_un_clip_puis_place_revenue(monde, monkeypatch, capsys):
+    """Le clip est coupé, ComfyUI arrêté, puis le même clip est refait. Même avec un seul essai permis : ce n'est pas un échec."""
+    m = monde
+    k = _prises_prevues(m, 1)
+    monkeypatch.setattr(ia, "ESSAIS", 1)
+    vrai, n = comfy.wait, []
+
+    def wait(ident, **kw):
+        n.append(ident)
+        if len(n) == 1:
+            raise comfy.DelaiDepasse("tranche finie, calcul en cours")
+        return vrai(ident, **kw)
+    monkeypatch.setattr(comfy, "wait", wait)
+    _disque(monkeypatch, [50, 50, 7, 14, 30])                    # avant, départ, pendant (coupe), pas encore assez, revenu
+    assert _lancer(m, **k) == 0
+    sortie = capsys.readouterr().out
+    assert len(m.faux.recus) == 3 + 1 and "/interrupt" in m.faux.autres
+    assert len(m.faux.demarrages) == len(m.faux.arrets) == 2
+    assert "raté" not in sortie and "reprise" in sortie and "au plus bas : 7.0 Go" in sortie
+
+
+def test_disque_reste_plein_arrete_tout_et_relancer_reprend(monde, monkeypatch, capsys):
+    m = monde
+    k = _prises_prevues(m, 1)
+    _disque(monkeypatch, [50, 50, 7])                            # le premier clip passe, plus rien ensuite
+    with pytest.raises(ia.DisquePlein, match="relancer la même commande"):
+        _lancer(m, **k)
+    assert len(m.faux.recus) == 1 and len(m.faux.arrets) == 1    # aucun autre plan tenté, ComfyUI arrêté
+    assert "abandonné" not in capsys.readouterr().out and not os.environ.get(gpu.TENU)
+    _disque(monkeypatch, [50])
+    assert _lancer(m, **k) == 0
+    assert len(m.faux.recus) == 3                                # le premier clip n'est pas refait
+
+
+def test_deux_arrets_de_suite_sur_le_meme_clip(monde, monkeypatch):
+    m = monde
+    k = _prises_prevues(m, 1)
+
+    def wait(ident, **kw):
+        raise comfy.DelaiDepasse("tranche finie")
+    monkeypatch.setattr(comfy, "wait", wait)
+    _disque(monkeypatch, [50, 50, 7, 50, 50, 50, 7])                   # coupé, revenu, recoupé
+    with pytest.raises(ia.DisquePlein, match="2 arrêts sans pouvoir finir"):
+        _lancer(m, **k)
+    assert len(m.faux.recus) == 2 and len(m.faux.arrets) == 2
+
+
+@pytest.mark.parametrize("tous,demarrages", [(4, 2), (0, 1), (2, 3)])
+def test_comfy_redemarre_toutes_les_n_prises(monde, tous, demarrages):
+    m = monde
+    k = _prises_prevues(m, 2)                                    # 6 prises
+    f = m.assets / "profils.yaml"
+    d = yaml.safe_load(f.read_text(encoding="utf-8"))
+    d["profils"]["p6"]["disque"] = {"redemarrer_prises": tous}
+    f.write_text(yaml.safe_dump(d), encoding="utf-8")
+    assert _lancer(m, **k) == 0
+    assert len(m.faux.recus) == 6 and len(m.faux.demarrages) == len(m.faux.arrets) == demarrages
+
+
+def test_place_au_depart_exigee_pour_une_prise_seulement(monde, monkeypatch):
+    m = monde
+    _disque(monkeypatch, [15.9])
+    assert _lancer(m, stills=True, auto=True) == 0              # les images fixes n'en ont pas besoin
+    m.faux.demarrages.clear()
+    n = len(m.faux.recus)
+    with pytest.raises(ia.DisquePlein, match="15.9 Go libres, il en faut 16 au départ"):
+        _lancer(m, auto=True, takes=1)
+    assert len(m.faux.recus) == n and not m.faux.demarrages and not os.environ.get(gpu.TENU)
+
+
+def test_comfy_deja_lance_le_seuil_de_calcul_suffit(monde, monkeypatch):
+    """Le fichier d'échange a déjà grossi : 11,7 Go au milieu d'une série est normal."""
+    m = monde
+    k = _prises_prevues(m, 1)
+    _disque(monkeypatch, [19, 19, 11.7])
+    assert _lancer(m, **k) == 0
+    assert len(m.faux.recus) == 3 and len(m.faux.demarrages) == 1
+
+
+def test_place_au_depart_verifiee_apres_un_redemarrage(monde, monkeypatch):
+    m = monde
+    k = _prises_prevues(m, 2)
+    monkeypatch.setattr(ia, "espace_libre", lambda d: 12.0 if len(m.faux.recus) >= 4 else 19.0)
+    with pytest.raises(ia.DisquePlein, match="au départ"):
+        _lancer(m, **k)
+    assert len(m.faux.recus) == 4 and len(m.faux.demarrages) == 1 and len(m.faux.arrets) == 1
+
+
+def test_comfy_d_un_autre_n_est_pas_redemarre(monde, monkeypatch):
+    m = monde
+    k = _prises_prevues(m, 2)
+    monkeypatch.setattr(ia, "demarrer_comfy", lambda: m.faux.demarrages.append(1) and False)
+    assert _lancer(m, **k) == 0
+    assert len(m.faux.demarrages) == 1 and not m.faux.arrets and "/free" in m.faux.autres
+
+
+def test_delai_total_garde_malgre_les_tranches(monde, monkeypatch):
+    """Un calcul qui ne finit jamais est toujours abandonné au bout de DELAI."""
+    monkeypatch.setattr(ia, "DELAI", .05)
+    monkeypatch.setattr(ia, "CONTROLE", .01)
+    monkeypatch.setattr(comfy, "_json", lambda chemin, *a, **k: {"queue_running": [[0, "x"]], "queue_pending": []} if chemin == "/queue" else {})
+    with pytest.raises(comfy.DelaiDepasse, match="pas fini"):
+        ia.Atelier("essai", 0)._attendre("x", monde.d)
+
+
+def test_reglages_disque_du_depot_et_refus():
+    p = ia.Profil("p6")
+    assert p.disque == {"depart_go": 16, "min_go": 8, "reprise_go": 17, "redemarrer_prises": 4} == ia.Profil("p6_mini").disque
+    for faux in ({"mini": 3}, {"min_go": 16.5}, {"depart_go": 18}):
+        p.brut = {"disque": faux}
+        with pytest.raises(ia.IaErreur, match="disque"):
+            p.disque
+    assert 0 < ia.espace_libre(ROOT) < 1e6

@@ -110,7 +110,7 @@ characters:
   # Planches de référence : assets/ia/cast/<id>/
   marlo:
     description: "géant en survêtement bordeaux, bague en or, trop sûr de lui, frime puis panique (style ia seulement)"
-    prompt: "huge broad-shouldered man, 45, shaved head, thick grey beard, burgundy velvet tracksuit, large gold ring with a green stone"
+    prompt: "huge broad-shouldered man, 45, completely bald shaved head, thick grey beard, burgundy velvet tracksuit, a single large gold ring with a green stone on his right hand"
     kind: ia
     default_voice: marlo
   iris:
@@ -251,6 +251,10 @@ sets:
     description: "restaurant chic sur un toit, au coucher du soleil"
     prompt: "luxury rooftop restaurant at sunset, round tables with white tablecloths, tall glass walls, city skyline, brass lamps, two small olive trees"
     plates: [wide, table, window, reverse]
+    vues:                    # ce que la caméra voit sous chaque angle (vidpipe.ia feuilles)
+      table: "The camera is close to one empty round table with a white tablecloth, seen at the eye level of a seated guest: the tabletop fills the bottom of the picture, one empty chair behind it, the glass wall and the sunset skyline out of focus in the background"
+      window: "The camera faces the tall glass wall straight on: thin dark metal frames, the sunset sky and the city skyline fill the picture, one brass lamp on the left side, no table in the foreground"
+      reverse: "The camera looks at the inside of the restaurant, away from the windows: dark wood panelled wall with brass wall lamps, a double service door, one small olive tree in a pot, two empty tables with white tablecloths, warm orange light coming from behind the camera"
   foret_jour:                # forêt en relief, moteur film
     file: assets/sets/foret_jour.blend
     background: [0.2, 0.3, 0.15]

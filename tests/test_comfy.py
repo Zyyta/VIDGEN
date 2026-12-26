@@ -129,7 +129,7 @@ def test_envoi_image_et_free(faux, tmp_path):
 
 
 # ---------------------------------------------------------------- workflows et profils (assets/ia)
-CONTRAT = {"still": set(), "edit": {"ref1"}, "edit2": {"ref1", "ref2"}, "i2v": {"image"}}
+CONTRAT = {"still": set(), "edit": {"ref1"}, "edit2": {"ref1", "ref2"}, "i2v": {"image"}, "talk": {"image", "audio"}}
 
 
 @pytest.mark.parametrize("nom", CONTRAT)
@@ -143,10 +143,11 @@ def test_workflow_conforme_au_contrat(nom):
 
     cfg = yaml.safe_load((d / "profils.yaml").read_text(encoding="utf-8"))
     for titre in {"prompt", "graine", "sortie"} | CONTRAT[nom]:
-        assert cfg["entrees"][titre] in noeuds[titre]
+        assert (cfg["entrees"] | cfg["entrees"]["par_workflow"].get(nom, {}))[titre] in noeuds[titre]
     for p in cfg["profils"].values():
         assert (p["images_max"] - 1) % 4 == 0 and p["ips"] == 16 and p["largeur"] % 16 == p["hauteur"] % 16 == 0
         assert all(e in noeuds[t] for t, champs in p[nom].items() for e in champs), "réglage de profil sans nœud"
-    if nom == "i2v":
+    if nom in ("i2v", "talk"):
         assert (noeuds["taille"]["length"] - 1) % 4 == 0
+    if nom == "i2v":
         assert noeuds["graine"]["end_at_step"] == noeuds["calcul_bas"]["start_at_step"]

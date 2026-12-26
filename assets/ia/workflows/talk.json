@@ -1,0 +1,277 @@
+{
+ "1": {
+  "class_type": "CLIPLoaderGGUF",
+  "inputs": {
+   "clip_name": "umt5-xxl-encoder-Q5_K_M.gguf",
+   "type": "wan"
+  },
+  "_meta": {
+   "title": "encodeur"
+  }
+ },
+ "2": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "wan_2.1_vae.safetensors"
+  },
+  "_meta": {
+   "title": "vae"
+  }
+ },
+ "3": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "",
+   "clip": [
+    "1",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "prompt"
+  }
+ },
+ "4": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "3",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "negatif"
+  }
+ },
+ "5": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "depart.png"
+  },
+  "_meta": {
+   "title": "image"
+  }
+ },
+ "6": {
+  "class_type": "LoadAudio",
+  "inputs": {
+   "audio": "replique.wav"
+  },
+  "_meta": {
+   "title": "audio"
+  }
+ },
+ "7": {
+  "class_type": "AudioEncoderLoader",
+  "inputs": {
+   "audio_encoder_name": "wav2vec2_large_english_fp16.safetensors"
+  },
+  "_meta": {
+   "title": "encodeur_audio"
+  }
+ },
+ "8": {
+  "class_type": "AudioEncoderEncode",
+  "inputs": {
+   "audio_encoder": [
+    "7",
+    0
+   ],
+   "audio": [
+    "6",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "son_encode"
+  }
+ },
+ "9": {
+  "class_type": "WanSoundImageToVideo",
+  "inputs": {
+   "width": 480,
+   "height": 480,
+   "length": 49,
+   "batch_size": 1,
+   "positive": [
+    "3",
+    0
+   ],
+   "negative": [
+    "4",
+    0
+   ],
+   "vae": [
+    "2",
+    0
+   ],
+   "audio_encoder_output": [
+    "8",
+    0
+   ],
+   "ref_image": [
+    "5",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "taille"
+  }
+ },
+ "10": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "Wan2.2-S2V-14B-Q2_K.gguf"
+  },
+  "_meta": {
+   "title": "unet"
+  }
+ },
+ "11": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "10",
+    0
+   ],
+   "lora_name": "wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors",
+   "strength_model": 1.0
+  },
+  "_meta": {
+   "title": "lora"
+  }
+ },
+ "12": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "model": [
+    "11",
+    0
+   ],
+   "shift": 8.0
+  },
+  "_meta": {
+   "title": "decalage"
+  }
+ },
+ "13": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "12",
+    0
+   ],
+   "seed": 1,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "uni_pc",
+   "scheduler": "simple",
+   "positive": [
+    "9",
+    0
+   ],
+   "negative": [
+    "9",
+    1
+   ],
+   "latent_image": [
+    "9",
+    2
+   ],
+   "denoise": 1.0
+  },
+  "_meta": {
+   "title": "graine"
+  }
+ },
+ "14": {
+  "class_type": "LatentCut",
+  "inputs": {
+   "samples": [
+    "13",
+    0
+   ],
+   "dim": "t",
+   "index": 0,
+   "amount": 1
+  },
+  "_meta": {
+   "title": "premiere"
+  }
+ },
+ "15": {
+  "class_type": "LatentConcat",
+  "inputs": {
+   "samples1": [
+    "14",
+    0
+   ],
+   "samples2": [
+    "13",
+    0
+   ],
+   "dim": "t"
+  },
+  "_meta": {
+   "title": "doublee"
+  }
+ },
+ "16": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "15",
+    0
+   ],
+   "vae": [
+    "2",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "decodage"
+  }
+ },
+ "17": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "image": [
+    "16",
+    0
+   ],
+   "batch_index": 3,
+   "length": 4096
+  },
+  "_meta": {
+   "title": "images"
+  }
+ },
+ "18": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "17",
+    0
+   ],
+   "fps": 16.0
+  },
+  "_meta": {
+   "title": "video"
+  }
+ },
+ "19": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "18",
+    0
+   ],
+   "filename_prefix": "vidpipe/parole",
+   "format": "mp4",
+   "format.codec": "h264"
+  },
+  "_meta": {
+   "title": "sortie"
+  }
+ }
+}

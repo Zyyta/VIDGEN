@@ -1,7 +1,7 @@
 # Réglages des workflows ComfyUI selon la carte. Les nœuds sont trouvés par leur titre (_meta.title).
 # profils.<nom>.<workflow>.<titre>.<entrée> = valeur à remplacer dans assets/ia/workflows/<workflow>.json.
 
-# Entrée à remplir pour chaque titre du contrat. « par_workflow » a priorité (rien à surcharger pour l'instant).
+# Entrée à remplir pour chaque titre du contrat. « par_workflow » a priorité.
 entrees:
   prompt: text
   graine: noise_seed
@@ -11,7 +11,8 @@ entrees:
   audio: audio
   sortie: filename_prefix
   taille: {largeur: width, hauteur: height, images: length}   # length : i2v et talk seulement
-  par_workflow: {}
+  par_workflow:
+    talk: {graine: seed}
 
 profils:
   p6: &p6                    # RTX 4050 6 Go, 16 Go de RAM : Wan en Q3_K_S
@@ -19,6 +20,12 @@ profils:
     hauteur: 480
     images_max: 81           # toujours 4k + 1
     ips: 16
+    disque:                  # Go libres. Mesuré le 26 décembre 2026 : pendant une prise, Windows agrandit pagefile.sys de 9,7 à 13,9 Go,
+                             # l'espace libre passe de 19,1 à 11,7 Go, puis revient en 5 s à l'arrêt de ComfyUI
+      depart_go: 16          # avant de lancer ComfyUI pour une prise vidéo : c'est la place au départ qui compte
+      min_go: 8              # pendant un calcul, ou avant un travail quand ComfyUI tourne déjà : en dessous, ComfyUI est arrêté
+      reprise_go: 17         # à retrouver pour reprendre après un arrêt ; sinon le film s'arrête, le relancer reprend
+      redemarrer_prises: 4   # ComfyUI redémarre toutes les 4 prises vidéo ; 0 = jamais
     still: &klein
       unet: {unet_name: flux-2-klein-4b-Q5_K_M.gguf}
       encodeur: {clip_name: qwen_3_4b_fp4_flux2.safetensors}
@@ -29,6 +36,9 @@ profils:
       unet_haut: {unet_name: Wan2.2-I2V-A14B-HighNoise-Q3_K_S.gguf}
       unet_bas: {unet_name: Wan2.2-I2V-A14B-LowNoise-Q3_K_S.gguf}
       taille: {width: 480, height: 480}
+    talk:                    # Wan 2.2 S2V : la bouche suit la voix. Inutilisé tant que « parole: talk » est absent
+      unet: {unet_name: Wan2.2-S2V-14B-Q2_K.gguf}
+      taille: {width: 480, height: 480}
   p6_mini:                   # repli si 480x480 ne tient pas
     <<: *p6
     largeur: 416
@@ -37,3 +47,9 @@ profils:
       unet_haut: {unet_name: Wan2.2-I2V-A14B-HighNoise-Q3_K_S.gguf}
       unet_bas: {unet_name: Wan2.2-I2V-A14B-LowNoise-Q3_K_S.gguf}
       taille: {width: 416, height: 416}
+    talk:
+      unet: {unet_name: Wan2.2-S2V-14B-Q2_K.gguf}
+      taille: {width: 416, height: 416}
+  p6_parole:                 # essai de la tâche 2.5, NON retenu le 26 décembre 2026 : la bouche bouge à peine et le fichier d'échange laisse 6,5 Go sur le disque
+    <<: *p6
+    parole: talk

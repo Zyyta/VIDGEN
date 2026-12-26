@@ -41,6 +41,13 @@ DELAI = 3600.0              # secondes laissées à un seul travail
 PAUSE = 1.0                 # entre deux questions à ComfyUI
 PAUSE_ERREUR = 3.0
 PAUSE_PARTAGE = 5.0         # plus long que la pause de gpu.carte : un programme qui attend peut prendre la carte
+DISQUE = {"depart_go": 16, "min_go": 8, "reprise_go": 17, "redemarrer_prises": 4}      # « disque » du profil l'emporte
+CONTROLE = 3.0              # secondes entre deux contrôles de l'espace libre pendant un calcul
+PAUSE_PLACE = 5.0
+ATTENTE_PLACE = 120.0       # après l'arrêt de ComfyUI, le fichier d'échange de Windows rend la place en quelques secondes
+COUPURES_MAX = 2            # arrêts dus au disque sans finir le même travail
+SUITE = ("Les résultats finis sont gardés : libérer de la place, puis relancer la même commande, elle reprend où elle en était. "
+         "Seuils : « disque » dans assets/ia/profils.yaml.")
 VITESSE_MAX = 1.5
 MONTAGE = 1                 # à augmenter si le post-traitement change
 
@@ -48,7 +55,7 @@ STYLE = ("in-engine cutscene from an early-2000s console action game, real-time 
          "hand-painted diffuse textures, hair made of flat polygon strips, stiff cloth, simple baked shadows, soft bloom, warm evening light, "
          "slightly low-resolution textures, no text, no logo")
 STYLE_OBJET = STYLE.replace("low-poly sculpted faces with visible facets", "low-poly shapes with visible facets").replace("hair made of flat polygon strips, stiff cloth, ", "")
-CADRES = {"wide": "Wide shot, full bodies and the location visible", "medium": "Medium shot, from the waist up",
+CADRES = {"wide": "Wide shot, full bodies and the location visible", "medium": "Medium shot cropped at the waist, the person fills most of the picture, legs out of frame",
           "closeup": "Close-up, head and shoulders", "extreme_closeup": "Extreme close-up, the face fills the frame",
           "two_shot": "Two-shot, both people visible from the waist up"}
 CADRES_OBJET = {"wide": "Wide shot of the empty location", "medium": "Medium shot of the object in its surroundings",
@@ -68,8 +75,9 @@ VUES = {"face": "neutral front view, head and shoulders, looking straight at the
         "expr1": "front view, head and shoulders, proud confident smile",
         "expr2": "front view, head and shoulders, worried and surprised, eyebrows raised"}
 VUES_UTILES = ("face", "pied")          # les seules lues par les plans ; les autres sur demande (--toutes), la carte est rare
-VUES_DECOR = {"wide": "wide view of the whole place", "table": "eye-level view across one empty table, the rest of the place behind",
-              "window": "view towards the windows and what is seen through them", "reverse": "opposite direction, with the windows behind the camera"}
+VUES_DECOR = {"wide": "wide view of the whole place", "table": "The camera is close to one empty table, seen at the eye level of a seated guest: the tabletop fills the bottom of the picture, the rest is out of focus behind",
+              "window": "The camera faces the windows straight on: what is seen through them fills the picture, no table in the foreground",
+              "reverse": "The camera looks at the inside of the place, away from the windows, warm light coming from behind the camera"}      # « vues » d'un décor du catalogue l'emporte : plus c'est concret, plus l'angle change
 LICENCES = [(r"flux-?2-klein.*4b", "FLUX.2 Klein 4B (Black Forest Labs), licence Apache 2.0"), (r"flux2-vae", "FLUX.2 VAE (Black Forest Labs), licence Apache 2.0"),
             (r"qwen_?3", "Qwen3 (Alibaba), licence Apache 2.0"), (r"lightx2v", "LightX2V Wan2.2-Distill-Loras, licence Apache 2.0"),
             (r"wan_?2\.[12]", "Wan 2.1 / 2.2 (Alibaba), licence Apache 2.0"), (r"umt5", "UMT5-XXL (Google), licence Apache 2.0")]
@@ -81,6 +89,14 @@ class IaErreur(RuntimeError):
 
 class FeuilleManquante(IaErreur):
     """Une feuille de personnage ou un décor n'existe pas encore."""
+
+
+class DisquePlein(IaErreur):
+    """Plus assez de place : tout s'arrête, contrairement à un plan raté. Relancer reprend."""
+
+
+class _PlaceBasse(Exception):
+    """L'espace libre est passé sous le seuil : arrêter ComfyUI, ce n'est pas un essai raté."""
 
 
 class AChoisir(IaErreur):
@@ -202,6 +218,15 @@ class Profil:
         return self.brut.get("parole") == "talk" and self.existe("talk")
 
     @property
+    def disque(self) -> dict:
+        d = {**DISQUE, **(self.brut.get("disque") or {})}
+        if inconnus := set(d) - set(DISQUE):
+            raise IaErreur(f"profils.yaml, « disque » : réglage inconnu {', '.join(sorted(inconnus))} (possibles : {', '.join(DISQUE)})")
+        if not d["min_go"] <= d["depart_go"] <= d["reprise_go"]:
+            raise IaErreur("profils.yaml, « disque » : il faut min_go <= depart_go <= reprise_go")
+        return d
+
+    @property
     def images_max(self) -> int:
         m = min(81, int(self.reglage("images_max", "i2v", 81)))
         return (m - 1) // 4 * 4 + 1
@@ -306,6 +331,17 @@ def arreter_comfy() -> None:
         gpu.marque().unlink(missing_ok=True)
 
 
+def espace_libre(dossier: Path) -> float:
+    """Go libres sur le disque le plus plein, entre celui des résultats et celui de Windows (son fichier d'échange grossit pendant Wan)."""
+    libres = []
+    for d in {Path(dossier).resolve().anchor, os.environ.get("SystemDrive", "C:") + "\\" if os.name == "nt" else "/"}:
+        try:
+            libres.append(shutil.disk_usage(d).free / 2**30)
+        except OSError:
+            pass
+    return min(libres, default=math.inf)
+
+
 @dataclass
 class Travail:
     nom: str                          # nom du workflow
@@ -329,9 +365,13 @@ class Travail:
 class Atelier:
     """Session GPU paresseuse : la carte et ComfyUI ne sont pris qu'au premier travail vraiment à faire."""
 
-    def __init__(self, nom: str, attente: float = 7200, tranche: float = 1800):
+    def __init__(self, nom: str, attente: float = 7200, tranche: float = 1800, disque: dict | None = None):
         self.nom, self.attente, self.tranche = nom, attente, tranche
+        self.disque = {**DISQUE, **(disque or {})}
         self.faits = 0
+        self.libre_min = math.inf           # Go libres, au plus bas
+        self._libre_travail = math.inf      # la même chose, pour le travail en cours
+        self._prises = 0                    # depuis le démarrage de ComfyUI
         self._carte = None
         self._a_nous = self._herite = False
         self._envoyes: set[str] = set()
@@ -343,14 +383,81 @@ class Atelier:
 
     def __exit__(self, *exc) -> None:
         self.fermer()
+        if self.libre_min < math.inf:
+            print(f"[ia] espace libre au plus bas : {self.libre_min:.1f} Go", flush=True)
 
-    def _ouvrir(self) -> None:
+    def _libre(self, dossier: Path) -> float:
+        libre = espace_libre(dossier)
+        self.libre_min = min(self.libre_min, libre)
+        self._libre_travail = min(self._libre_travail, libre)
+        return libre
+
+    def _attendre_depart(self, dossier: Path) -> None:
+        """Avant de lancer ComfyUI pour une prise : il faut la place que Windows prendra pendant le calcul. Un ComfyUI qui vient de s'arrêter la rend en quelques secondes."""
+        t0, seuil = time.monotonic(), self.disque["depart_go"]
+        while (libre := self._libre(dossier)) < seuil:
+            if time.monotonic() - t0 >= ATTENTE_PLACE:
+                self.fermer()
+                raise DisquePlein(f"pas assez de place pour lancer une prise vidéo : {libre:.1f} Go libres, il en faut {seuil} au départ "
+                                  f"(Windows en prend environ 7 pendant le calcul, puis les rend). {SUITE}")
+            time.sleep(PAUSE_PLACE)
+
+    def _verifier_place(self, dossier: Path) -> None:
+        if (libre := self._libre(dossier)) < self.disque["min_go"]:
+            raise _PlaceBasse(f"{libre:.1f} Go libres, sous le seuil de {self.disque['min_go']} Go")
+
+    def _recuperer_place(self, dossier: Path, raison: str, coupures: int) -> None:
+        """Arrête ComfyUI et rend la carte, puis attend que la place revienne. DisquePlein sinon."""
+        print(f"[ia] disque : {raison}. Arrêt de ComfyUI, les résultats finis sont gardés.", flush=True)
+        self.fermer()
+        if coupures >= COUPURES_MAX:
+            raise DisquePlein(f"disque presque plein : {coupures} arrêts sans pouvoir finir le même travail ({raison}). {SUITE}")
+        t0 = time.monotonic()
+        while (libre := self._libre(dossier)) < self.disque["reprise_go"]:
+            if time.monotonic() - t0 >= ATTENTE_PLACE:
+                raise DisquePlein(f"disque presque plein : {libre:.1f} Go libres, il en faut {self.disque['reprise_go']} pour reprendre. {SUITE}")
+            time.sleep(PAUSE_PLACE)
+        print(f"[ia] disque : {libre:.1f} Go libres après {time.monotonic() - t0:.0f} s, reprise", flush=True)
+
+    def _redemarrer(self, t: Travail) -> None:
+        """ComfyUI repart à neuf toutes les quelques prises, carte gardée : sa mémoire engagée fait grossir le fichier d'échange."""
+        n, self._prises = self._prises, 0
+        self._envoyes.clear()
+        self._famille = None
+        if not self._a_nous:                # ouvert par quelqu'un d'autre : on ne l'arrête pas
+            self._discret(comfy.free)
+            return
+        t0 = time.monotonic()
+        arreter_comfy()
+        self._a_nous = False
+        if t.suffixe == ".mp4":
+            self._attendre_depart(t.dossier)
+        self._a_nous = demarrer_comfy()
+        print(f"[ia] ComfyUI redémarré après {n} prises, en {time.monotonic() - t0:.0f} s", flush=True)
+
+    def _attendre(self, ident: str, dossier: Path) -> dict:
+        """comfy.wait par petites tranches, pour surveiller le disque pendant le calcul."""
+        fin = time.monotonic() + DELAI
+        while True:
+            try:
+                return comfy.wait(ident, timeout=max(0.0, min(CONTROLE, fin - time.monotonic())), pause=PAUSE)
+            except comfy.DelaiDepasse:
+                if time.monotonic() >= fin:
+                    raise comfy.DelaiDepasse(f"travail {ident} pas fini après {DELAI:.0f} s") from None
+            self._verifier_place(dossier)
+
+    def _ouvrir(self, t: Travail) -> None:
         if self._carte and self.tranche and not self._herite and time.monotonic() - self._debut > self.tranche:
             print(f"[ia] {self.tranche / 60:.0f} min passées : la carte est rendue un instant aux autres programmes", flush=True)
             self.fermer()
             time.sleep(PAUSE_PARTAGE)
         if self._carte:
+            if self.disque["redemarrer_prises"] and self._prises >= self.disque["redemarrer_prises"]:
+                self._redemarrer(t)
             return
+        if t.suffixe == ".mp4":
+            self._attendre_depart(t.dossier)
+        self._prises = 0
         self._herite = bool(os.environ.get(gpu.TENU))
         c = gpu.carte(self.nom, self.attente)
         c.__enter__()
@@ -408,10 +515,13 @@ class Atelier:
             return cible
         if t.nom in self._bloques:
             raise self._bloques[t.nom]
-        for essai in range(1, ESSAIS + 1):
+        essai, coupures = 1, 0
+        while essai <= ESSAIS:
             ident = None
             try:
-                self._ouvrir()
+                self._libre_travail = math.inf
+                self._verifier_place(t.dossier)             # avant de démarrer ComfyUI pour rien
+                self._ouvrir(t)
                 if lisible(cible):                          # fait par un autre programme pendant l'attente de la carte
                     return cible
                 famille = "image" if t.nom in ("still", "edit", "edit2") else t.nom
@@ -426,11 +536,16 @@ class Atelier:
                         raise comfy.ComfyErreur(f"ComfyUI a renommé le fichier envoyé {nom}")
                     self._envoyes.add(nom)
                 ident = comfy.queue(wf)
-                sorties = comfy.wait(ident, timeout=DELAI, pause=PAUSE)
+                sorties = self._attendre(ident, t.dossier)
                 self._recevoir(t, sorties, time.monotonic() - t0)
                 self.faits += 1
-                print(f"[ia] {t.libelle} : prêt en {time.monotonic() - t0:.0f} s", flush=True)
+                self._prises += t.suffixe == ".mp4"
+                print(f"[ia] {t.libelle} : prêt en {time.monotonic() - t0:.0f} s" + (f", disque au plus bas {self._libre_travail:.1f} Go" if t.suffixe == ".mp4" else ""), flush=True)
                 return cible
+            except _PlaceBasse as e:                                       # ne compte pas comme un essai raté
+                coupures += 1
+                self._interrompre(ident)
+                self._recuperer_place(t.dossier, str(e), coupures)
             except (comfy.NoeudManquant, comfy.ModeleManquant) as e:       # recommencer n'y changerait rien
                 self._bloques[t.nom] = IaErreur(f"{t.nom}.json ne peut pas tourner : {e}")
                 raise self._bloques[t.nom] from None
@@ -439,6 +554,7 @@ class Atelier:
                 print(f"[ia] {t.libelle} : essai {essai}/{ESSAIS} raté : {e}", flush=True)
                 if essai < ESSAIS or isinstance(e, comfy.DelaiDepasse):
                     self._apres_erreur(e, ident)
+                essai += 1
             except BaseException:                                           # Ctrl+C : ne pas laisser la carte travailler pour rien
                 self._interrompre(ident)
                 raise
@@ -570,12 +686,14 @@ def candidats(ia: Path, plan: str, sorte: str, base: str | None, rejets: list[st
     return sorted(out, key=lambda c: c["indice"])
 
 
-def choisir(ia: Path, plan: str, sorte: str, cle: str, *, decalage: float = 0.0, vitesse: float = 1.0, provisoire: bool = False) -> dict:
+def choisir(ia: Path, plan: str, sorte: str, cle: str, *, decalage: float = 0.0, vitesse: float = 1.0, provisoire: bool = False, raison: str | None = None) -> dict:
     e = {"cle": cle, "fichier": f"{plan}/{cle}.{'mp4' if sorte == 'prises' else 'png'}"}
     if sorte == "prises":
         e |= {"decalage": round(float(decalage), 4), "vitesse": round(float(vitesse), 3)}
     if provisoire:
         e["provisoire"] = True
+    if raison:
+        e["raison"] = raison
 
     def f(d: dict) -> None:
         avant = d[sorte].get(plan)
@@ -672,13 +790,17 @@ class FilmIa:
                                    "  Les fabriquer : uv run python -m vidpipe.ia feuilles   (--auto pour un choix provisoire)")
 
     def etapes(self, p: dict) -> list[dict]:
-        """Suite d'éditions menant à l'image du plan : décor ou image courante d'abord, puis autant de feuilles que le workflow a de places."""
+        """Suite d'éditions menant à l'image du plan : décor ou image courante d'abord, puis autant de feuilles que le workflow a de places.
+        À plusieurs personnages, « image » peut décrire chaque étape, séparées par « | » : pose du premier | pose du deuxième | image finale."""
         g, reste = p["gen"], personnages(p, self.cast)
         cadre = cadrage(p["camera"], objet=not reste)
         style = STYLE if reste else STYLE_OBJET
         desc = sans_mains if p["camera"]["shot_type"] in ("closeup", "extreme_closeup") else str
-        texte, decor = nommer(g["image"], self.cast).strip().rstrip("."), self._decor(p)
-        texte = texte[:1].upper() + texte[1:]
+        parties, decor = [nommer(x, self.cast).strip().rstrip(".") for x in g["image"].split("|")], self._decor(p)
+        parties = [x[:1].upper() + x[1:] for x in parties]
+        texte = parties[-1]
+        if len(reste) > 2 and p["camera"]["shot_type"] == "two_shot":
+            cadre = cadre.replace(CADRES["two_shot"], f"Group shot, all {len(reste)} people visible from the waist up")
         lieu = f"Location: {description(p['set_spec'], p['set'])}."
         if not reste and not decor:
             return [{"wf": "still", "images": [], "prompt": f"{cadre}. {texte}. {lieu} {style}."}]
@@ -698,10 +820,12 @@ class FilmIa:
             for k, q in enumerate(pris, len(fond) + 1):
                 phrases.append(f"{'Add' if fond else 'Show'} {court(self.cast[q])} from image {k}, same face, same hair, same clothes ({desc(self.cast[q])}).")
             if reste:
-                phrases.append(f"Only {len(dedans)} person{'s' * (len(dedans) > 1)} for now: {', '.join(court(self.cast[q]) for q in dedans)}. "
-                               f"Leave empty space for {' and '.join(court(self.cast[q]) for q in reste)}.")
+                if len(etapes) < len(parties) - 1:
+                    phrases.append(f"{parties[len(etapes)]}.")          # ne jamais citer les absents : le modèle les dessinerait
             else:
                 phrases.append(f"{texte}.")
+            if len(dedans) > 1 or reste:
+                phrases.append(f"Exactly {len(dedans)} {'person' if len(dedans) == 1 else 'people'} in the whole picture, nobody else.")
             if not decor:
                 phrases.append(lieu)
             etapes.append({"wf": wf, "images": fond + [self._feuille(p, q) for q in pris], "prompt": f"{cadre}. {' '.join(phrases)} {style}."})
@@ -759,6 +883,8 @@ class FilmIa:
                 if tour < len(indices[p["id"]]) and p["id"] not in self.echecs:
                     try:
                         faire(p, indices[p["id"]][tour], bases[p["id"]])
+                    except DisquePlein:                      # les autres plans n'y arriveraient pas non plus
+                        raise
                     except (IaErreur, comfy.ComfyErreur) as e:
                         self.echecs[p["id"]] = str(e)
                         print(f"[ia] {p['id']} : abandonné pour cette fois, les autres plans continuent", flush=True)
@@ -1004,8 +1130,8 @@ def _sujets(cat: dict, toutes: bool = False) -> dict[str, dict]:
         if "ia" in (s.get("kind"), s.get("engine")):
             d = description(s, i)
             out[i] = {"dossier": ASSETS / "sets" / i, "vues": VUES_DECOR, "sorte": "decor",
-                      "textes": {v: f"Empty location without any people: {d}. {t}. {STYLE_OBJET}." for v, t in VUES_DECOR.items()},
-                      "suite": "Same place as image 1, same furniture, same colours, same light, seen from another camera position."}
+                      "textes": {v: (f"Empty location without any people: {d}. {t}." if v == "wide" else f"{t}.") + f" {STYLE_OBJET}." for v, t in {**VUES_DECOR, **(s.get("vues") or {})}.items()},
+                      "suite": "New camera position in the location of image 1, same materials and same light, no people."}      # redonner la description ferait recopier la vue large
     return out
 
 
@@ -1049,6 +1175,8 @@ def fabriquer_feuilles(sujets: dict[str, dict], profil: Profil, atelier: Atelier
                     f = atelier.executer(Travail(nom, wf(g), dossier / "candidats" / vue, ".png", f"{ident}/{vue} candidat {k + 1}", [ref] if ref else [],
                                                  {"sujet": ident, "vue": vue, "base": base, "indice": k, "graine": g, "prompt": texte}))
                     cles.append(f.stem)
+                except DisquePlein:
+                    raise
                 except (IaErreur, comfy.ComfyErreur) as e:
                     echecs.append(f"{ident}/{vue} : {e}")
                     break
@@ -1107,6 +1235,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("sujet")
     c.add_argument("vue")
     c.add_argument("numero", type=int, help="numéro dans candidats/planche.jpg")
+    c.add_argument("--provisoire", action="store_true", help="choix fait en attendant l'avis de l'utilisateur")
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -1120,7 +1249,7 @@ def main(argv: list[str] | None = None) -> int:
             if not 1 <= a.numero <= len(cands):
                 raise AChoisir(f"{len(cands)} candidats pour {a.sujet} {a.vue}, numéro {a.numero} impossible")
             choisi = cands[a.numero - 1]
-            print(f"[choisi] {installer(dossier, a.vue, choisi.stem, lire_json(choisi.with_suffix('.json')).get('base'), False)}")
+            print(f"[choisi] {installer(dossier, a.vue, choisi.stem, lire_json(choisi.with_suffix('.json')).get('base'), a.provisoire)}")
             return 0
         if a.perso is not None or a.decor is not None:
             voulus = [*(a.perso or []), *(a.decor or [])]
@@ -1129,8 +1258,9 @@ def main(argv: list[str] | None = None) -> int:
             sujets = {k: s for k, s in sujets.items() if k in voulus or (a.perso == [] and s["sorte"] == "perso") or (a.decor == [] and s["sorte"] == "decor")}
         if not sujets:
             raise AChoisir("aucun personnage ni décor de type ia dans assets/catalog.yaml")
-        with Atelier("feuilles ia", a.attente) as atelier:
-            reste, echecs = fabriquer_feuilles(sujets, Profil(a.profil), atelier, nb=max(1, a.candidats), auto=a.auto)
+        profil = Profil(a.profil)
+        with Atelier("feuilles ia", a.attente, disque=profil.disque) as atelier:
+            reste, echecs = fabriquer_feuilles(sujets, profil, atelier, nb=max(1, a.candidats), auto=a.auto)
         for e in echecs:
             print(f"[échec] {e}", flush=True)
         if reste:

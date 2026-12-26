@@ -52,3 +52,14 @@
 - Titre d'accroche et gros texte dessiné (« AAAAAH ! ») : prévoir deux hauteurs différentes.
 - « Un… quoi ? » : la transcription n'entend que « Quoi ? » → sous-titre « Quoi ?! », le texte dit reste dans `say`.
 - Rendre pendant l'enregistrement des voix : limiter à 4 processus avec `VIDPIPE_2D_PROCESSUS=4`, sinon la mémoire manque.
+
+## Style IA « cutscene » : mini-film « The Bill » (26 décembre 2026)
+**État : PROVISOIRE.** Notes des HUMAN GATE 1 à 4 : pas encore données. Les choix de `choix.json` sont ceux de la machine, à revoir avec `--choisir`.
+- Faisable sur ce PC : 10 plans, 17,7 s, 35 prises sans échec de calcul. Clip muet 118 s, parlé 128 s, image environ 30 s, 62 °C.
+- Coût mesuré : environ 1,4 h de carte pour 10 plans à 3 prises, donc environ 5 à 6 h pour les 41 plans de `addition_complete.yaml` (limite du plan : 24 h).
+- Bouches : « his mouth opens and closes on every word » dans `motion` les fait vraiment bouger ; « speaks calmly » non. Elles ne suivent pas les mots.
+- Synchro labiale Wan S2V Q2_K, un seul essai avec LoRA 4 pas : bouche presque fixe, 6,5 Go libres au plus bas → écartée.
+- Mains et objets : retirer une bague échoue, la toucher marche. Un personnage qui « hoche la tête » lâche son plateau → écrire que ses mains le tiennent.
+- Plan à plusieurs : décrire chaque étape, séparées par « | », et ne jamais citer les absents, sinon ils sont dessinés.
+- Disque : le fichier d'échange de Windows grossit pendant un clip, 19 Go libres tombent à 11,3 → garder au moins 16 Go libres, bien plus pour une vidéo longue.
+- Défauts connus : s06 (personne ne regarde le papier, deux bagues), s10 (du liquide apparaît), s04 et s08 (salle en bois sombre, sans les vitres des autres plans).

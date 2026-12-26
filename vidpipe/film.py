@@ -269,8 +269,9 @@ def _main_ia(a, tl: dict, cat: dict, d: Path, t0: float) -> int:
     from . import ia
     from .assemble import assemble, make_thumbnail
     try:
-        with ia.Atelier(f"film ia {d.name}", a.attente) as atelier:
-            film = ia.FilmIa(tl, d, atelier, ia.Profil(a.profil), auto=a.auto, images=a.images, prises=a.takes)
+        profil = ia.Profil(a.profil)
+        with ia.Atelier(f"film ia {d.name}", a.attente, disque=profil.disque) as atelier:
+            film = ia.FilmIa(tl, d, atelier, profil, auto=a.auto, images=a.images, prises=a.takes)
             images = film.faire_images()
             vues = [c["fichier"] if c else x[0]["fichier"] for p, c in images.items()
                     if c or (x := ia.candidats(d / "ia", p, "images", ia.lire_json(d / "ia" / p / "etat.json").get("images"), ia.lire_choix(d / "ia")["rejets"]))]

@@ -36,7 +36,7 @@ powershell -ExecutionPolicy Bypass -File tools/comfy/stop.ps1
 - Les adresses de l'API commencent par `/api` ; les anciennes, sans préfixe, vont disparaître.
 
 ## Modèles
-`bash tools/comfy/telecharger.sh klein` puis `wan` (reprenable, taille et SHA256 vérifiés). Licences lues sur les pages Hugging Face le 26 décembre 2026.
+`bash tools/comfy/telecharger.sh klein` puis `wan`, et `parole` pour l'essai S2V (reprenable, taille et SHA256 vérifiés). Licences lues sur les pages Hugging Face le 26 décembre 2026.
 
 | Fichier | Dossier | Source | Octets | Licence |
 |---|---|---|---|---|
@@ -48,5 +48,8 @@ powershell -ExecutionPolicy Bypass -File tools/comfy/stop.ps1
 | `wan2.2_i2v_A14b_low_noise_lora_rank64_lightx2v_4step_1022.safetensors` | loras | lightx2v/Wan2.2-Distill-Loras | 739 472 104 | Apache 2.0 |
 | `umt5-xxl-encoder-Q5_K_M.gguf` | text_encoders | city96/umt5-xxl-encoder-gguf | 4 145 878 880 | Apache 2.0 |
 | `wan_2.1_vae.safetensors` | vae | Comfy-Org/Wan-2.2 | 253 815 318 | Apache 2.0 |
+| `Wan2.2-S2V-14B-Q2_K.gguf` (essai parole) | unet | QuantStack/Wan2.2-S2V-14B-GGUF | 9 510 925 920 | Apache 2.0 |
+| `wav2vec2_large_english_fp16.safetensors` (essai parole) | audio_encoders | Comfy-Org/Wan-2.2 | 630 997 322 | Apache 2.0 |
+| `wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors` (essai parole) | loras | Comfy-Org/Wan-2.2, d'après lightx2v/Wan2.2-Lightning | 1 226 977 424 | Apache 2.0 |
 
 Deux dépôts Comfy-Org ont été renommés : `flux2-klein-4B` → `Flux-2-Klein-4B`, `Wan_2.2_ComfyUI_Repackaged` → `Wan-2.2`.

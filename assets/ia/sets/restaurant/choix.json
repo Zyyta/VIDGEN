@@ -1,0 +1,22 @@
+{
+ "wide": {
+  "cle": "b58961c8134e8fb0e2ef",
+  "base": "75cbe7154d3569d02611",
+  "provisoire": true
+ },
+ "table": {
+  "cle": "5d6f3b2304ec85126723",
+  "base": "2fec657fe6333a460102",
+  "provisoire": true
+ },
+ "window": {
+  "cle": "b5398e421268ca6e66f6",
+  "base": "de84cb861f4c0665587d",
+  "provisoire": true
+ },
+ "reverse": {
+  "cle": "3d05fffaa85b1652db4f",
+  "base": "17073f93605274dd4f34",
+  "provisoire": true
+ }
+}

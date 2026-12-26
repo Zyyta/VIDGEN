@@ -1,6 +1,7 @@
 """Banc d'essai de ComfyUI : lance une liste de travaux, mesure le temps et la mémoire.
 
     uv run --no-sync python tools/banc_ia.py out/_ia_bench/1.1/travaux.yaml            # prend la carte, lance et arrête ComfyUI
+    uv run --no-sync python tools/banc_ia.py --surveille 7200                          # mesure la machine pendant le travail d'un autre, sans verrou
     uv run --no-sync python tools/banc_ia.py --verifie                                 # workflows et profils contre /object_info (lance aussi ComfyUI)
 
 travaux.yaml : {test: "1.1", profil: p6, travaux: [{nom, workflow, prompt, graine, image: "@autre_travail", taille: {width: 480}}]}
@@ -14,6 +15,7 @@ import copy
 import ctypes
 import json
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -30,7 +32,7 @@ from vidpipe import comfy, gpu                                                  
 IA = ROOT / "assets" / "ia"
 BANC = ROOT / "out" / "_ia_bench"
 OUTILS = ROOT / "tools" / "comfy"
-IMAGES = ("image", "ref1", "ref2")
+FICHIERS = ("image", "ref1", "ref2", "audio")
 
 
 def profils() -> dict:
@@ -149,7 +151,7 @@ def lancer(plan: dict, options: str = "", nom_agent: str = "moteur") -> int:
                      "options": options, "chaud": wfn in vus}
             debut, t0 = _journal()[1], time.monotonic()
             try:
-                for k in IMAGES:
+                for k in FICHIERS:
                     if k in t:
                         src = faits[t[k][1:]] if str(t[k]).startswith("@") else ROOT / t[k]
                         t[k] = comfy.upload_image(src, f"{test}_{k}_{src.name}")
@@ -157,7 +159,7 @@ def lancer(plan: dict, options: str = "", nom_agent: str = "moteur") -> int:
                 par = {k: v["inputs"] for k, v in par_titre(wf).items()}
                 ligne |= {"modele": [v["unet_name"] for v in par.values() if "unet_name" in v], "largeur": par["taille"]["width"],
                           "hauteur": par["taille"]["height"], "images": par["taille"].get("length", 1),
-                          "pas": (par.get("pas") or par["graine"])["steps"], "graine": par["graine"]["noise_seed"],
+                          "pas": (par.get("pas") or par["graine"])["steps"], "graine": par["graine"].get("noise_seed", par["graine"].get("seed")),
                           "prompt": par["prompt"]["text"]}
                 with Surveille() as pics:
                     t0 = time.monotonic()
@@ -183,6 +185,20 @@ def lancer(plan: dict, options: str = "", nom_agent: str = "moteur") -> int:
     return 1 if echecs else 0
 
 
+def surveiller(duree: float) -> int:
+    """Pics par tranche de 30 s dans out/_ia_bench/surveille.jsonl, sans prendre la carte (endurance d'une vraie série de prises)."""
+    fin, total = time.monotonic() + duree, {}
+    while time.monotonic() < fin:
+        with Surveille() as pics:
+            time.sleep(min(30, max(1, fin - time.monotonic())))
+        ligne = {"date": time.strftime("%Y-%m-%d %H:%M:%S"), **pics, "disque_libre_go": round(shutil.disk_usage(ROOT).free / 1e9, 1)}
+        with open(BANC / "surveille.jsonl", "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(ligne, ensure_ascii=False) + "\n")
+        total = {k: max(total.get(k, 0), pics.get(k) or 0) for k in ("vram_pic_mo", "temp_max", "ram_pic_mo", "engage_pic_mo")}
+    print(json.dumps(total))
+    return 0
+
+
 def verifier(info: dict, fichiers: bool = True) -> list[str]:
     """Écarts entre les workflows (profil par profil) et les nœuds du serveur."""
     pb, cfg = [], profils()
@@ -203,7 +219,7 @@ def verifier(info: dict, fichiers: bool = True) -> list[str]:
                     if isinstance(v, list):
                         if v[0] not in wf or v[1] >= len(info[wf[v[0]]["class_type"]]["output"]):
                             pb.append(f"{ou} : lien cassé {k}")
-                    elif k in connues and n["class_type"] != "LoadImage":
+                    elif k in connues and n["class_type"] not in ("LoadImage", "LoadAudio"):
                         genre, reste = connues[k][0], connues[k][1] if len(connues[k]) > 1 else {}
                         choix = genre if isinstance(genre, list) else reste.get("options") if genre == "COMBO" else None
                         if choix is not None and v not in choix and (fichiers or not str(v).endswith((".gguf", ".safetensors"))):
@@ -217,9 +233,12 @@ def main() -> int:
     ap.add_argument("--options", default="", help="options de plus pour ComfyUI, par exemple --options=--disable-dynamic-vram")
     ap.add_argument("--nom", default="moteur", help="nom affiché par le verrou de la carte")
     ap.add_argument("--verifie", action="store_true", help="compare les workflows à /object_info")
+    ap.add_argument("--surveille", type=float, metavar="SECONDES", help="mesure la machine pendant ce temps, sans prendre la carte")
     a = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if a.surveille:
+        return surveiller(a.surveille)
     if a.verifie:
         with serveur(a.options, a.nom):
             info = comfy.node_types()

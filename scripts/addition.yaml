@@ -20,35 +20,35 @@ shots:
     camera: { shot_type: two_shot, target: [marlo, iris] }
     pad_before: 0.05
     pad_after: 0.1
-    gen: { mode: silent, plate: wide, refs: [marlo, iris], image: "marlo and iris sit at a round table, he leans back proudly", motion: "The man spreads his arms proudly. Slow push in." }
+    gen: { mode: silent, plate: wide, refs: [marlo, iris], image: "marlo sits at the round table in the foreground, on the left side of the picture, both hands on the table, proud smile | marlo and iris sit at the same small round table in the foreground, marlo on the left with a proud smile, iris on the right looking at him, the table is between them and both have their hands on it", motion: "The man talks loudly with his mouth moving and spreads his arms proudly, the woman listens. Slow push in." }
     lines: [ { actor: marlo, emotion: proud, text: "Tonight, I pay for everything." } ]
   - id: s02
     camera: { shot_type: closeup, target: iris }
     pad_before: 0.05
     pad_after: 0.1
-    gen: { mode: talk, plate: window, refs: [iris], image: "close-up of iris, one eyebrow raised", motion: "The woman speaks calmly. Static camera." }
+    gen: { mode: talk, plate: window, refs: [iris], image: "close-up of iris, doubtful look, one eyebrow raised high", motion: "The woman talks to the camera, her mouth opens and closes on every word. Static camera." }
     lines: [ { actor: iris, emotion: sly, text: "Everything?" } ]
   - id: s03
     camera: { shot_type: closeup, target: marlo, angle: low }
     pad_before: 0.05
     pad_after: 0.1
-    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, chin up, very confident", motion: "The man speaks with confidence. Static camera." }
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, chin up, very confident", motion: "The man talks with confidence, his mouth opens and closes on every word. Static camera." }
     lines: [ { actor: marlo, emotion: proud, text: "Bring me the most expensive thing." } ]
   - id: s04
     camera: { shot_type: medium, target: quill }
     pad_before: 0.05
     pad_after: 0.1
-    gen: { mode: talk, plate: reverse, refs: [quill], image: "quill stands very straight, holding a silver tray", motion: "The old waiter speaks and nods slightly. Static camera." }
+    gen: { mode: talk, plate: reverse, refs: [quill], image: "quill stands very straight, holding a silver tray", motion: "The old waiter talks, his mouth opens and closes on every word, both hands keep holding the tray. Static camera." }
     lines: [ { actor: quill, emotion: neutral, text: "That would be the water, sir." } ]
   - id: s05
     camera: { shot_type: extreme_closeup, target: marlo }
     duration: 1.1
-    gen: { mode: silent, plate: table, refs: [marlo], image: "extreme close-up of marlo, eyes wide, frozen smile", motion: "The man blinks twice. Static camera." }
+    gen: { mode: silent, plate: table, refs: [marlo], image: "extreme close-up of marlo, eyes wide open, frozen forced smile showing his teeth", motion: "The man blinks twice. Static camera." }
     sfx: [ { id: scratch, at: start } ]
   - id: s06
-    camera: { shot_type: wide, target: [quill, marlo, iris] }
+    camera: { shot_type: two_shot, target: [quill, marlo, iris] }
     duration: 1.8
-    gen: { mode: silent, plate: wide, refs: [marlo, iris], image: "quill leans over the table and puts down a very long paper bill, marlo and iris look at it", motion: "The waiter puts the paper down. Static camera." }
+    gen: { mode: silent, plate: wide, refs: [marlo, iris], image: "marlo sits at the round table in the foreground, on the left side of the picture, both hands resting on the table | marlo and iris sit at the same round table in the foreground, marlo on the left, iris on the right, the table is between them | quill stands behind the table between marlo and iris, both arms down, a long narrow strip of blank white paper lies flat on the table in front of him, marlo and iris look down at the paper, their hands rest on the table", motion: "The seated man looks down at the paper on the table, the waiter nods slowly. Static camera." }
     sfx: [ { id: boum, at: end } ]
   - id: s07
     camera: { shot_type: closeup, target: marlo, angle: high }
@@ -60,15 +60,15 @@ shots:
     camera: { shot_type: closeup, target: quill }
     pad_before: 0.05
     pad_after: 0.1
-    gen: { mode: talk, plate: reverse, refs: [quill], image: "close-up of quill, polite tiny smile", motion: "The old waiter speaks calmly. Static camera." }
+    gen: { mode: talk, plate: reverse, refs: [quill], image: "close-up of quill, polite tiny smile", motion: "The old waiter talks to the camera, his mouth opens and closes on every word under his moustache. Static camera." }
     lines: [ { actor: quill, emotion: neutral, text: "That is the tip." } ]
   - id: s09
     camera: { shot_type: medium, target: marlo }
     duration: 2.2
-    gen: { mode: silent, plate: table, refs: [marlo], image: "medium shot of marlo, both hands visible, one hand holding the gold ring on his finger", motion: "The man pulls the ring off his finger. Static camera." }
+    gen: { mode: silent, plate: table, refs: [marlo], image: "medium shot of marlo, both hands visible, he looks down at his hands, his bare left hand pinches the single gold ring worn on his right hand", motion: "The man looks down at the ring on his hand and touches it with one finger. Static camera." }
   - id: s10
     camera: { shot_type: closeup, target: iris }
     pad_before: 0.05
     pad_after: 0.3
-    gen: { mode: talk, plate: window, refs: [iris], image: "close-up of iris drinking from a glass, unimpressed", motion: "The woman lowers her glass and speaks. Static camera." }
+    gen: { mode: talk, plate: window, refs: [iris], image: "close-up of iris, unimpressed, drinking from a glass held in her red-gloved hand", motion: "The woman lowers her glass and speaks. Static camera." }
     lines: [ { actor: iris, emotion: sly, text: "Oh, this is going well." } ]

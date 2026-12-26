@@ -143,15 +143,17 @@ class _Demande(BaseHTTPRequestHandler):
         self._rendre(206, brut[a:b + 1], mime, Accept_Ranges="bytes", Content_Range=f"bytes {a}-{b}/{len(brut)}")
 
     def _post(self) -> None:
+        taille = self.headers.get("Content-Length") or "0"
+        n = int(taille) if taille.isdecimal() else 0
+        corps = self.rfile.read(n) if n <= CORPS_MAX else b""         # lu avant tout refus : sinon Windows coupe la connexion et la réponse se perd
         if (self.headers.get("Origin") or "").removeprefix("http://") not in self.server.hotes:
             raise Refus(403, "origine refusée")
         if (self.headers.get("Content-Type") or "").split(";")[0] != "application/json":
             raise Refus(415, "JSON attendu")
         try:
-            n = int(self.headers.get("Content-Length") or 0)
             if not 0 < n <= CORPS_MAX:
                 raise Refus(413, "demande trop grande ou vide")
-            q = json.loads(self.rfile.read(n))
+            q = json.loads(corps)
             plan, sorte, cle = q["plan"], q["sorte"], q["cle"]
             decalage, vitesse = float(q.get("decalage") or 0), float(q.get("vitesse") or 1)
         except (ValueError, KeyError, TypeError, AttributeError):
