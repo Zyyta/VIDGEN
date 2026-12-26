@@ -223,7 +223,7 @@ kbd{background:#2b2f38;border-radius:4px;padding:1px 6px;font:13px ui-monospace,
 <div id="r"><label id="ld">Début dans la prise <input id="d" type="range" min="0" step="0.0625"> <output id="do"></output></label>
 <label id="lv">Vitesse <select id="v"><option value="1">normale</option><option value="1.25">1,25 fois</option><option value="1.5">1,5 fois</option></select></label></div>
 <div id="e" role="status"></div>
-<p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> choisir, <kbd>Entrée</kbd> plan suivant, <kbd>Retour arrière</kbd> plan précédent, <kbd>Espace</kbd> rejouer avec le son,
+<p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> choisir, <kbd>V</kbd> valider le choix provisoire et passer au suivant, <kbd>Entrée</kbd> plan suivant sans rien valider, <kbd>Retour arrière</kbd> plan précédent, <kbd>Espace</kbd> rejouer avec le son,
 <kbd>←</kbd> <kbd>→</kbd> viser, <kbd>+</kbd> <kbd>-</kbd> décaler, <kbd>R</kbd> rejeter le résultat visé (une autre graine sera calculée au prochain lancement)</p></main>
 <audio id="a"></audio>
 <script>
@@ -234,7 +234,7 @@ const vifs=()=>T[k]?T[k].candidats.filter(c=>!c.rejete):[];
 async function charger(){const r=await fetch('/api/etat');const j=await r.json();if(!r.ok){dit(j.erreur);return}
  T=j.travaux;document.title=j.video+' : choix';k=Math.min(k,Math.max(0,T.length-1));dessiner()}
 async function poster(action,corps){const r=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps)});
- const j=await r.json();dit(r.ok?'':j.erreur);await charger()}
+ const j=await r.json();dit(r.ok?'':j.erreur);await charger();return r.ok}
 function menu(){const n=$('n');n.replaceChildren();let s='';T.forEach((t,i)=>{if(t.sorte!==s){s=t.sorte;n.append(el('h2',s==='images'?'Images':'Prises'))}
  const c=t.choix,b=el('button',t.plan,c?(c.provisoire?'prov':'ok'):'');b.append(el('small',c?(c.provisoire?'provisoire':'choisi'):t.en_file?'en file':'à choisir'));
  b.setAttribute('aria-current',i===k);b.onclick=()=>aller(i);n.append(b)})}
@@ -256,10 +256,13 @@ function jouer(){clearTimeout(fin);const t=T[k];if(!t||t.sorte!=='prises')return
 function aller(i){if(i<0||i>=T.length)return;k=i;vise=0;dit('');dessiner()}
 function prendre(i){const c=vifs()[i],t=T[k];if(!c)return;vise=i;const meme=t.choix&&t.choix.cle===c.cle;
  poster('choisir',{plan:t.plan,sorte:t.sorte,cle:c.cle,decalage:meme?Number($('d').value):0,vitesse:meme?Number($('v').value):1})}
+async function valider(){const t=T[k],c=t.choix,avant=k;if(!c||!vifs().some(x=>x.cle===c.cle)){dit('Rien à valider : choisir avec 1, 2 ou 3.');return}
+ // réglage enregistré, pas celui du curseur, qui l'arrondit
+ if(await poster('choisir',{plan:t.plan,sorte:t.sorte,cle:c.cle,decalage:c.decalage||0,vitesse:c.vitesse||1})&&k===avant)aller(k+1)}
 function regler(){const t=T[k],i=vifs().findIndex(c=>t.choix&&c.cle===t.choix.cle);if(i<0){dit('Choisir une prise avant de la régler.');jouer();return}prendre(i)}
 $('d').oninput=montrer;$('d').onchange=regler;$('v').onchange=regler;
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||!T[k])return;const x=e.key;
- if(/^[1-9]$/.test(x))prendre(+x-1);else if(x==='Enter')aller(k+1);else if(x==='Backspace')aller(k-1);else if(x===' ')jouer();
+ if(/^[1-9]$/.test(x))prendre(+x-1);else if(x==='v'||x==='V'){if(!e.repeat)valider()}else if(x==='Enter')aller(k+1);else if(x==='Backspace')aller(k-1);else if(x===' ')jouer();
  else if(x==='ArrowLeft'){vise=Math.max(0,vise-1);dessiner()}else if(x==='ArrowRight'){vise=Math.min(vifs().length-1,vise+1);dessiner()}
  else if((x==='+'||x==='=')&&T[k].decalable){$('d').stepUp();regler()}else if(x==='-'&&T[k].decalable){$('d').stepDown();regler()}
  else if(x==='r'||x==='R'){const c=vifs()[vise];if(c)poster('rejeter',{plan:T[k].plan,sorte:T[k].sorte,cle:c.cle})}else return;e.preventDefault()});
