@@ -12,8 +12,11 @@ import json, os, sys, time
 from pathlib import Path
 os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
 import numpy as np, soundfile as sf, torch
-from qwen_tts import Qwen3TTSModel
+from qwen_tts import Qwen3TTSModel, Qwen3TTSTokenizer
 HERE = Path(__file__).resolve().parent
+# Le codec audio (speech_tokenizer, 0,7 Go) est le même pour Base et VoiceDesign : un seul fichier de poids, dans Base.
+_codec = Qwen3TTSTokenizer.from_pretrained
+Qwen3TTSTokenizer.from_pretrained = lambda d, *a, **k: _codec(d if (Path(d) / "model.safetensors").exists() else str(HERE / "models" / "Base" / "speech_tokenizer"), *a, **k)
 mode, reqs = sys.argv[1], json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
 if not torch.cuda.is_available() or "NVIDIA" not in torch.cuda.get_device_name(0):
     sys.exit("Synthèse refusée : carte NVIDIA indisponible")

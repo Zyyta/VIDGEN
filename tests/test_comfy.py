@@ -129,7 +129,7 @@ def test_envoi_image_et_free(faux, tmp_path):
 
 
 # ---------------------------------------------------------------- workflows et profils (assets/ia)
-CONTRAT = {"still": set(), "edit": {"ref1"}, "edit2": {"ref1", "ref2"}, "i2v": {"image"}, "talk": {"image", "audio"}}
+CONTRAT = {"still": set(), "edit": {"ref1"}, "edit2": {"ref1", "ref2"}, "i2v": {"image"}}
 
 
 @pytest.mark.parametrize("nom", CONTRAT)
@@ -147,7 +147,7 @@ def test_workflow_conforme_au_contrat(nom):
     for p in cfg["profils"].values():
         assert (p["images_max"] - 1) % 4 == 0 and p["ips"] == 16 and p["largeur"] % 16 == p["hauteur"] % 16 == 0
         assert all(e in noeuds[t] for t, champs in p[nom].items() for e in champs), "réglage de profil sans nœud"
-    if nom in ("i2v", "talk"):
+    if nom == "i2v":
         assert (noeuds["taille"]["length"] - 1) % 4 == 0
     if nom == "i2v":
         assert noeuds["graine"]["end_at_step"] == noeuds["calcul_bas"]["start_at_step"]

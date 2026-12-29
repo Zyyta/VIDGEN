@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Télécharge les modèles IA dans ComfyUI/models : reprenable, sans cache Hugging Face, taille et SHA256 vérifiés.
-#   bash tools/comfy/telecharger.sh klein | wan | parole | tout        (parole = essai Wan S2V, pas dans « tout »)
+#   bash tools/comfy/telecharger.sh klein | wan | tout
 # Licences lues sur les pages le 26 décembre 2026 : Apache 2.0 pour tous les dépôts.
 set -u
 M="$(cd "$(dirname "$0")" && pwd)/ComfyUI/models"
@@ -38,9 +38,4 @@ wan() {
     prendre unet QuantStack/Wan2.2-I2V-A14B-GGUF LowNoise/Wan2.2-I2V-A14B-LowNoise-Q3_K_S.gguf 6515012096 3352289be6021c783df4716686fb3bb8ec09bf8e1230350145294c78d1ce55b0 &
     wait
 }
-parole() {
-    prendre audio_encoders Comfy-Org/Wan-2.2 split_files/audio_encoders/wav2vec2_large_english_fp16.safetensors 630997322 f0017a43ea57ef6b3d4866be607844bbd8cada6d30966f7d70044ed0d63d3f9e
-    prendre loras Comfy-Org/Wan-2.2 split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors 1226977424 698321cb86bd30c4af06c9b84e656a1048c8cb54e06d50694536fb5de37fde41
-    prendre unet QuantStack/Wan2.2-S2V-14B-GGUF Wan2.2-S2V-14B-Q2_K.gguf 9510925920 e9082bf672e73ceba7cadb4a206018e57dc6281b85f157a784583af02007f5ca
-}
-case "${1:-tout}" in klein) klein ;; wan) wan ;; parole) parole ;; tout) klein; wan ;; *) echo "klein | wan | parole | tout"; exit 2 ;; esac
+case "${1:-tout}" in klein) klein ;; wan) wan ;; tout) klein; wan ;; *) echo "klein | wan | tout"; exit 2 ;; esac

@@ -10,9 +10,8 @@ entrees:
   image: image
   audio: audio
   sortie: filename_prefix
-  taille: {largeur: width, hauteur: height, images: length}   # length : i2v et talk seulement
-  par_workflow:
-    talk: {graine: seed}
+  taille: {largeur: width, hauteur: height, images: length}   # length : i2v seulement
+  par_workflow: {}
 
 profils:
   p6: &p6                    # RTX 4050 6 Go, 16 Go de RAM : Wan en Q3_K_S
@@ -36,9 +35,6 @@ profils:
       unet_haut: {unet_name: Wan2.2-I2V-A14B-HighNoise-Q3_K_S.gguf}
       unet_bas: {unet_name: Wan2.2-I2V-A14B-LowNoise-Q3_K_S.gguf}
       taille: {width: 480, height: 480}
-    talk:                    # Wan 2.2 S2V : la bouche suit la voix. Inutilisé tant que « parole: talk » est absent
-      unet: {unet_name: Wan2.2-S2V-14B-Q2_K.gguf}
-      taille: {width: 480, height: 480}
   p6_mini:                   # repli si 480x480 ne tient pas
     <<: *p6
     largeur: 416
@@ -47,9 +43,3 @@ profils:
       unet_haut: {unet_name: Wan2.2-I2V-A14B-HighNoise-Q3_K_S.gguf}
       unet_bas: {unet_name: Wan2.2-I2V-A14B-LowNoise-Q3_K_S.gguf}
       taille: {width: 416, height: 416}
-    talk:
-      unet: {unet_name: Wan2.2-S2V-14B-Q2_K.gguf}
-      taille: {width: 416, height: 416}
-  p6_parole:                 # essai de la tâche 2.5, NON retenu le 26 décembre 2026 : la bouche bouge à peine et le fichier d'échange laisse 6,5 Go sur le disque
-    <<: *p6
-    parole: talk
