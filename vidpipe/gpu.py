@@ -76,14 +76,20 @@ def comfy_a_nous(verrou: Path | None = None) -> bool:
     return 0 <= ecrit - m.get("debut", 0) + 2 < 60           # tué pendant le démarrage : start.ps1 écrit le PID dans les premières secondes
 
 
+def commande_script(script: str) -> list[str]:
+    """Ligne de commande de start.ps1 ou stop.ps1 ; sous Linux (Kaggle), leur jumeau .sh, qui tient le même contrat."""
+    if sys.platform != "win32":
+        return ["bash", str(COMFY / script.replace(".ps1", ".sh"))]
+    return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(COMFY / script)]
+
+
 def script_comfy(script: str) -> tuple[int, str]:
     """Lance un script de tools/comfy. Sortie dans un fichier : ComfyUI hériterait d'un tuyau, et le lire bloquerait pour toujours."""
     journal = marque().with_name("_ia_comfy.log")
     journal.parent.mkdir(parents=True, exist_ok=True)
     with open(journal, "wb") as f:
         try:
-            code = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(COMFY / script)],
-                                  stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, timeout=300).returncode
+            code = subprocess.run(commande_script(script), stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, timeout=300).returncode
         except subprocess.TimeoutExpired:
             code = 1
     return code, journal.read_text(encoding="utf-8", errors="replace").strip()

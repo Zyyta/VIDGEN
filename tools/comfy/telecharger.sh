@@ -5,7 +5,7 @@
 set -u
 M="$(cd "$(dirname "$0")" && pwd)/ComfyUI/models"
 HF=https://huggingface.co
-LIBRE=14                                      # Gio à laisser libres sur le disque, contrôlés toutes les deux minutes
+LIBRE="${LIBRE:-14}"                          # Gio à laisser libres sur le disque, contrôlés toutes les deux minutes
 
 prendre() {                                   # dossier  dépôt  chemin dans le dépôt  octets  sha256
     local f="$M/$1/$(basename "$3")" taille i

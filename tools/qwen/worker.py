@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 _codec = Qwen3TTSTokenizer.from_pretrained
 Qwen3TTSTokenizer.from_pretrained = lambda d, *a, **k: _codec(d if (Path(d) / "model.safetensors").exists() else str(HERE / "models" / "Base" / "speech_tokenizer"), *a, **k)
 mode, reqs = sys.argv[1], json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
-if not torch.cuda.is_available() or "NVIDIA" not in torch.cuda.get_device_name(0):
+if not torch.cuda.is_available() or (os.name == "nt" and "NVIDIA" not in torch.cuda.get_device_name(0)):      # sous Linux, la carte peut s'appeler « Tesla T4 »
     sys.exit("Synthèse refusée : carte NVIDIA indisponible")
 m = Qwen3TTSModel.from_pretrained(str(HERE / "models" / ("VoiceDesign" if mode == "design" else "Base")),
                                   device_map="cuda:0", dtype=torch.bfloat16, attn_implementation="sdpa")

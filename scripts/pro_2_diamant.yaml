@@ -1,0 +1,211 @@
+# Épisode 2 sur 3 : le diamant a disparu, et le gardien, c'est Marlo. Chute : il l'avait caché dans son sandwich.
+# Trilogie « The Professional » : dans chaque épisode, Marlo dit « Relax. I'm a professional. » puis fait un clin d'œil, et Iris demande « A professional what? ».
+# Mains et objets difficiles : les objets sont des images fixes (hold), sans personne. À rendre par notebooks/kaggle_trilogie.ipynb.
+version: 1
+meta:
+  title: "The Professional, Part 2: The Missing Diamond"
+  format: story
+  language: en
+  style: ia
+  fps: 24
+  resolution: [1080, 1080]
+  target_duration: 64
+  captions: { style: cutscene }
+  music: { id: malicieux, volume_db: -24, duck: true }
+cast:
+  - { id: marlo, character: marlo }
+  - { id: iris, character: iris }
+  - { id: quill, character: quill }
+set: musee
+shots:
+  - id: s01
+    camera: { shot_type: closeup, target: iris }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: window, refs: [iris], image: "close-up of iris, cold and serious, looking straight ahead", motion: "The woman talks calmly, her mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: iris, emotion: neutral, text: "The diamond is gone." } ]
+  - id: s02
+    camera: { shot_type: extreme_closeup, target: marlo }
+    duration: 1.6
+    gen: { mode: hold, plate: table, refs: [], image: "one empty glass display case on a black pedestal, a small empty velvet cushion inside, bright spotlight, nobody in the picture", motion: "Slow push in." }
+    sfx: [ { id: boum, at: start } ]
+  - id: s03
+    camera: { shot_type: closeup, target: marlo, angle: low }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, chin up, very confident smile", motion: "The man talks with confidence, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: proud, text: "Relax. I'm a professional." } ]
+  - id: s04
+    camera: { shot_type: extreme_closeup, target: marlo }
+    duration: 1.4
+    gen: { mode: silent, plate: table, refs: [marlo], image: "extreme close-up of marlo winking at the camera, one eye closed and the other eye open, smug half smile", motion: "The man winks with one eye and smiles. Static camera." }
+    sfx: [ { id: scintille, at: start } ]
+  - id: s05
+    camera: { shot_type: closeup, target: iris }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: window, refs: [iris], image: "close-up of iris, head slightly tilted, suspicious", motion: "The woman talks with a small smile, her mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: iris, emotion: sly, text: "A professional what?" } ]
+  - id: s06
+    camera: { shot_type: medium, target: marlo, angle: low }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "medium shot of marlo, stern, eyes narrowed", motion: "The man talks with confidence, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: proud, text: "Nobody leaves this room!" } ]
+  - id: s07
+    camera: { shot_type: medium, target: quill }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: reverse, refs: [quill], image: "medium shot of quill, standing very straight, holding a silver tray", motion: "The old waiter talks calmly, his mouth opens and closes on every word, both hands keep holding the tray. Static camera." }
+    lines: [ { actor: quill, emotion: neutral, text: "There are three of us, sir." } ]
+  - id: s08
+    camera: { shot_type: closeup, target: marlo }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, very suspicious, eyes half closed", motion: "The man talks calmly, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: neutral, text: "Then it is one of you two." } ]
+  - id: s09
+    camera: { shot_type: closeup, target: iris }
+    duration: 1.3
+    gen: { mode: silent, plate: window, refs: [iris], image: "close-up of iris, unimpressed, staring straight ahead", motion: "The woman slowly raises one eyebrow. Static camera." }
+  - id: s10
+    camera: { shot_type: closeup, target: iris }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: window, refs: [iris], image: "close-up of iris, severe, arms out of the picture", motion: "The woman talks calmly, her mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: iris, emotion: neutral, text: "You were guarding it, Marlo." } ]
+  - id: s11
+    camera: { shot_type: closeup, target: marlo }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, proud, eyes half closed", motion: "The man talks with confidence, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: proud, text: "Yes. With my eyes closed." } ]
+  - id: s12
+    camera: { shot_type: closeup, target: quill }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: reverse, refs: [quill], image: "close-up of quill, polite and calm", motion: "The old waiter talks calmly, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: quill, emotion: neutral, text: "You were snoring, sir." } ]
+  - id: s13
+    camera: { shot_type: closeup, target: marlo, angle: low }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, very serious, chin up", motion: "The man talks with confidence, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: proud, text: "That was tactical snoring." } ]
+  - id: s14
+    camera: { shot_type: extreme_closeup, target: marlo }
+    duration: 1.6
+    gen: { mode: hold, plate: reverse, refs: [], image: "a trail of large muddy shoe prints on a dark marble floor, seen from above, nobody in the picture", motion: "Slow push in." }
+    sfx: [ { id: pop, at: start } ]
+  - id: s15
+    camera: { shot_type: closeup, target: marlo }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, excited, eyes wide, looking down", motion: "The man talks with confidence, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: proud, text: "Look! The thief has enormous feet." } ]
+  - id: s16
+    camera: { shot_type: closeup, target: quill }
+    duration: 1.4
+    gen: { mode: silent, plate: reverse, refs: [quill], image: "close-up of quill, looking down at the floor with his eyes only", motion: "The old waiter slowly looks down, then looks up again. Static camera." }
+  - id: s17
+    camera: { shot_type: closeup, target: quill }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: reverse, refs: [quill], image: "close-up of quill, polite, one white eyebrow raised", motion: "The old waiter talks calmly, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: quill, emotion: neutral, text: "What size do you wear, sir?" } ]
+  - id: s18
+    camera: { shot_type: extreme_closeup, target: marlo }
+    duration: 1.3
+    gen: { mode: silent, plate: table, refs: [marlo], image: "extreme close-up of marlo, frozen, eyes wide open, mouth closed", motion: "The man slowly looks down at his feet. Static camera." }
+    sfx: [ { id: battement, at: start } ]
+  - id: s19
+    camera: { shot_type: closeup, target: marlo, angle: high }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, sweating, offended", motion: "The man talks nervously, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: scared, text: "That is private information." } ]
+  - id: s20
+    camera: { shot_type: closeup, target: iris }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: window, refs: [iris], image: "close-up of iris, amused, piercing look", motion: "The woman talks with a small smile, her mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: iris, emotion: sly, text: "What is in your lunch box?" } ]
+  - id: s21
+    camera: { shot_type: extreme_closeup, target: marlo }
+    duration: 1.5
+    gen: { mode: hold, plate: table, refs: [], image: "one big sandwich with lettuce and cheese, one bite missing, on a silver tray, nobody in the picture", motion: "Slow push in." }
+    sfx: [ { id: scratch, at: start } ]
+  - id: s22
+    camera: { shot_type: closeup, target: marlo }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, panicked forced smile", motion: "The man talks nervously, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: scared, text: "Evidence!" } ]
+  - id: s23
+    camera: { shot_type: closeup, target: iris }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: window, refs: [iris], image: "close-up of iris, one eyebrow raised", motion: "The woman talks with a small smile, her mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: iris, emotion: sly, text: "Evidence of what?" } ]
+  - id: s24
+    camera: { shot_type: closeup, target: marlo }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, looking away, embarrassed", motion: "The man talks calmly, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: neutral, text: "Evidence of lunch." } ]
+  - id: s25
+    camera: { shot_type: extreme_closeup, target: marlo }
+    duration: 1.8
+    gen: { mode: hold, plate: table, refs: [], image: "a huge sparkling diamond stuck between two slices of bread and lettuce, seen from very close, bright glints, nobody in the picture", motion: "Slow push in." }
+    sfx: [ { id: scintille, at: start } ]
+  - id: s26
+    camera: { shot_type: extreme_closeup, target: iris }
+    duration: 1.3
+    gen: { mode: silent, plate: window, refs: [iris], image: "extreme close-up of iris, stunned, eyes wide open, mouth slightly open", motion: "The woman blinks once. Static camera." }
+  - id: s27
+    camera: { shot_type: closeup, target: quill }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: reverse, refs: [quill], image: "close-up of quill, perfectly calm, looking straight ahead", motion: "The old waiter talks calmly, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: quill, emotion: neutral, text: "That is nine million dollars, sir." } ]
+  - id: s28
+    camera: { shot_type: closeup, target: marlo, angle: high }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, ashamed, looking down", motion: "The man talks nervously, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: scared, text: "I thought it was a crunchy pickle." } ]
+  - id: s29
+    camera: { shot_type: closeup, target: iris }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: window, refs: [iris], image: "close-up of iris, shocked and angry", motion: "The woman talks calmly, her mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: iris, emotion: neutral, text: "You put it in a sandwich?" } ]
+  - id: s30
+    camera: { shot_type: closeup, target: marlo, angle: low }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, suddenly proud again, chin up", motion: "The man talks with confidence, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: proud, text: "Safest place in the building!" } ]
+  - id: s31
+    camera: { shot_type: extreme_closeup, target: marlo }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: table, refs: [marlo], image: "extreme close-up of marlo, small guilty smile", motion: "The man talks nervously, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: scared, text: "Then I got hungry." } ]
+  - id: s32
+    camera: { shot_type: closeup, target: quill }
+    pad_before: 0.05
+    pad_after: 0.1
+    gen: { mode: talk, plate: reverse, refs: [quill], image: "close-up of quill, thoughtful and polite", motion: "The old waiter talks calmly, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: quill, emotion: neutral, text: "He did find the diamond, madam." } ]
+  - id: s33
+    camera: { shot_type: closeup, target: iris }
+    pad_before: 0.05
+    pad_after: 0.5
+    gen: { mode: talk, plate: window, refs: [iris], image: "close-up of iris, leaning forward, piercing look", motion: "The woman talks with a small smile, her mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: iris, emotion: sly, text: "A professional what, Marlo?" } ]
+  - id: s34
+    camera: { shot_type: extreme_closeup, target: marlo }
+    duration: 1.4
+    gen: { mode: silent, plate: table, refs: [marlo], image: "extreme close-up of marlo winking at the camera, one eye closed and the other eye open, smug half smile", motion: "The man winks with one eye and smiles. Static camera." }
+    sfx: [ { id: scintille, at: start } ]

@@ -35,6 +35,9 @@ profils:
       unet_haut: {unet_name: Wan2.2-I2V-A14B-HighNoise-Q3_K_S.gguf}
       unet_bas: {unet_name: Wan2.2-I2V-A14B-LowNoise-Q3_K_S.gguf}
       taille: {width: 480, height: 480}
+  kaggle:                    # Tesla T4 16 Go sous Linux (notebooks/kaggle_trilogie.ipynb) : mêmes modèles et même taille, donc mêmes clés que p6
+    <<: *p6
+    disque: {depart_go: 6, min_go: 3, reprise_go: 6, redemarrer_prises: 12}      # pas de fichier d'échange qui grossit ici
   p6_mini:                   # repli si 480x480 ne tient pas
     <<: *p6
     largeur: 416

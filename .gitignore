@@ -23,5 +23,7 @@ tools/comfy/*
 !tools/comfy/requirements.lock.txt
 !tools/comfy/start.ps1
 !tools/comfy/stop.ps1
+!tools/comfy/start.sh
+!tools/comfy/stop.sh
 assets/ia/**/candidats/
 !tools/comfy/telecharger.sh

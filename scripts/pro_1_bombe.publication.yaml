@@ -1,0 +1,10 @@
+# Textes et miniature de pro_1_bombe.yaml, lus par tools/publier.py
+ordre: 17
+style: ia
+langue: en
+publier: false
+raison: "Rendu par notebooks/kaggle_trilogie.ipynb, à regarder par Firas avant publication."
+titre: "Table nine is TICKING 💣😳"
+description: "Marlo says he's a professional. The box is ticking. What could go wrong? Part 1 of 3. Original comedy, AI-generated images, animation and voices."
+hashtags: [comedy, gamecutscene, animation, plottwist, aigenerated]
+miniature: { plan: s05, a: 0.5, texte: "TICKING" }

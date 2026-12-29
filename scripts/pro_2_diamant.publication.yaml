@@ -1,0 +1,10 @@
+# Textes et miniature de pro_2_diamant.yaml, lus par tools/publier.py
+ordre: 18
+style: ia
+langue: en
+publier: false
+raison: "Rendu par notebooks/kaggle_trilogie.ipynb, à regarder par Firas avant publication."
+titre: "The guard slept. The diamond didn't. 💎🥪"
+description: "Nine million dollars, one security guard, one very suspicious sandwich. Part 2 of 3. Original comedy, AI-generated images, animation and voices."
+hashtags: [comedy, gamecutscene, animation, plottwist, aigenerated]
+miniature: { plan: s03, a: 0.5, texte: "DIAMOND GONE" }

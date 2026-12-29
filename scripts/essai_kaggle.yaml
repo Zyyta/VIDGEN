@@ -1,0 +1,25 @@
+# Essai de deux plans lancé au début de notebooks/kaggle_trilogie.ipynb : toute la chaîne, jusqu'au MP4, avant d'engager la nuit.
+version: 1
+meta:
+  title: "Smoke test"
+  format: story
+  language: en
+  style: ia
+  fps: 24
+  resolution: [1080, 1080]
+  target_duration: 4
+  captions: { style: cutscene }
+  music: { id: suspense, volume_db: -24, duck: true }
+cast:
+  - { id: marlo, character: marlo }
+set: restaurant
+shots:
+  - id: s01
+    camera: { shot_type: closeup, target: marlo }
+    gen: { mode: talk, plate: table, refs: [marlo], image: "close-up of marlo, chin up, very confident smile", motion: "The man talks with confidence, his mouth opens and closes on every word. Static camera." }
+    lines: [ { actor: marlo, emotion: proud, text: "Relax. I'm a professional." } ]
+  - id: s02
+    camera: { shot_type: extreme_closeup, target: marlo }
+    duration: 1.2
+    gen: { mode: hold, plate: table, refs: [], image: "one closed brown cardboard box alone on a white tablecloth, no writing on it, nobody in the picture", motion: "Slow push in." }
+    sfx: [ { id: ding, at: start } ]

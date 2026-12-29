@@ -194,6 +194,12 @@ def _qwen_request(text: str, voice: dict, take: int) -> dict:
     return {"language": voice.get("language", "French"), "out": str(ROOT / "out" / "_voix" / f"{key}.wav"), "text": text, "ref": str(ref), "ref_text": ref_text, "seed": 100 + take}
 
 
+def python_qwen() -> Path:
+    """Python de l'environnement de Qwen : la place change entre Windows et Linux."""
+    import os
+    return QWEN / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
 def _qwen_run(reqs: list[dict]) -> None:
     """Un seul chargement du modèle pour tout le lot, dans son propre environnement."""
     import json
@@ -203,7 +209,7 @@ def _qwen_run(reqs: list[dict]) -> None:
     f = ROOT / "out" / "_voix" / "lot.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(reqs, ensure_ascii=False), encoding="utf-8")
-    res = subprocess.run([str(QWEN / ".venv" / "Scripts" / "python.exe"), "-X", "utf8", str(QWEN / "worker.py"), "speak", str(f)],
+    res = subprocess.run([str(python_qwen()), "-X", "utf8", str(QWEN / "worker.py"), "speak", str(f)],
                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     if res.returncode != 0:
         raise RuntimeError(f"Synthèse Qwen en échec : {res.stderr[-1500:]}")

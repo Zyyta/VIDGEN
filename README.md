@@ -115,3 +115,6 @@ Le pipeline est complet pour des personnages « blob ». Améliorations possible
 1. **Personnages glTF** (Quaternius, CC0) : l'import fonctionne, mais sans visage animé ni animations du corps.
 2. **Voix Chatterbox** (MIT) : plus expressives, mais il faut installer Torch (~3 Go) et enregistrer des voix de référence avec l'accord des personnes. 6 Go de VRAM : à tester.
 3. **Décors 3D** : aujourd'hui un fond uni coloré ; `sets.<id>.file` (.blend) n'est pas encore lu.
+
+## Rendre la trilogie sur Kaggle
+`notebooks/kaggle_trilogie.ipynb` fait tout seul les trois épisodes de « The Professional » (`scripts/pro_*.yaml`) : installation, modèles, essai de deux plans, voix, décors, images, clips, montage. Accélérateur **GPU T4 x2**, Internet activé, puis *Save Version → Save & Run All*. Il clone la branche `cutscene-ia` : pousser avant de lancer. Profil `kaggle` de `assets/ia/profils.yaml`, scripts Linux `tools/comfy/start.sh` et `stop.sh`.

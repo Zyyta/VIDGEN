@@ -32,3 +32,11 @@ def test_rendu_meme_apres_une_erreur(tmp_path, monkeypatch):
     with pytest.raises(ValueError), gpu.carte("a", chemin=f):
         raise ValueError
     assert "pris" in _autre(f)
+
+
+def test_scripts_comfy_selon_le_systeme(monkeypatch):
+    monkeypatch.setattr(gpu.sys, "platform", "linux")
+    assert gpu.commande_script("start.ps1") == ["bash", str(gpu.COMFY / "start.sh")]
+    assert all((gpu.COMFY / f"{s}.sh").exists() for s in ("start", "stop"))
+    monkeypatch.setattr(gpu.sys, "platform", "win32")
+    assert gpu.commande_script("stop.ps1")[0] == "powershell" and gpu.commande_script("stop.ps1")[-1].endswith("stop.ps1")

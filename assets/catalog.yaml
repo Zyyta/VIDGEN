@@ -255,6 +255,24 @@ sets:
       table: "The camera is close to one empty round table with a white tablecloth, seen at the eye level of a seated guest: the tabletop fills the bottom of the picture, one empty chair behind it, the glass wall and the sunset skyline out of focus in the background"
       window: "The camera faces the tall glass wall straight on: thin dark metal frames, the sunset sky and the city skyline fill the picture, one brass lamp on the left side, no table in the foreground"
       reverse: "The camera looks at the inside of the restaurant, away from the windows: dark wood panelled wall with brass wall lamps, a double service door, one small olive tree in a pot, two empty tables with white tablecloths, warm orange light coming from behind the camera"
+  musee:                     # musée la nuit, moteur ia (trilogie « The Professional », épisode 2)
+    kind: ia
+    description: "grande salle de musée la nuit, colonnes, tableaux, vitrine à bijou"
+    prompt: "grand art museum hall at night, dark marble floor, tall white stone columns, large framed landscape paintings, one glass display case on a black pedestal, blue moonlight, warm brass spotlights"
+    plates: [wide, table, window, reverse]
+    vues:
+      table: "The camera is close to one empty glass display case on a black pedestal, on the left side of the picture, warm spotlight above it, the marble hall and two white columns out of focus in the background"
+      window: "The camera faces a long wall straight on: three large framed landscape paintings with brass picture lamps, a red velvet rope in front of them, no display case"
+      reverse: "The camera looks at the other end of the hall: a tall arched wooden double door between two white columns, a wooden bench along the wall, blue moonlight on the marble floor"
+  jet:                       # cabine de jet privé, moteur ia (trilogie « The Professional », épisode 3)
+    kind: ia
+    description: "cabine de jet privé, sièges en cuir crème, hublots"
+    prompt: "luxury private jet cabin, cream leather seats, rows of oval windows, polished walnut panels, soft warm ceiling lights, orange sunset light through the windows"
+    plates: [wide, table, window, reverse]
+    vues:
+      table: "The camera is close to one empty cream leather seat seen from the front, headrest in the middle of the picture, the cabin and its walnut panels out of focus behind it"
+      window: "The camera faces the side wall of the cabin straight on: three oval windows glowing with orange sunset light, walnut panel below them, one empty cream leather seat on the left side"
+      reverse: "The camera looks at the front end of the cabin: a closed walnut cockpit door in the middle, a small galley counter on the right side, soft warm ceiling lights"
   foret_jour:                # forêt en relief, moteur film
     file: assets/sets/foret_jour.blend
     background: [0.2, 0.3, 0.15]
